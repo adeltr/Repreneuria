@@ -1,0 +1,180 @@
+# E6 — SOPs
+
+## Objectif
+
+Écrire les procédures que les agents exécuteront. D'abord décrire le processus tel qu'il se fait aujourd'hui, puis écrire la SOP cible dans un format YAML neutre, lisible par un humain et exécutable par les deux stacks.
+
+## Contexte à lire
+
+- `CLAUDE.md`, règle d'architecture 6
+- `docs/references/design-organisationnel.md`, section 6 (règles propres aux agents)
+- Le livrable `scoring.md` de E5 : liste des SOPs candidates
+- `docs/references/outils-et-licences.md` (Agency Agents)
+
+## Prérequis
+
+E5 terminée sur `negoce`.
+
+## Le format SOP
+
+Une SOP est un fichier YAML validé par un schéma Pydantic (`sops/schema.py`). Elle ne contient aucune référence à LangGraph ni à Power Automate.
+
+```yaml
+sop: relance-factures-impayees
+version: 1
+entreprise: negoce
+processus: 9.2          # code APQC
+capacite: encaisser-les-creances
+responsable: role:comptable        # rôle humain qui répond de la SOP
+declencheur:
+  type: planifie                   # planifie | evenement | manuel
+  frequence: "chaque lundi 8h"
+entrees:
+  - nom: factures_echues
+    source: outil:gestion-commerciale
+    schema: {numero: str, client: str, montant: float, echeance: date}
+etapes:
+  - id: trier
+    type: agent                    # agent | regle | humain | outil
+    agent: relanceur
+    consigne: >
+      Classe chaque facture selon le retard et l'historique du client.
+    entree: factures_echues
+    sortie: {facture: str, categorie: "simple | ferme | litige"}
+    autonomie: 3                   # 0 à 3, voir ci-dessous
+  - id: rediger
+    type: agent
+    agent: relanceur
+    consigne: >
+      Rédige le message de relance adapté à la catégorie.
+    sortie: {facture: str, message: str}
+    autonomie: 1
+    validation:
+      par: role:comptable
+      delai_max: "24h"
+  - id: envoyer
+    type: outil
+    outil: messagerie
+    action: envoyer
+    condition: "validation.acceptee"
+escalades:
+  - si: "categorie == 'litige'"
+    vers: role:dirigeant
+    motif: "Litige client : décision commerciale"
+  - si: "montant > 5000"
+    vers: role:comptable
+    motif: "Montant élevé"
+outils_autorises: [gestion-commerciale, messagerie]
+donnees_interdites: [salaires, donnees-personnelles-salaries]
+mesures:
+  - nom: taux_acceptation
+    cible: 0.9
+  - nom: delai_moyen_encaissement_jours
+    cible: 45
+valeur_prevue:
+  taches: [tache:relancer-impayes]
+  gain_net_an_eur: {bas: 0, central: 0, haut: 0}   # rempli par le moteur de valeur
+```
+
+### Niveaux d'autonomie
+
+| Niveau | L'agent | L'humain |
+|---|---|---|
+| 0 | N'intervient pas | Fait tout |
+| 1 | Propose | Valide avant toute action |
+| 2 | Exécute | Valide les cas signalés et un échantillon |
+| 3 | Exécute seul | Audite après coup |
+
+Une étape nouvelle démarre au niveau 1 au plus si elle agit vers l'extérieur (envoi, paiement, engagement). Le passage au niveau supérieur se fait sur preuve mesurée (E7.3), jamais à l'écriture de la SOP.
+
+### Contrôles du schéma
+
+- La SOP a un responsable humain.
+- Toute étape de type `agent` a une sortie typée.
+- Toute étape qui agit vers l'extérieur a soit une validation, soit un niveau 3 justifié par une mesure.
+- Au moins une règle d'escalade.
+- Tout outil utilisé figure dans `outils_autorises` et existe dans l'ontologie.
+- Les tâches de `valeur_prevue` existent et ont une voie de capture confirmée.
+- Une SOP rattachée à une capacité différenciante n'a aucune étape de décision au niveau 3.
+
+## Sous-étapes
+
+### E6.1 — Schéma et validation
+
+Dans `sops/`.
+
+- `schema.py` : modèles Pydantic du format ci-dessus.
+- `validation.py` : contrôles listés, avec des messages d'erreur qui disent quoi corriger.
+- `conditions.py` : mini-langage des conditions (`si`, `condition`) limité à des comparaisons sur les champs. Pas d'exécution de code arbitraire.
+- Table `sop` en base : contenu, version, statut (`brouillon`, `validee`, `en_service`, `retiree`). Chaque modification crée une version.
+- Commande : `repreneuria sop valider <fichier>`.
+
+### E6.2 — Processus actuel
+
+Dans `sops/actuel.py`.
+
+- Pour chaque SOP candidate de `scoring.md`, reconstituer le déroulé actuel à partir de l'ontologie : enchaînement des tâches, qui, avec quel outil, quelles données, où sont les ressaisies et les attentes.
+- Sortie : une description en étapes, au même format que la SOP mais avec toutes les étapes de type `humain`. Elle sert de point de comparaison et de base à la SOP cible.
+- Signaler les trous : étape dont personne n'a parlé, donnée dont l'origine est inconnue. Ces trous deviennent des questions pour un entretien complémentaire.
+
+### E6.3 — SOP cible
+
+Dans `sops/cible.py`.
+
+- Le LLM transforme le processus actuel en SOP cible en appliquant les modes de E5.5 : les tâches en mode automatisé deviennent des étapes `agent`, les tâches augmentées deviennent `agent` suivie d'une validation `humain`, les autres restent `humain`.
+- **Fiches d'agent** (`sops/agents/<nom>.md`) : mission, ce qu'il a le droit de faire, ce qu'il n'a pas le droit de faire, ton, critères d'escalade. Partir des fiches d'Agency Agents quand un rôle proche existe ; sinon écrire la fiche. Un agent peut servir plusieurs SOPs.
+- Chaque SOP générée passe la validation de E6.1 ; en cas d'échec, le LLM corrige avec le message d'erreur, 2 essais au plus.
+- Le moteur de valeur remplit `valeur_prevue`.
+- **Revue humaine** : la SOP naît `brouillon`. L'interface de E4 gagne une page de revue des SOPs : lecture étape par étape, modification, passage à `validee`.
+- Écrire d'abord les 3 SOPs les mieux classées de `negoce`. Ne pas en écrire plus avant d'avoir exécuté la première en E7.
+
+**Essai Agency Agents** : vérifier que le format des fiches est réutilisable et que des rôles proches existent (finance, ventes, support). Sinon, écrire les fiches à la main et le noter.
+
+## Critères d'acceptation
+
+- [ ] `repreneuria sop valider` accepte l'exemple de cette fiche une fois complété et rejette, avec un message clair, une SOP sans responsable, sans escalade ou avec un outil non autorisé.
+- [ ] Chaque contrôle du schéma a un test qui le fait échouer.
+- [ ] Les 3 SOPs prioritaires de `negoce` existent en YAML dans `donnees_test/negoce/sops/`, avec leur processus actuel et leurs fiches d'agent.
+- [ ] Chaque SOP a une valeur prévue non nulle, calculée par le moteur de valeur.
+- [ ] Aucune étape tournée vers l'extérieur n'est au-dessus du niveau 1.
+- [ ] Aucun fichier sous `sops/` n'importe LangGraph ou un SDK Microsoft.
+
+## Hors périmètre
+
+- Exécution des SOPs (E7).
+- Traduction vers Power Automate (E8).
+- Les SOPs des profils `maintenance` et `courtage` : jalon J4.
+
+## Git
+
+Branche :
+
+```bash
+git checkout -b etape/e6-sops
+```
+
+Commits :
+
+```bash
+git commit -m "feat(sops): définir le format YAML des SOPs et ses contrôles" -m "Étape: E6.1"
+```
+
+```bash
+git commit -m "feat(sops): reconstituer le processus actuel à partir de l'ontologie" -m "Étape: E6.2"
+```
+
+```bash
+git commit -m "feat(sops): générer les SOPs cibles et les fiches d'agent" -m "Étape: E6.3"
+```
+
+```bash
+git commit -m "data(sops): ajouter les trois SOPs prioritaires de la PME negoce" -m "Étape: E6.3"
+```
+
+Pousser :
+
+```bash
+git push -u origin etape/e6-sops
+```
+
+Pull request : `E6 — SOPs`. Étiquette après fusion : `e6-termine`.

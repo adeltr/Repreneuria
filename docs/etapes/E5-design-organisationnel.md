@@ -1,0 +1,161 @@
+# E5 — Design organisationnel
+
+## Objectif
+
+À partir de l'ontologie validée, produire le dossier de design de l'entreprise : diagnostic, carte des capacités, estimation des tâches, structure cible, et scoring qui dit où placer les agents et combien de valeur cela crée.
+
+## Contexte à lire
+
+- `CLAUDE.md`
+- **`docs/references/design-organisationnel.md` en entier** : c'est la méthode de cette étape. Chaque sous-étape ci-dessous en applique une section.
+- `docs/references/modele-de-valeur.md`, sections 1 à 3 et 5
+- `docs/etapes/E1-coeur-commun.md`, section E1.1 (entités `capacite`, `tache`, `decision`)
+
+## Prérequis
+
+E4 terminée et l'ontologie de `negoce` revue. Travailler d'abord sur `negoce` seul.
+
+## Règles communes aux cinq sous-étapes
+
+- **Le LLM propose, le code calcule, l'humain valide.** Toute mesure chiffrée (étendue de contrôle, coût, valeur) est calculée par du code testé. Le LLM sert à classer, rapprocher et rédiger.
+- Chaque sous-étape écrit ses résultats en base au statut `propose` et produit un livrable Markdown dans `dossiers/<entreprise>/`.
+- Chaque livrable se termine par une section « À valider » : les choix que l'humain doit confirmer avant la sous-étape suivante.
+- Une sous-étape ne démarre que si les faits de la précédente sont validés. La commande refuse sinon, sauf option `--brouillon`.
+- Le dossier complet tient en moins de 20 pages.
+- Les sous-étapes s'enchaînent dans l'ordre : la structure vient après les capacités et les tâches, jamais avant.
+
+## Sous-étapes
+
+### E5.1 — Diagnostic
+
+Méthode : section 3 de la référence. Code dans `design_orga/diagnostic.py`.
+
+- Calculer les 5 mesures : étendue de contrôle par encadrant, niveaux hiérarchiques, part des tâches à personne unique, taux de formalisation des processus, nombre de ressaisies.
+- Isoler les tâches du dirigeant : leur part de son temps, et lesquelles lui seul sait faire.
+- Faire noter par le LLM les 5 dimensions de la grille, de 1 à 5, **uniquement à partir des faits et mesures fournis**. Chaque note cite ses faits.
+- Produire au plus 7 constats, classés par impact.
+- Livrable : `diagnostic.md`.
+
+Commande : `repreneuria design diagnostic <entreprise>`.
+
+### E5.2 — Capacités
+
+Méthode : section 4 de la référence. Code dans `design_orga/capacites.py`.
+
+- Partir des 9 domaines de niveau 1 de la référence. Le LLM propose les capacités de niveau 2 à partir des processus de l'ontologie et du PCF d'APQC, puis rattache chaque processus à une capacité.
+- Chaque capacité est formulée par ce qu'elle produit. Un test rejette les libellés qui sont des noms de service ou d'outil.
+- Classer chaque capacité : différenciante, nécessaire ou support. Une capacité différenciante doit être reliée à un MOAT noté au moins 2 en E3. Contrôle : entre 3 et 6 capacités différenciantes ; sinon signaler.
+- Noter la maturité sur les 5 dimensions. Les notes « personnes », « processus », « technologie » et « données » s'appuient sur des mesures de l'ontologie (personne unique, procédure écrite, type d'outil, jeux de données). La maturité de la capacité est la plus basse des 5.
+- Fixer la maturité cible selon la classe et calculer les écarts.
+- Livrable : `capacites.md` avec la carte (tableau par domaine), le classement, les notes et les écarts triés.
+
+Commande : `repreneuria design capacites <entreprise>`.
+
+### E5.3 — Estimation des tâches
+
+Méthode : section 5 de la référence. Code dans `design_orga/taches.py`.
+
+- Compléter les tâches de l'ontologie avec les tâches de référence manquantes du métier (statut `propose`, faible confiance).
+- Vérifier et compléter les attributs de chaque tâche : fréquence, durée, entrées, règles, nature, tolérance à l'erreur, données disponibles. Le LLM propose les attributs manquants à partir des descriptions.
+- Rattacher chaque tâche à un processus, une capacité et un compte.
+- Contrôles : temps à 100 % par personne ; coûts égaux aux comptes à 2 % près ; cohérence entre fréquence × durée et part de temps déclarée, avec signalement au-delà de 25 % d'écart.
+- Chaque estimation porte son niveau de confiance et son origine : `entretien`, `document`, `referentiel` ou `estime`.
+- Livrable : `taches.md`, tableau par coût annuel décroissant, avec la part de la masse salariale couverte par des estimations d'origine `entretien` ou `document`.
+
+Commande : `repreneuria design taches <entreprise>`.
+
+### E5.4 — Design structurel
+
+Méthode : section 6 de la référence. Code dans `design_orga/structure.py`.
+
+- **Critères de design** : le LLM en propose 4 à 6 à partir du diagnostic et des capacités différenciantes. L'humain les valide avant la suite.
+- **Options** : générer 2 ou 3 structures cibles en regroupant les capacités, sans partir de l'organigramme actuel. Chaque option décrit ses unités, ses rôles et le placement des agents.
+- **Notation** : chaque option est notée contre chaque critère, avec une justification. Une option est recommandée.
+- **Rôles cibles** : pour chaque rôle, mission, tâches conservées, tâches confiées à un agent, tâches nouvelles. La supervision d'agents est une tâche avec un temps estimé.
+- **Droits de décision** : tableau RAPID pour les 10 à 15 décisions principales. Écrire les lignes `decision`.
+- **Contrôles codés** (règles de la section 6 de la référence) :
+  - aucun agent sans rôle humain responsable ;
+  - aucune capacité différenciante avec un agent comme décideur ;
+  - toute tâche confiée à un agent a un chemin d'escalade vers un rôle nommé ;
+  - la charge de validation d'une personne ne dépasse pas le seuil configuré ;
+  - le temps total de chaque personne après transformation reste entre 60 % et 100 %. En dessous de 60 %, signaler : le poste est à redéfinir.
+- **Plan de transition** par poste : ce qui change, dans quel ordre, quelle formation.
+- Livrable : `structure-cible.md`.
+
+Cette sous-étape utilise les modes de E5.5. Les deux se calculent ensemble : lancer d'abord la notation d'automatisabilité de E5.5, puis le design, puis la valeur finale.
+
+Commande : `repreneuria design structure <entreprise>`.
+
+### E5.5 — Scoring : où placer les agents, combien de valeur
+
+Méthode : section 7 de la référence et modèle de valeur. Code dans `design_orga/scoring.py`.
+
+- **Automatisabilité** : le LLM propose les 6 notes de chaque tâche à partir de ses attributs, avec une justification d'une phrase par note. Les notes sont au statut `propose` ; la revue se fait dans l'interface de E4, triée par coût annuel décroissant.
+- **Mode recommandé** par tâche, avec les plafonds (part physique, capacité différenciante).
+- **Voie de capture** : proposée par le LLM, **toujours confirmée par l'humain**. Sans confirmation, la valeur de la tâche reste nulle.
+- **Valeur** : appeler le moteur de valeur. Sortir la valeur nette par tâche, par processus, par capacité et par rôle, en 3 scénarios.
+- **Priorité** : classer les tâches, puis les regrouper en SOPs candidates. Une SOP candidate est un enchaînement de tâches d'un même processus.
+- **MOIC recalculé** avec ces chiffres, et comparaison ligne à ligne avec l'estimation de E3. Expliquer l'écart : profil de secteur trop optimiste, voies de capture absentes, tâches non prévues.
+- Livrable : `scoring.md` avec le tableau priorisé, la liste des SOPs candidates pour E6, les totaux et l'écart avec E3.
+
+Commande : `repreneuria design scoring <entreprise>`.
+
+## Critères d'acceptation
+
+- [ ] `repreneuria design tout negoce --brouillon` enchaîne les 5 sous-étapes et produit les 5 livrables.
+- [ ] Sans `--brouillon`, une sous-étape refuse de démarrer si la précédente a des faits non validés.
+- [ ] Les défauts volontaires de `donnees_test/negoce/defauts.md` apparaissent dans les constats du diagnostic.
+- [ ] La carte compte entre 3 et 6 capacités différenciantes, chacune reliée à un MOAT.
+- [ ] Les mesures du diagnostic et les contrôles du design structurel sont testés sur un jeu écrit à la main.
+- [ ] Aucune valeur en euros n'apparaît pour une tâche sans voie de capture confirmée.
+- [ ] `scoring.md` contient l'écart entre le MOIC de E3 et le MOIC recalculé, avec son explication.
+- [ ] Le dossier de `negoce` est commité dans `donnees_test/negoce/rapports/design/`.
+- [ ] Le dossier complet fait moins de 20 pages.
+
+## Hors périmètre
+
+- Écriture des SOPs (E6).
+- Les profils `maintenance` et `courtage` : jalon J4. C'est à ce jalon que l'ordre `courtage` > `negoce` > `maintenance` est vérifié sur le scoring détaillé.
+- Rémunération, contrats de travail, obligations sociales : le plan de transition les signale comme points à traiter avec un conseil.
+
+## Git
+
+Branche :
+
+```bash
+git checkout -b etape/e5-design-orga
+```
+
+Commits :
+
+```bash
+git commit -m "feat(design-orga): produire le diagnostic en cinq dimensions avec ses mesures" -m "Étape: E5.1"
+```
+
+```bash
+git commit -m "feat(design-orga): construire la carte des capacités, leur classement et leur maturité" -m "Étape: E5.2"
+```
+
+```bash
+git commit -m "feat(design-orga): estimer le temps et le coût de chaque tâche" -m "Étape: E5.3"
+```
+
+```bash
+git commit -m "feat(design-orga): concevoir la structure cible, les rôles et les droits de décision" -m "Étape: E5.4"
+```
+
+```bash
+git commit -m "feat(design-orga): noter l'automatisabilité et chiffrer la valeur par tâche" -m "Étape: E5.5"
+```
+
+```bash
+git commit -m "data(design-orga): ajouter le dossier de design de la PME negoce" -m "Étape: E5"
+```
+
+Pousser :
+
+```bash
+git push -u origin etape/e5-design-orga
+```
+
+Pull request : `E5 — Design organisationnel`. Étiquette après fusion : `e5-termine`.

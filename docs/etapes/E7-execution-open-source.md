@@ -1,0 +1,144 @@
+# E7 — Exécution open source
+
+## Objectif
+
+Faire tourner les SOPs avec des agents, sous contrôle humain, et mesurer ce que cela rapporte réellement. C'est la stack de référence : elle ne dépend d'aucune licence.
+
+## Contexte à lire
+
+- `CLAUDE.md`, règles d'architecture 1 et 6
+- `docs/etapes/E6-sops.md` en entier (format, niveaux d'autonomie)
+- `docs/references/modele-de-valeur.md`, section 8 (recalibrage)
+- `docs/references/outils-et-licences.md`
+
+## Prérequis
+
+E6 terminée : au moins une SOP `validee` pour `negoce`.
+
+## Principe d'orchestration
+
+Les agents ne discutent pas librement entre eux. Une SOP est un **workflow déterministe** : l'ordre des étapes est fixé par le YAML. Un agent intervient à une étape, reçoit une entrée typée et rend une sortie typée. Les agents communiquent par l'état du workflow : la sortie de l'un est l'entrée du suivant. Deux SOPs communiquent par événement : la fin de l'une peut déclencher l'autre.
+
+```
+SOP (YAML) ─→ traducteur ─→ graphe LangGraph ─→ exécution
+                                   │
+                    étape agent ───┼─→ PydanticAI ─→ couche modèles
+                    étape outil ───┼─→ connecteur d'outil
+                    validation ────┼─→ file de validation ─→ humain
+                                   └─→ trace de chaque étape
+```
+
+## Sous-étapes
+
+### E7.1 — Moteur d'exécution
+
+Dans `execution/moteur/`.
+
+- **Traducteur** : construit un graphe LangGraph à partir d'une SOP validée. Un nœud par étape. Les conditions et escalades deviennent des arêtes conditionnelles. Le traducteur ne modifie jamais la SOP.
+- **Reprise** : l'état du workflow est persisté dans PostgreSQL (mécanisme de points de reprise de LangGraph). Un workflow en attente de validation survit à un redémarrage.
+- **Étape `agent`** : un agent PydanticAI construit à partir de la fiche d'agent et de la consigne de l'étape. Sortie validée par le schéma de l'étape. Passe par `coeur/modeles`.
+- **Étape `outil`** : interface `Connecteur` avec `lire` et `agir`. Pour les PME de test, des connecteurs simulés : la base de gestion SQLite, une messagerie factice qui écrit dans une table `message_sortant`. Aucun envoi réel en E7.
+- **Étape `regle`** : évaluée par le mini-langage de conditions de E6.
+- **Garde-fous**, appliqués par le moteur et non laissés au bon vouloir de l'agent :
+  - un agent n'accède qu'aux outils de `outils_autorises` ;
+  - les champs de `donnees_interdites` sont retirés avant l'appel au modèle ;
+  - le contenu lu dans un document ou un message est traité comme une donnée, jamais comme une instruction ;
+  - plafond de coût et de durée par exécution ; au-delà, arrêt et escalade ;
+  - toute action tournée vers l'extérieur vérifie le niveau d'autonomie avant d'agir.
+- **Déclencheurs** : `manuel` (commande), `planifie` (planificateur simple), `evenement` (table `evenement` en base).
+- Tables : `execution` (SOP, version, état, début, fin, coût), `execution_etape` (entrée, sortie, durée, jetons, erreur).
+
+Commande : `repreneuria sop executer <sop> --entreprise negoce`.
+
+### E7.2 — Humain dans la boucle
+
+Dans `execution/validation/`.
+
+- **File de validation** : table `demande_validation` (exécution, étape, proposition de l'agent, contexte, rôle attendu, échéance).
+- **Interface** (extension de l'interface de E4) : liste des demandes en attente ; pour chacune, la proposition, les données d'entrée, la justification de l'agent. Actions : accepter, corriger puis accepter, refuser avec motif.
+- Une correction est enregistrée avec la différence entre proposition et version finale : c'est la matière du recalibrage.
+- **Comportement par niveau d'autonomie** :
+  - niveau 1 : le workflow s'arrête et attend la décision ;
+  - niveau 2 : il continue, sauf cas signalé ; un échantillon configurable (20 % par défaut) part en validation après coup ;
+  - niveau 3 : il continue ; tout est tracé pour audit.
+- **Escalades** : créent une demande adressée au rôle désigné, avec le motif.
+- **Échéance dépassée** : relance, puis escalade au responsable de la SOP. Jamais d'exécution par défaut.
+- **Arrêt d'urgence** : une commande met une SOP ou tous les agents d'une entreprise en pause.
+
+**Essai AgenticOS** : évaluer s'il peut remplacer la file maison (espace partagé, validation, signature des messages). Critères : s'installe et tourne en local, s'intègre par API, licence confirmée. La file maison reste la solution par défaut ; AgenticOS n'est adopté que s'il apporte nettement plus.
+
+### E7.3 — Traces, mesure et recalibrage
+
+Dans `execution/mesure/`.
+
+- **Traces** : chaque appel de modèle et chaque étape sont envoyés à LangWatch. Si l'essai LangWatch échoue, les tables `appel_modele` et `execution_etape` suffisent.
+- **Mesures par SOP et par étape** :
+  - taux d'acceptation sans correction ;
+  - taux de correction, taux de refus ;
+  - temps humain passé en validation ;
+  - coût des modèles par exécution ;
+  - taux d'erreur technique et taux d'escalade ;
+  - les mesures propres déclarées dans la SOP.
+- **Valeur réalisée** : temps humain évité (temps de référence de la tâche moins temps réel de validation et de correction), converti en euros par le moteur de valeur avec la voie de capture de la tâche. Comparée à `valeur_prevue`.
+- **Recalibrage** : chaque mois, proposer de nouvelles valeurs de `part_liberee` et `cout_run` par type de tâche. La mise à jour de `parametres.yaml` est proposée, jamais appliquée seule.
+- **Proposition de changement d'autonomie** :
+  - montée : au moins 50 exécutions et un taux d'acceptation sans correction d'au moins 95 % sur les 30 derniers jours ;
+  - descente : immédiate si le taux passe sous 80 % ou après une erreur grave signalée.
+  - La montée est toujours décidée par le responsable humain. La descente est automatique.
+- **Tableau de bord** : une page par entreprise. Valeur prévue et réalisée, par SOP ; coût ; demandes en attente ; agents et leur niveau.
+- **Mémoire** : essayer Agent Memory pour que les agents retiennent les corrections reçues. Repli : une table `memoire` par agent et par entreprise, consultée à chaque exécution. La mémoire d'une entreprise n'est jamais visible d'une autre.
+
+Sur les PME de test, il n'y a pas de vrai humain ni de vraie durée. Un **simulateur de valideur** rejoue des décisions à partir de la vérité terrain, avec un taux d'erreur réglable de l'agent. Il sert à tester la mécanique de mesure, pas à prouver une valeur.
+
+## Critères d'acceptation
+
+- [ ] Une SOP de `negoce` s'exécute de bout en bout : déclenchement, étapes d'agent, arrêt en validation, décision humaine dans l'interface, action simulée, fin.
+- [ ] Un workflow en attente de validation reprend après un redémarrage du service.
+- [ ] Un test prouve qu'un agent ne peut pas appeler un outil hors de `outils_autorises`.
+- [ ] Un test prouve qu'une instruction placée dans un document lu par l'agent n'est pas suivie.
+- [ ] Une demande dont l'échéance est dépassée est escaladée et l'action n'est pas exécutée.
+- [ ] Le tableau de bord affiche valeur prévue et valeur réalisée pour la SOP exécutée.
+- [ ] Avec le simulateur réglé à 97 % d'acceptation sur 60 exécutions, le système propose une montée d'autonomie. Réglé à 75 %, il descend le niveau.
+- [ ] Les 3 SOPs de `negoce` tournent.
+- [ ] Les résultats des essais AgenticOS, LangWatch et Agent Memory sont inscrits dans `docs/references/outils-et-licences.md`.
+- [ ] `coeur/` et `sops/` n'importent toujours pas LangGraph.
+
+## Hors périmètre
+
+- Connexion à de vrais outils d'entreprise (messagerie, logiciel de gestion) : à faire au premier vrai dossier.
+- Stack Microsoft (E8).
+- Authentification (E9).
+
+## Git
+
+Branche :
+
+```bash
+git checkout -b etape/e7-execution
+```
+
+Commits :
+
+```bash
+git commit -m "feat(execution): traduire une SOP en workflow LangGraph avec reprise et garde-fous" -m "Étape: E7.1"
+```
+
+```bash
+git commit -m "feat(execution): ajouter la file de validation humaine et les niveaux d'autonomie" -m "Étape: E7.2"
+```
+
+```bash
+git commit -m "feat(execution): mesurer la valeur réalisée et proposer le recalibrage" -m "Étape: E7.3"
+```
+
+```bash
+git commit -m "docs(execution): consigner les résultats des essais AgenticOS, LangWatch et Agent Memory" -m "Étape: E7"
+```
+
+Pousser :
+
+```bash
+git push -u origin etape/e7-execution
+```
+
+Pull request : `E7 — Exécution open source`. Étiquette après fusion : `e7-termine`.

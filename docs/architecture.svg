@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1240" width="1600" height="1240" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#334155"/>
+    </marker>
+    <marker id="flr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="1240" fill="#ffffff"/>
+
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#0f172a">Repreneuria — orchestration du système</text>
+  <text x="40" y="80" font-size="16" fill="#475569">Chaque bloc indique l'outil utilisé et à quoi il sert. Les flèches montrent le sens des données.</text>
+
+  <!-- SOURCES -->
+  <text x="40" y="124" font-size="15" font-weight="700" fill="#475569" letter-spacing="1.5">SOURCES DE DONNÉES</text>
+  <g font-size="14" fill="#334155">
+    <rect x="40" y="138" width="350" height="104" rx="10" fill="#f1f5f9" stroke="#94a3b8"/>
+    <text x="56" y="164" font-size="16" font-weight="700" fill="#0f172a">Comptes publics (réel)</text>
+    <text x="56" y="188">INPI : comptes annuels déposés</text>
+    <text x="56" y="208">SIRENE : fiche d'entreprise</text>
+    <text x="56" y="228">BODACC : annonces de cessions</text>
+
+    <rect x="410" y="138" width="350" height="104" rx="10" fill="#f1f5f9" stroke="#94a3b8"/>
+    <text x="426" y="164" font-size="16" font-weight="700" fill="#0f172a">Référentiels métiers (réel)</text>
+    <text x="426" y="188">ROME et O*NET : tâches par métier</text>
+    <text x="426" y="208">APQC PCF : classification des processus</text>
+    <text x="426" y="228">Servent à calibrer l'estimation des tâches</text>
+
+    <rect x="780" y="138" width="350" height="104" rx="10" fill="#f1f5f9" stroke="#94a3b8"/>
+    <text x="796" y="164" font-size="16" font-weight="700" fill="#0f172a">Data room et documents</text>
+    <text x="796" y="188">Contrats, procédures, exports comptables</text>
+    <text x="796" y="208">Synthétiques au départ (3 PME fictives)</text>
+    <text x="796" y="228">Réels dès le premier vrai dossier</text>
+
+    <rect x="1150" y="138" width="410" height="104" rx="10" fill="#f1f5f9" stroke="#94a3b8"/>
+    <text x="1166" y="164" font-size="16" font-weight="700" fill="#0f172a">Entretiens avec les salariés</text>
+    <text x="1166" y="188">Menés par un agent IA, transcrits</text>
+    <text x="1166" y="208">Source principale des processus réels,</text>
+    <text x="1166" y="228">rarement écrits dans une petite PME</text>
+  </g>
+
+  <g stroke="#334155" stroke-width="2" marker-end="url(#fl)">
+    <line x1="215" y1="242" x2="215" y2="290"/>
+    <line x1="585" y1="242" x2="585" y2="290"/>
+    <line x1="955" y1="242" x2="955" y2="290"/>
+    <line x1="1355" y1="242" x2="1355" y2="290"/>
+  </g>
+
+  <!-- COEUR -->
+  <rect x="40" y="294" width="1520" height="150" rx="12" fill="#eef2ff" stroke="#4338ca" stroke-width="2"/>
+  <text x="60" y="324" font-size="15" font-weight="700" fill="#4338ca" letter-spacing="1.5">CŒUR COMMUN — indépendant de la stack d'exécution</text>
+  <g font-size="14" fill="#334155">
+    <rect x="60" y="340" width="470" height="88" rx="8" fill="#ffffff" stroke="#a5b4fc"/>
+    <text x="76" y="364" font-size="16" font-weight="700" fill="#0f172a">PostgreSQL — ontologie fixe</text>
+    <text x="76" y="386">Rôles, tâches, processus, capacités, outils, données</text>
+    <text x="76" y="406">Chaque fait garde sa source et son statut de validation</text>
+
+    <rect x="550" y="340" width="470" height="88" rx="8" fill="#ffffff" stroke="#a5b4fc"/>
+    <text x="566" y="364" font-size="16" font-weight="700" fill="#0f172a">Moteur de valeur</text>
+    <text x="566" y="386">Rattache chaque tâche à une ligne du compte de résultat</text>
+    <text x="566" y="406">Convertit un gain de temps en EBITDA, puis en MOIC</text>
+
+    <rect x="1040" y="340" width="500" height="88" rx="8" fill="#ffffff" stroke="#a5b4fc"/>
+    <text x="1056" y="364" font-size="16" font-weight="700" fill="#0f172a">Couche modèles — API compatible OpenAI</text>
+    <text x="1056" y="386">GLiNER2 et ScaleDown : extraction à bas coût</text>
+    <text x="1056" y="406">LLM open source : raisonnement · TimesFM : prévisions</text>
+  </g>
+
+  <g stroke="#334155" stroke-width="2" marker-end="url(#fl)">
+    <line x1="290" y1="444" x2="290" y2="494"/>
+    <line x1="1010" y1="444" x2="1010" y2="494"/>
+  </g>
+
+  <!-- AVANT RACHAT -->
+  <rect x="40" y="498" width="500" height="250" rx="12" fill="#ecfdf5" stroke="#047857" stroke-width="2"/>
+  <text x="60" y="528" font-size="15" font-weight="700" fill="#047857" letter-spacing="1.5">1 · AVANT RACHAT — évaluer la cible</text>
+  <g font-size="14" fill="#334155">
+    <text x="60" y="560" font-size="15" font-weight="700" fill="#0f172a">Analyse financière</text>
+    <text x="60" y="580">Ratios, EBITDA retraité, tendances sur 3 ans</text>
+    <text x="60" y="610" font-size="15" font-weight="700" fill="#0f172a">MOATs, dont MOATs de données</text>
+    <text x="60" y="630">Ce qui protège l'entreprise et ce que l'IA peut valoriser</text>
+    <text x="60" y="660" font-size="15" font-weight="700" fill="#0f172a">Score de dépendance au dirigeant</text>
+    <text x="60" y="680">Risque de perdre clients et savoir au départ du cédant</text>
+    <text x="60" y="710" font-size="15" font-weight="700" fill="#0f172a">Scoring IA approximatif → MOIC estimé</text>
+    <text x="60" y="730">Trois scénarios : bas, central, haut</text>
+  </g>
+
+  <line x1="540" y1="620" x2="576" y2="620" stroke="#334155" stroke-width="2" marker-end="url(#fl)"/>
+  <text x="546" y="606" font-size="12" fill="#475569">achat</text>
+
+  <!-- APRES RACHAT -->
+  <rect x="580" y="498" width="980" height="250" rx="12" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
+  <text x="600" y="528" font-size="15" font-weight="700" fill="#c2410c" letter-spacing="1.5">2 · APRÈS RACHAT — modéliser l'organisation</text>
+  <g font-size="14" fill="#334155">
+    <rect x="600" y="544" width="290" height="188" rx="8" fill="#ffffff" stroke="#fdba74"/>
+    <text x="614" y="570" font-size="16" font-weight="700" fill="#0f172a">Ontologie</text>
+    <text x="614" y="594">GLiNER2 : lit les documents</text>
+    <text x="614" y="614">Auto-Ontology : lit les bases</text>
+    <text x="614" y="634">Agent d'entretien : lit le terrain</text>
+    <text x="614" y="664" font-weight="700" fill="#c2410c">Humain : corrige et valide</text>
+    <text x="614" y="684">chaque fait proposé</text>
+    <text x="614" y="714" font-size="13" fill="#64748b">automatique mais modifiable</text>
+
+    <rect x="926" y="544" width="330" height="188" rx="8" fill="#ffffff" stroke="#fdba74"/>
+    <text x="940" y="570" font-size="16" font-weight="700" fill="#0f172a">Design organisationnel</text>
+    <text x="940" y="594">1. Diagnostic</text>
+    <text x="940" y="614">2. Capacités (carte et maturité)</text>
+    <text x="940" y="634">3. Estimation des tâches</text>
+    <text x="940" y="654">4. Design structurel</text>
+    <text x="940" y="674">5. Scoring : où placer les agents,</text>
+    <text x="956" y="694">combien de valeur</text>
+    <text x="940" y="718" font-size="13" fill="#64748b">méthodes des grands cabinets</text>
+
+    <rect x="1292" y="544" width="250" height="188" rx="8" fill="#ffffff" stroke="#fdba74"/>
+    <text x="1306" y="570" font-size="16" font-weight="700" fill="#0f172a">SOPs</text>
+    <text x="1306" y="594">Format YAML neutre</text>
+    <text x="1306" y="614">Entrées, sorties, outils,</text>
+    <text x="1306" y="634">règles d'escalade,</text>
+    <text x="1306" y="654">niveau d'autonomie,</text>
+    <text x="1306" y="674">mesure de succès</text>
+    <text x="1306" y="704" font-size="13" fill="#64748b">Agency Agents : modèles</text>
+    <text x="1306" y="720" font-size="13" fill="#64748b">de fiches de rôle</text>
+  </g>
+  <g stroke="#334155" stroke-width="2" marker-end="url(#fl)">
+    <line x1="890" y1="638" x2="922" y2="638"/>
+    <line x1="1256" y1="638" x2="1288" y2="638"/>
+  </g>
+
+  <!-- descente SOPs vers execution -->
+  <path d="M1417 748 L1417 776 L800 776 L800 800" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#fl)"/>
+  <text x="1010" y="770" font-size="13" fill="#475569">les mêmes SOPs alimentent les deux stacks</text>
+
+  <!-- EXECUTION -->
+  <rect x="40" y="804" width="1520" height="258" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+  <text x="60" y="834" font-size="15" font-weight="700" fill="#0f172a" letter-spacing="1.5">3 · EXÉCUTION — agents orchestrés, humain dans la boucle</text>
+
+  <rect x="60" y="850" width="730" height="196" rx="10" fill="#f5f3ff" stroke="#6d28d9"/>
+  <text x="78" y="878" font-size="16" font-weight="700" fill="#6d28d9">Stack open source — version de référence, sans licence</text>
+  <g font-size="14" fill="#334155">
+    <text x="78" y="906" font-weight="700" fill="#0f172a">LangGraph</text>
+    <text x="250" y="906">enchaîne les étapes d'une SOP, reprend après arrêt</text>
+    <text x="78" y="932" font-weight="700" fill="#0f172a">PydanticAI</text>
+    <text x="250" y="932">fait tourner chaque agent avec des sorties typées</text>
+    <text x="78" y="958" font-weight="700" fill="#0f172a">File de validation</text>
+    <text x="250" y="958">l'humain approuve, corrige ou refuse (AgenticOS à évaluer)</text>
+    <text x="78" y="984" font-weight="700" fill="#0f172a">LangWatch</text>
+    <text x="250" y="984">trace chaque appel, coût et qualité</text>
+    <text x="78" y="1010" font-weight="700" fill="#0f172a">Agent Memory</text>
+    <text x="250" y="1010">mémoire persistante des agents</text>
+    <text x="78" y="1034" font-size="13" fill="#64748b">Hébergée par toi pour les plus petites PME</text>
+  </g>
+
+  <rect x="810" y="850" width="730" height="196" rx="10" fill="#eff6ff" stroke="#1d4ed8"/>
+  <text x="828" y="878" font-size="16" font-weight="700" fill="#1d4ed8">Stack Microsoft — adaptateur, pour les PME déjà sur Microsoft 365</text>
+  <g font-size="14" fill="#334155">
+    <text x="828" y="906" font-weight="700" fill="#0f172a">Microsoft Fabric</text>
+    <text x="1000" y="906">héberge les données et l'ontologie exportée</text>
+    <text x="828" y="932" font-weight="700" fill="#0f172a">Power Automate</text>
+    <text x="1000" y="932">exécute les étapes d'une SOP sous forme de flux</text>
+    <text x="828" y="958" font-weight="700" fill="#0f172a">Copilot Studio</text>
+    <text x="1000" y="958">héberge les agents appelés par les flux</text>
+    <text x="828" y="984" font-weight="700" fill="#0f172a">Approbations Teams</text>
+    <text x="1000" y="984">l'humain approuve, corrige ou refuse</text>
+    <text x="828" y="1010" font-weight="700" fill="#0f172a">Azure AI Foundry</text>
+    <text x="1000" y="1010">modèles et évaluations</text>
+    <text x="828" y="1034" font-size="13" fill="#64748b">Nécessite un environnement Microsoft avec licences</text>
+  </g>
+
+  <line x1="800" y1="1062" x2="800" y2="1098" stroke="#334155" stroke-width="2" marker-end="url(#fl)"/>
+
+  <!-- MESURE -->
+  <rect x="40" y="1102" width="1380" height="96" rx="12" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+  <text x="60" y="1132" font-size="15" font-weight="700" fill="#b91c1c" letter-spacing="1.5">4 · MESURE — vérifier la thèse</text>
+  <text x="60" y="1160" font-size="14" fill="#334155">Valeur réalisée face à valeur prédite, par tâche et par SOP. Taux d'acceptation humaine, coût par exécution.</text>
+  <text x="60" y="1182" font-size="14" fill="#334155">Les écarts recalibrent le scoring et font monter ou descendre le niveau d'autonomie de chaque agent.</text>
+
+  <!-- boucle de retour -->
+  <path d="M1420 1150 L1582 1150 L1582 470 L785 470 L785 448" fill="none" stroke="#b91c1c" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#flr)"/>
+  <text x="1440" y="1178" font-size="13" fill="#b91c1c">recalibre le</text>
+  <text x="1440" y="1194" font-size="13" fill="#b91c1c">moteur de valeur</text>
+</svg>
