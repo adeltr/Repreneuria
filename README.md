@@ -1,6 +1,6 @@
 # Repreneuria
 
-Outil d'aide à la reprise de petites PME et à leur transformation par l'IA : évaluer une cible, modéliser l'entreprise rachetée, confier ses procédures à des agents sous contrôle humain, mesurer la valeur créée.
+Outil d'aide à la reprise de PME de 100 à 250 salariés et à leur transformation par l'IA : évaluer une cible, modéliser l'entreprise rachetée, confier ses procédures à des agents sous contrôle humain, mesurer la valeur créée.
 
 ![Schéma d'orchestration](docs/architecture.png)
 
@@ -16,9 +16,10 @@ Le dépôt contient le plan et les fiches de développement. Aucun code n'est en
 | [`CLAUDE.md`](CLAUDE.md) | Contexte permanent et règles d'architecture, chargé dans chaque session |
 | [`docs/architecture.svg`](docs/architecture.svg) | Schéma d'orchestration : quel outil, pour quoi faire |
 | [`docs/GIT.md`](docs/GIT.md) | Conventions git, commandes par étape, tableau d'avancement |
-| [`docs/etapes/`](docs/etapes/) | Une fiche par étape de développement, E0 à E9 |
+| [`docs/etapes/`](docs/etapes/) | Une fiche par étape de développement, E0 à E10 |
+| [`docs/references/reprise-valuecreation.md`](docs/references/reprise-valuecreation.md) | Ce qui est repris de `Valuecreation` et porté en Python, les quatre invariants, socle et extensions par secteur |
 | [`docs/references/design-organisationnel.md`](docs/references/design-organisationnel.md) | Méthode de design organisationnel |
-| [`docs/references/modele-de-valeur.md`](docs/references/modele-de-valeur.md) | Formules : automatisabilité, valeur, MOIC, dépendance au dirigeant, MOATs |
+| [`docs/references/modele-de-valeur.md`](docs/references/modele-de-valeur.md) | Formules : automatisabilité, valeur des tâches, leviers, dépendance aux personnes clés, MOATs |
 | [`docs/references/agents.md`](docs/references/agents.md) | Les huit types d'agents, où ils agissent, quel type pour quel service, comment ils créent de la valeur |
 | [`docs/references/intelligence-externe.md`](docs/references/intelligence-externe.md) | API publiques : registre des sources, analyses avant rachat, usage par les agents |
 | [`docs/references/outils-et-licences.md`](docs/references/outils-et-licences.md) | Outils retenus et écartés, licences vérifiées, sources de données |

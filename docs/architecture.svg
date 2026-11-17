@@ -9,7 +9,7 @@
   </defs>
   <rect width="1600" height="1500" fill="#ffffff"/>
 
-  <text x="40" y="52" font-size="30" font-weight="700" fill="#0f172a">Repreneuria — orchestration du système</text>
+  <text x="40" y="52" font-size="30" font-weight="700" fill="#0f172a">Repreneuria — orchestration du système (PME de 100 à 250 salariés)</text>
   <text x="40" y="80" font-size="16" fill="#475569">Chaque bloc indique l'outil utilisé et à quoi il sert. Les flèches montrent le sens des données.</text>
 
   <!-- SOURCES -->
@@ -35,16 +35,16 @@
     <text x="668" y="228">Calibrent l'estimation des tâches</text>
 
     <rect x="961" y="138" width="292" height="112" rx="10" fill="#f1f5f9" stroke="#94a3b8"/>
-    <text x="975" y="164" font-size="15.5" font-weight="700" fill="#0f172a">Data room et documents</text>
-    <text x="975" y="188">Contrats, procédures, exports</text>
-    <text x="975" y="208">Synthétiques au départ (3 PME)</text>
-    <text x="975" y="228">Réels dès le premier vrai dossier</text>
+    <text x="975" y="164" font-size="15.5" font-weight="700" fill="#0f172a">Documents et systèmes</text>
+    <text x="975" y="188">Contrats, procédures, fiches de poste</text>
+    <text x="975" y="208">Exports ERP, CRM et paie</text>
+    <text x="975" y="228">PME pilotes réelles</text>
 
     <rect x="1268" y="138" width="292" height="112" rx="10" fill="#f1f5f9" stroke="#94a3b8"/>
-    <text x="1282" y="164" font-size="15.5" font-weight="700" fill="#0f172a">Entretiens avec les salariés</text>
-    <text x="1282" y="188">Menés par un agent IA, transcrits</text>
-    <text x="1282" y="208">Source principale des processus,</text>
-    <text x="1282" y="228">rarement écrits dans une PME</text>
+    <text x="1282" y="164" font-size="15.5" font-weight="700" fill="#0f172a">Entretiens et questionnaire</text>
+    <text x="1282" y="188">Entretiens sur un échantillon</text>
+    <text x="1282" y="208">Questionnaire de répartition</text>
+    <text x="1282" y="228">du temps pour tous les rôles</text>
   </g>
 
   <g stroke="#334155" stroke-width="2" marker-end="url(#fl)">
@@ -57,22 +57,22 @@
 
   <!-- COEUR -->
   <rect x="40" y="302" width="1520" height="150" rx="12" fill="#eef2ff" stroke="#4338ca" stroke-width="2"/>
-  <text x="60" y="332" font-size="15" font-weight="700" fill="#4338ca" letter-spacing="1.5">CŒUR COMMUN — indépendant de la stack d'exécution</text>
+  <text x="60" y="332" font-size="15" font-weight="700" fill="#4338ca" letter-spacing="1.5">CŒUR COMMUN — repris de Valuecreation, porté en Python, indépendant de la stack d'exécution</text>
   <g font-size="14" fill="#334155">
     <rect x="60" y="348" width="470" height="88" rx="8" fill="#ffffff" stroke="#a5b4fc"/>
-    <text x="76" y="372" font-size="16" font-weight="700" fill="#0f172a">PostgreSQL — ontologie fixe</text>
-    <text x="76" y="394">Rôles, tâches, processus, capacités, outils, données</text>
-    <text x="76" y="414">Chaque fait garde sa source et son statut de validation</text>
+    <text x="76" y="372" font-size="16" font-weight="700" fill="#0f172a">Ontologie en couches</text>
+    <text x="76" y="394">Un socle commun et une extension par secteur</text>
+    <text x="76" y="414">Métriques, leviers, rôles, tâches, capacités · PostgreSQL</text>
 
     <rect x="550" y="348" width="470" height="88" rx="8" fill="#ffffff" stroke="#a5b4fc"/>
-    <text x="566" y="372" font-size="16" font-weight="700" fill="#0f172a">Moteur de valeur</text>
-    <text x="566" y="394">Rattache chaque tâche à une ligne du compte de résultat</text>
-    <text x="566" y="414">Convertit un gain en EBITDA et en trésorerie, puis en MOIC</text>
+    <text x="566" y="372" font-size="16" font-weight="700" fill="#0f172a">Moteur de scénarios et valeur des tâches</text>
+    <text x="566" y="394">Chaque tâche → ligne des comptes → levier validé</text>
+    <text x="566" y="414">Un seul calcul de MOIC ; aucun chiffre produit par le LLM</text>
 
     <rect x="1040" y="348" width="500" height="88" rx="8" fill="#ffffff" stroke="#a5b4fc"/>
     <text x="1056" y="372" font-size="16" font-weight="700" fill="#0f172a">Couche modèles — API compatible OpenAI</text>
-    <text x="1056" y="394">GLiNER2 et ScaleDown : extraction à bas coût</text>
-    <text x="1056" y="414">LLM open source : raisonnement · TimesFM : prévisions</text>
+    <text x="1056" y="394">LLM open source : propose, classe, rédige</text>
+    <text x="1056" y="414">En option (E8) : GLiNER2, ScaleDown, TimesFM</text>
   </g>
 
   <g stroke="#334155" stroke-width="2" marker-end="url(#fl)">
@@ -90,8 +90,8 @@
     <text x="60" y="634">Écart aux pairs, concurrence locale, signaux d'activité</text>
     <text x="60" y="662" font-size="15" font-weight="700" fill="#0f172a">MOATs, dont MOATs de données</text>
     <text x="60" y="682">Ce qui protège l'entreprise et ce que l'IA peut valoriser</text>
-    <text x="60" y="710" font-size="15" font-weight="700" fill="#0f172a">Score de dépendance au dirigeant</text>
-    <text x="60" y="730">Risque de perdre clients et savoir au départ du cédant</text>
+    <text x="60" y="710" font-size="15" font-weight="700" fill="#0f172a">Score de dépendance aux personnes clés</text>
+    <text x="60" y="730">Risque de perdre clients et savoir à leur départ</text>
     <text x="60" y="758" font-size="15" font-weight="700" fill="#0f172a">Scoring IA approximatif → MOIC estimé</text>
     <text x="60" y="778">Trois scénarios : bas, central, haut</text>
   </g>
@@ -105,9 +105,9 @@
   <g font-size="14" fill="#334155">
     <rect x="600" y="552" width="290" height="228" rx="8" fill="#ffffff" stroke="#fdba74"/>
     <text x="614" y="578" font-size="16" font-weight="700" fill="#0f172a">Ontologie</text>
-    <text x="614" y="604">GLiNER2 : lit les documents</text>
-    <text x="614" y="626">Auto-Ontology : lit les bases</text>
-    <text x="614" y="648">Agent d'entretien : lit le terrain</text>
+    <text x="614" y="604">LLM : lit les documents</text>
+    <text x="614" y="626">Scripts : lisent ERP et CRM</text>
+    <text x="614" y="648">Entretiens et questionnaire</text>
     <text x="614" y="684" font-weight="700" fill="#c2410c">Humain : corrige et valide</text>
     <text x="614" y="704">chaque fait proposé</text>
     <text x="614" y="760" font-size="13" fill="#64748b">automatique mais modifiable</text>
@@ -206,16 +206,16 @@
     <text x="78" y="1170" font-weight="700" fill="#0f172a">PydanticAI</text>
     <text x="250" y="1170">fait tourner chaque agent avec des sorties typées</text>
     <text x="78" y="1194" font-weight="700" fill="#0f172a">File de validation</text>
-    <text x="250" y="1194">l'humain approuve, corrige ou refuse (AgenticOS à évaluer)</text>
-    <text x="78" y="1218" font-weight="700" fill="#0f172a">LangWatch</text>
-    <text x="250" y="1218">trace chaque appel, coût et qualité</text>
-    <text x="78" y="1242" font-weight="700" fill="#0f172a">Agent Memory</text>
-    <text x="250" y="1242">mémoire persistante des agents</text>
-    <text x="78" y="1268" font-size="13" fill="#64748b">Hébergée par toi pour les plus petites PME</text>
+    <text x="250" y="1194">l'humain approuve, corrige ou refuse</text>
+    <text x="78" y="1218" font-weight="700" fill="#0f172a">Traces</text>
+    <text x="250" y="1218">chaque appel, coût et qualité (LangWatch en option, E8)</text>
+    <text x="78" y="1242" font-weight="700" fill="#0f172a">Mémoire</text>
+    <text x="250" y="1242">corrections retenues par agent (Agent Memory en option)</text>
+    <text x="78" y="1268" font-size="13" fill="#64748b">Construite en premier ; ne dépend d'aucune licence</text>
   </g>
 
   <rect x="810" y="1094" width="730" height="188" rx="10" fill="#eff6ff" stroke="#1d4ed8"/>
-  <text x="828" y="1120" font-size="16" font-weight="700" fill="#1d4ed8">Stack Microsoft — adaptateur, pour les PME déjà sur Microsoft 365</text>
+  <text x="828" y="1120" font-size="16" font-weight="700" fill="#1d4ed8">Stack Microsoft — adaptateur, construit en dernier (E10)</text>
   <g font-size="14" fill="#334155">
     <text x="828" y="1146" font-weight="700" fill="#0f172a">Microsoft Fabric</text>
     <text x="1000" y="1146">héberge les données et l'ontologie exportée</text>
@@ -227,7 +227,7 @@
     <text x="1000" y="1218">l'humain approuve, corrige ou refuse</text>
     <text x="828" y="1242" font-weight="700" fill="#0f172a">Azure AI Foundry</text>
     <text x="1000" y="1242">modèles et évaluations</text>
-    <text x="828" y="1268" font-size="13" fill="#64748b">Nécessite un environnement Microsoft avec licences</text>
+    <text x="828" y="1268" font-size="13" fill="#64748b">Pour les PME équipées Microsoft 365 ; demande des licences</text>
   </g>
 
   <line x1="800" y1="1298" x2="800" y2="1334" stroke="#334155" stroke-width="2" marker-end="url(#fl)"/>
@@ -237,12 +237,12 @@
   <text x="60" y="1368" font-size="15" font-weight="700" fill="#b91c1c" letter-spacing="1.5">4 · MESURE — vérifier la thèse, levier par levier</text>
   <g font-size="14" fill="#334155">
     <text x="60" y="1396"><tspan font-weight="700" fill="#0f172a">Coûts</tspan> : temps de traitement, sous-traitance évitée, erreurs et reprises, pénalités et escomptes</text>
-    <text x="60" y="1420"><tspan font-weight="700" fill="#0f172a">Trésorerie</tspan> : encaissement plus rapide, stock ajusté   ·   <tspan font-weight="700" fill="#0f172a">Efficacité</tspan> : délai de réponse, couverture complète, moindre dépendance au dirigeant</text>
-    <text x="60" y="1444">Valeur réalisée face à valeur prédite. Les écarts recalibrent le scoring et font monter ou descendre l'autonomie de chaque agent.</text>
+    <text x="60" y="1420"><tspan font-weight="700" fill="#0f172a">Trésorerie</tspan> : encaissement plus rapide, stock ajusté   ·   <tspan font-weight="700" fill="#0f172a">Efficacité</tspan> : délai de réponse, couverture complète, moindre dépendance aux personnes clés</text>
+    <text x="60" y="1444">Valeur réalisée face à valeur prédite. Les écarts mettent à jour les leviers et l'autonomie de chaque agent.</text>
   </g>
 
   <!-- boucle de retour -->
   <path d="M1420 1400 L1582 1400 L1582 478 L785 478 L785 456" fill="none" stroke="#b91c1c" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#flr)"/>
-  <text x="1440" y="1430" font-size="13" fill="#b91c1c">recalibre le</text>
-  <text x="1440" y="1446" font-size="13" fill="#b91c1c">moteur de valeur</text>
+  <text x="1440" y="1430" font-size="13" fill="#b91c1c">met à jour</text>
+  <text x="1440" y="1446" font-size="13" fill="#b91c1c">les leviers</text>
 </svg>

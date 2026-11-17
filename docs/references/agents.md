@@ -1,8 +1,8 @@
 # Référence — les agents : types, services, économies
 
-Ce document fonde E6.3 (fiches d'agent), E7.2 (bibliothèque d'agents) et E7.4 (mesure). Il répond à quatre questions : quels types d'agents existent, où ils agissent dans une PME, quel type pour quel service, et comment ils produisent des économies et de l'efficacité.
+Ce document fonde E6.3 (fiches d'agent), E7.2 (bibliothèque d'agents) et E7.4 (mesure). Il répond à quatre questions : quels types d'agents existent, où ils agissent dans une PME de 100 à 250 salariés, quel type pour quel service, et comment ils produisent des économies et de l'efficacité.
 
-Aucun pourcentage de gain n'est donné ici. Les gains se calculent par le moteur de valeur, tâche par tâche, et se vérifient par la mesure.
+Aucun pourcentage de gain n'est donné ici. Les gains se calculent par le modèle de valeur, tâche par tâche, et se vérifient par la mesure.
 
 ## 1. Les huit types d'agents
 
@@ -10,8 +10,8 @@ Un type se définit par la nature du travail, pas par le métier. Un même type 
 
 | Type | Ce qu'il fait | Entrée → sortie | Modèle | Autonomie maximale |
 |---|---|---|---|---|
-| **Extracteur** | Lit un document et en tire des données structurées | Facture, bon de commande, courriel → champs typés | Petit modèle (GLiNER2, ScaleDown), LLM en repli | 3 |
-| **Classeur** | Trie, catégorise, oriente vers la bonne suite | Demande entrante → catégorie, priorité, destinataire | Petit modèle | 3 |
+| **Extracteur** | Lit un document et en tire des données structurées | Facture, bon de commande, courriel → champs typés | LLM à sortie typée ; petit modèle si retenu en E8 | 3 |
+| **Classeur** | Trie, catégorise, oriente vers la bonne suite | Demande entrante → catégorie, priorité, destinataire | LLM à sortie typée ; petit modèle si retenu en E8 | 3 |
 | **Rapprocheur** | Compare deux sources et signale les écarts | Facture et commande, relevé et écritures → concordances et écarts | Règles d'abord, LLM pour les cas flous | 2 pour les écarts, 3 pour les concordances exactes |
 | **Rédacteur** | Produit un texte destiné à quelqu'un | Données et contexte → devis, relance, réponse, compte rendu | LLM | 1 vers l'extérieur, 2 en interne |
 | **Analyste** | Calcule, synthétise, alerte | Données de gestion → tableau, synthèse, alerte chiffrée | Code pour les calculs, LLM pour la synthèse | 3 pour informer ; ne décide jamais |
@@ -73,7 +73,7 @@ Pour chaque service d'une PME : les tâches visées, les types d'agents, la fich
 
 ### Limites des fiches Agency Agents
 
-- Le dépôt annonce plus de 230 agents. La plupart visent le développement logiciel, le marketing ou le jeu vidéo. Une trentaine concernent la gestion d'une PME.
+- Le dépôt annonce plus de 230 agents. La plupart visent le développement logiciel, le marketing ou le jeu vidéo. Une trentaine concernent la gestion d'une entreprise.
 - Les fiches sont en anglais et pensées pour un contexte américain : la fiche comptable cite les normes GAAP, pas le plan comptable général. **Chaque fiche reprise est réécrite en français et adaptée**, puis relue par un humain qui connaît le métier.
 - Une fiche d'origine décrit une personnalité et une méthode. Elle ne fixe ni outils autorisés, ni escalade, ni sortie typée : ces éléments viennent de la SOP.
 - Le tri de candidatures et tout traitement de données de salariés demandent une vérification juridique avant mise en service.
@@ -103,11 +103,11 @@ modele: llm                     # petit | llm
 verificateur: controle-relance  # agent vérificateur associé, ou "aucun"
 ```
 
-## 4. Exemples sur les trois PME de test
+## 4. Exemples par secteur
 
-Les SOPs prioritaires attendues. Le scoring de E5.5 confirmera ou non cette liste.
+Trois illustrations. Seul le premier secteur a une extension et une entreprise de test ; les deux autres montrent comment les mêmes types d'agents se réassemblent ailleurs. Le scoring de E5.5 décide de la liste réelle pour chaque entreprise.
 
-### Négoce de consommables
+### Distribution entre professionnels
 
 | SOP | Assemblage | Ce que ça change |
 |---|---|---|
@@ -139,7 +139,9 @@ Le conseil au client est une capacité différenciante et une obligation réglem
 
 ## 5. Comment les agents créent de la valeur
 
-Dix leviers, en trois familles. Chaque levier a une mesure et une ligne des comptes. Les formules sont dans `docs/references/modele-de-valeur.md`, section 9.
+Dix leviers, en trois familles. Chaque levier a une mesure et une ligne des comptes. Les formules sont dans `docs/references/modele-de-valeur.md`, section 9. Chacun devient un levier du moteur de scénarios, selon la table de `docs/references/reprise-valuecreation.md`, section 5.
+
+À 100 à 250 salariés, deux choses changent par rapport à une petite structure : les volumes (des dizaines de milliers de commandes ou de factures par an) rendent le gain par exécution significatif, et le renouvellement naturel des effectifs rend crédible la voie de capture « départ non remplacé ».
 
 ### Baisser les coûts
 
@@ -166,7 +168,7 @@ Ces deux leviers n'augmentent pas l'EBITDA. Ils réduisent la dette nette, donc 
 | **Délai de réponse** | Un devis part en une heure au lieu de deux jours | Extracteur, Rédacteur | Délai de réponse, taux de transformation des devis | Chiffre d'affaires |
 | **Couverture complète** | Tous les devis, impayés et renouvellements sont relancés, pas seulement ceux qu'on a le temps de traiter | Coordinateur, Veilleur | Part des dossiers relancés | Chiffre d'affaires, créances |
 | **Croissance sans embauche** | Le volume augmente sans recruter en administratif | Tous | Dossiers traités par personne | Charges de personnel rapportées au chiffre d'affaires |
-| **Moindre dépendance au dirigeant** | Le savoir est dans les SOPs, les tâches du dirigeant sont reprises | Tous, par les SOPs | Score de dépendance, part du temps du dirigeant en opérationnel | Risque de la reprise : réduit la perte attendue au départ du cédant |
+| **Moindre dépendance aux personnes clés** | Le savoir est dans les SOPs, les tâches tenues par une seule personne sont reprises | Tous, par les SOPs | Score de dépendance, part des tâches à personne unique | Risque de la reprise : réduit la perte attendue au départ du cédant |
 
 ### Ce qui est compté, et quand
 
@@ -177,7 +179,7 @@ Ces deux leviers n'augmentent pas l'EBITDA. Ils réduisent la dette nette, donc 
 | Trésorerie | Oui, sur la dette nette | Délais et stocks actuels mesurés |
 | Délai de réponse, couverture | Non : affichés à part comme « potentiel non compté » | Passent dans le central après mesure réelle (E7.4) |
 | Croissance sans embauche | Seulement si un plan de croissance chiffré existe | — |
-| Dépendance au dirigeant | Oui, par la baisse de `perte_dependance` | Tâches du dirigeant effectivement reprises par une SOP en service |
+| Dépendance aux personnes clés | Oui, par la baisse de `perte_dependance` | Tâches à personne unique effectivement reprises par une SOP en service |
 
 Les leviers de chiffre d'affaires sont les plus séduisants et les moins certains. Les tenir hors du scénario central évite de fonder un prix d'achat sur eux.
 
@@ -187,9 +189,9 @@ La valeur nette retire trois coûts, mesurés par exécution.
 
 | Coût | Dépend de | Comment le réduire |
 |---|---|---|
-| Modèles | Type d'agent, taille du modèle, longueur des documents | Petit modèle pour l'Extracteur et le Classeur ; LLM seulement pour rédiger et analyser |
+| Modèles | Type d'agent, taille du modèle, longueur des documents, volume | Règles et code avant tout modèle ; petit modèle pour l'Extracteur et le Classeur s'il est retenu en E8 |
 | Supervision humaine | Niveau d'autonomie, taux de correction | Vérificateur avant l'humain ; montée d'autonomie sur preuve |
-| Mise en place et entretien | Nombre de SOPs, stabilité des outils connectés | Réutiliser les agents entre SOPs ; commencer par 3 SOPs |
+| Mise en place et entretien | Nombre de SOPs, stabilité des outils connectés | Réutiliser les agents entre SOPs ; commencer par 3 SOPs sur un ou deux services |
 
 Une SOP dont le coût de supervision dépasse le temps économisé a une valeur négative. La mesure la signale, et elle est retirée ou revue.
 

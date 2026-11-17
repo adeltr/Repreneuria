@@ -18,7 +18,7 @@ Mettre en place l'outillage pour que toutes les étapes suivantes partent d'un d
 - Dépendances de développement : `pytest`, `pytest-cov`, `ruff`, `mypy`.
 - Créer l'arborescence de `CLAUDE.md` avec un `__init__.py` par dossier.
 - Commande `repreneuria --version` fonctionnelle (Typer).
-- `.gitignore` : `.env`, `.venv/`, `cache/`, `__pycache__/`, `*.pyc`, `.pytest_cache/`, `.mypy_cache/`, `.ruff_cache/`.
+- `.gitignore` : `.env`, `.venv/`, `cache/`, `pilotes/`, `__pycache__/`, `*.pyc`, `.pytest_cache/`, `.mypy_cache/`, `.ruff_cache/`.
 - `.env.example` : `DATABASE_URL`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, sans valeur réelle.
 
 ### E0.2 — Base de données
@@ -42,7 +42,7 @@ Mettre en place l'outillage pour que toutes les étapes suivantes partent d'un d
 - [ ] `docker compose up -d` puis `uv run repreneuria bdd migrer` réussit.
 - [ ] `uv run ruff check . && uv run ruff format --check . && uv run mypy src/repreneuria/coeur && uv run pytest` passe.
 - [ ] L'intégration continue passe sur la branche.
-- [ ] Aucun secret dans le dépôt ; `.env` est ignoré.
+- [ ] Aucun secret dans le dépôt ; `.env` et `pilotes/` sont ignorés.
 
 ## Hors périmètre
 

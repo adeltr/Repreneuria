@@ -7,12 +7,11 @@ Ouvrir l'outil à d'autres repreneurs : comptes utilisateurs, cloisonnement entr
 ## Contexte à lire
 
 - `CLAUDE.md`, règle d'architecture 2
-- `docs/etapes/E1-coeur-commun.md`, section E1.1 (cloisonnement par `entreprise_id`)
-- `docs/references/outils-et-licences.md` (ZeroAuthy)
+- `docs/etapes/E1-coeur-commun.md`, section E1.3 (cloisonnement par `entreprise_id`)
 
 ## Prérequis
 
-E7 terminée. E8 n'est pas nécessaire.
+E7 terminée. E8 et E10 ne sont pas nécessaires.
 
 ## Modèle d'accès
 
@@ -30,7 +29,7 @@ organisation (un repreneur ou un fonds)
 | Valideur | Traiter les demandes de validation qui lui sont adressées |
 | Lecteur | Consulter rapports et tableau de bord |
 
-Un salarié d'une PME rachetée est typiquement « valideur » sur sa seule entreprise.
+Un salarié d'une PME est typiquement « valideur » sur sa seule entreprise, pour les demandes adressées à son rôle. Un responsable d'unité peut être « analyste » sur son périmètre : prévoir des droits limités à une unité.
 
 ## Sous-étapes
 
@@ -39,7 +38,8 @@ Un salarié d'une PME rachetée est typiquement « valideur » sur sa seule entr
 Dans `echelle/auth/`.
 
 - Protocole OpenID Connect. L'application ne stocke aucun mot de passe.
-- **Essai ZeroAuthy** : il est annoncé en aperçu. Vérifier son état, sa sécurité (correctifs, audits publiés) et sa stabilité. S'il n'est pas prêt pour la production, utiliser Keycloak. Le choix est noté dans le fichier des outils.
+- Service d'identité : Keycloak (Apache 2.0). ZeroAuthy est évalué en E8.
+- Prévoir la connexion par l'annuaire de l'entreprise (Microsoft Entra ID ou autre fournisseur OpenID Connect) : à 100 à 250 salariés, les valideurs se connectent avec leur compte d'entreprise.
 - Sessions par jeton, durée limitée, renouvellement.
 - Toutes les routes de l'API exigent une identité, sauf la page de connexion et le contrôle de santé.
 
@@ -52,8 +52,8 @@ Dans `echelle/acces/`.
 - **Seconde barrière en base** : sécurité au niveau des lignes de PostgreSQL sur toutes les tables portant `entreprise_id`. Une erreur dans le code applicatif ne suffit alors pas à exposer les données d'un autre client.
 - Contrôle du rôle sur chaque action.
 - Le journal de validation enregistre désormais l'utilisateur réel.
-- Les éléments propres à une entreprise restent cloisonnés : mémoire des agents, traces, fichiers, espace de travail Fabric.
-- Les tables de référence (ROME, O\*NET, APQC, paramètres par défaut du moteur de valeur) restent communes. Les paramètres recalibrés par la mesure sont propres à chaque organisation.
+- Les éléments propres à une entreprise restent cloisonnés : mémoire des agents, traces, fichiers, dossier de pilote.
+- Les tables de référence (ROME, O\*NET, APQC, paramètres par défaut du modèle de valeur) restent communes. Les paramètres recalibrés par la mesure sont propres à chaque organisation.
 
 ### E9.3 — Déploiement et exploitation
 

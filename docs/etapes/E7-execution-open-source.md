@@ -11,11 +11,11 @@ Faire tourner les SOPs avec des agents, sous contrôle humain, et mesurer ce que
 - **`docs/references/agents.md` en entier** : types d'agents, règles par type, schémas d'assemblage, leviers de valeur
 - `docs/references/modele-de-valeur.md`, sections 8 et 9 (recalibrage, leviers autres que le temps)
 - `docs/references/intelligence-externe.md`, sections 4 et 7 (registre, usage par les agents)
-- `docs/references/outils-et-licences.md`
+- `docs/references/reprise-valuecreation.md`, section 5 (leviers)
 
 ## Prérequis
 
-E6 terminée : au moins une SOP `validee` pour `negoce`.
+E6 terminée : au moins une SOP `validee`. Mettre au point sur `negoce`, puis mettre en service sur le pilote, sur un ou deux services d'abord.
 
 ## Principe d'orchestration
 
@@ -39,7 +39,8 @@ Dans `execution/moteur/`.
 - **Traducteur** : construit un graphe LangGraph à partir d'une SOP validée. Un nœud par étape. Les conditions et escalades deviennent des arêtes conditionnelles. Le traducteur ne modifie jamais la SOP.
 - **Reprise** : l'état du workflow est persisté dans PostgreSQL (mécanisme de points de reprise de LangGraph). Un workflow en attente de validation survit à un redémarrage.
 - **Étape `agent`** : un agent PydanticAI construit à partir de la fiche d'agent et de la consigne de l'étape. Sortie validée par le schéma de l'étape. Passe par `coeur/modeles`.
-- **Étape `outil`** : interface `Connecteur` avec `lire` et `agir`. Pour les PME de test, des connecteurs simulés : la base de gestion SQLite, une messagerie factice qui écrit dans une table `message_sortant`. Aucun envoi réel en E7.
+- **Étape `outil`** : interface `Connecteur` avec `lire` et `agir`. Pour `negoce`, des connecteurs simulés : les exports de systèmes, une messagerie factice qui écrit dans une table `message_sortant`. Pour un pilote, les connecteurs réels sont écrits au cas par cas, d'abord en lecture seule ; toute action réelle demande l'accord écrit du responsable côté entreprise.
+- **Volumes** : exécution par lots, file d'attente, plafond d'exécutions simultanées. Une SOP doit tenir des dizaines de milliers d'exécutions par an.
 - **Étape `regle`** : évaluée par le mini-langage de conditions de E6.
 - **Garde-fous**, appliqués par le moteur et non laissés au bon vouloir de l'agent :
   - un agent n'accède qu'aux outils de `outils_autorises` ;
@@ -60,7 +61,7 @@ Chaque type d'agent est une classe réutilisable. Une étape de SOP en crée une
 
 | Classe | Ce qu'elle impose par construction |
 |---|---|
-| `Extracteur` | Petit modèle d'abord, LLM en repli ; contrôles de cohérence par code sur la sortie (totaux, taux de TVA, dates) ; renvoie une confiance par champ |
+| `Extracteur` | LLM à sortie typée, derrière une interface qui permettra un petit modèle (E8) ; contrôles de cohérence par code sur la sortie (totaux, taux de TVA, dates) ; renvoie une confiance par champ |
 | `Classeur` | Liste fermée de catégories, dont « incertain » obligatoire, qui part vers un humain |
 | `Rapprocheur` | Règles exactes d'abord ; LLM seulement pour les cas flous ; un écart au-dessus du seuil en euros n'est jamais résolu seul |
 | `Redacteur` | Tout nombre du texte produit doit exister dans les données d'entrée, vérifié par code ; liste d'interdits de la fiche appliquée |
@@ -70,7 +71,7 @@ Chaque type d'agent est une classe réutilisable. Une étape de SOP en crée une
 | `Verificateur` | Modèle ou consigne différents de ceux de l'agent contrôlé ; sortie : conforme ou non, avec motif |
 
 - Chaque classe applique le plafond d'autonomie de son type.
-- **Choix du modèle** par type : petit modèle pour `Extracteur` et `Classeur`, LLM pour `Redacteur` et la synthèse de l'`Analyste`. Le coût par exécution est enregistré par type.
+- **Choix du modèle** par type, par configuration : le même LLM pour tous au départ ; l'interface permet de brancher un petit modèle pour `Extracteur` et `Classeur` en E8. Le coût par exécution est enregistré par type.
 - **Les cinq schémas d'assemblage** sont testés chacun sur une SOP d'exemple.
 - **Outils externes** : les `Veilleur` et `Verificateur` passent par le client HTTP du registre (E2.2). Fournir au moins deux agents de référence : un veilleur de solvabilité des clients et un vérificateur de tiers.
 - **Jeu d'évaluation par type** : pour chaque classe, un jeu de cas tiré de la vérité terrain de `negoce` avec la sortie attendue. Il sert à comparer deux modèles ou deux consignes avant un changement.
@@ -90,13 +91,16 @@ Dans `execution/validation/`.
 - **Échéance dépassée** : relance, puis escalade au responsable de la SOP. Jamais d'exécution par défaut.
 - **Arrêt d'urgence** : une commande met une SOP ou tous les agents d'une entreprise en pause.
 
-**Essai AgenticOS** : évaluer s'il peut remplacer la file maison (espace partagé, validation, signature des messages). Critères : s'installe et tourne en local, s'intègre par API, licence confirmée. La file maison reste la solution par défaut ; AgenticOS n'est adopté que s'il apporte nettement plus.
+La file de validation est maison. AgenticOS est évalué en E8.
+
+- **Répartition de la charge** : les demandes sont adressées à un rôle, pas à une personne ; plusieurs valideurs se partagent la file. Un tableau montre la charge de validation par rôle, pour repérer un goulot.
+- **Délégation et absence** : un valideur absent a un suppléant désigné.
 
 ### E7.4 — Traces, mesure et recalibrage
 
 Dans `execution/mesure/`.
 
-- **Traces** : chaque appel de modèle et chaque étape sont envoyés à LangWatch. Si l'essai LangWatch échoue, les tables `appel_modele` et `execution_etape` suffisent.
+- **Traces** : les tables `appel_modele` et `execution_etape` gardent chaque appel de modèle et chaque étape. LangWatch est évalué en E8.
 - **Mesures par SOP et par étape** :
   - taux d'acceptation sans correction ;
   - taux de correction, taux de refus ;
@@ -106,16 +110,18 @@ Dans `execution/mesure/`.
   - les mesures propres déclarées dans la SOP.
 - **Mesures par levier** (les dix leviers de `docs/references/agents.md`, section 5) : chaque SOP mesure ceux qu'elle déclare. Par exemple délai de réponse et taux de transformation pour un devis, délai de règlement pour une relance, nombre d'avoirs pour un rapprochement. Les leviers de chiffre d'affaires sont affichés à part, comme « potentiel non compté », tant que la mesure réelle ne les confirme pas.
 - **Coût par type d'agent** : coût moyen des modèles et temps de supervision par exécution, pour repérer les SOPs dont la supervision coûte plus que le temps économisé.
-- **Valeur réalisée** : temps humain évité (temps de référence de la tâche moins temps réel de validation et de correction), converti en euros par le moteur de valeur avec la voie de capture de la tâche. Comparée à `valeur_prevue`.
+- **Valeur réalisée** : temps humain évité (temps de référence de la tâche moins temps réel de validation et de correction), converti en euros par le modèle de valeur avec la voie de capture de la tâche. Comparée à `valeur_prevue`.
+- **Retour vers le moteur de scénarios** : la valeur réalisée met à jour le delta des leviers concernés. Un levier de chiffre d'affaires resté en `hypothese` peut être proposé à la validation quand sa mesure est établie. Le MOIC est alors recalculé par le moteur.
+- **Métriques opérationnelles** : les indicateurs lus dans les systèmes (délai de règlement, rotation du stock, taux de transformation) sont relevés chaque mois et comparés à leur valeur de départ.
 - **Recalibrage** : chaque mois, proposer de nouvelles valeurs de `part_liberee` et `cout_run` par type de tâche. La mise à jour de `parametres.yaml` est proposée, jamais appliquée seule.
 - **Proposition de changement d'autonomie** :
   - montée : au moins 50 exécutions et un taux d'acceptation sans correction d'au moins 95 % sur les 30 derniers jours ;
   - descente : immédiate si le taux passe sous 80 % ou après une erreur grave signalée.
   - La montée est toujours décidée par le responsable humain. La descente est automatique.
 - **Tableau de bord** : une page par entreprise. Valeur prévue et réalisée, par SOP ; coût ; demandes en attente ; agents et leur niveau.
-- **Mémoire** : essayer Agent Memory pour que les agents retiennent les corrections reçues. Repli : une table `memoire` par agent et par entreprise, consultée à chaque exécution. La mémoire d'une entreprise n'est jamais visible d'une autre.
+- **Mémoire** : une table `memoire` par agent et par entreprise garde les corrections reçues ; elle est consultée à chaque exécution. La mémoire d'une entreprise n'est jamais visible d'une autre. Agent Memory et Company Brain sont évalués en E8.
 
-Sur les PME de test, il n'y a pas de vrai humain ni de vraie durée. Un **simulateur de valideur** rejoue des décisions à partir de la vérité terrain, avec un taux d'erreur réglable de l'agent. Il sert à tester la mécanique de mesure, pas à prouver une valeur.
+Sur `negoce`, il n'y a pas de vrai humain ni de vraie durée. Un **simulateur de valideur** rejoue des décisions à partir de la vérité terrain, avec un taux d'erreur réglable de l'agent. Il sert à tester la mécanique de mesure, pas à prouver une valeur. La valeur se prouve sur le pilote, avec de vrais valideurs.
 
 ## Critères d'acceptation
 
@@ -131,13 +137,15 @@ Sur les PME de test, il n'y a pas de vrai humain ni de vraie durée. Un **simula
 - [ ] Le tableau de bord affiche valeur prévue et valeur réalisée pour la SOP exécutée, par levier, avec le « potentiel non compté » séparé.
 - [ ] Avec le simulateur réglé à 97 % d'acceptation sur 60 exécutions, le système propose une montée d'autonomie. Réglé à 75 %, il descend le niveau.
 - [ ] Les 3 SOPs de `negoce` tournent.
-- [ ] Les résultats des essais AgenticOS, LangWatch et Agent Memory sont inscrits dans `docs/references/outils-et-licences.md`.
+- [ ] Une SOP tient 10 000 exécutions simulées sans perte ni doublon.
+- [ ] La valeur réalisée met à jour les leviers, et le MOIC recalculé vient du moteur de scénarios.
+- [ ] Sur le pilote : au moins une SOP en service avec de vrais valideurs, et un premier relevé de valeur réalisée. Ce critère dépend de l'accord de l'entreprise ; s'il n'est pas réuni, le dire.
 - [ ] `coeur/` et `sops/` n'importent toujours pas LangGraph.
 
 ## Hors périmètre
 
-- Connexion à de vrais outils d'entreprise (messagerie, logiciel de gestion) : à faire au premier vrai dossier.
-- Stack Microsoft (E8).
+- Outils complémentaires : LangWatch, Agent Memory, AgenticOS (E8).
+- Stack Microsoft (E10).
 - Authentification (E9).
 
 ## Git
@@ -164,10 +172,6 @@ git commit -m "feat(execution): ajouter la file de validation humaine et les niv
 
 ```bash
 git commit -m "feat(execution): mesurer la valeur réalisée par levier et proposer le recalibrage" -m "Étape: E7.4"
-```
-
-```bash
-git commit -m "docs(execution): consigner les résultats des essais AgenticOS, LangWatch et Agent Memory" -m "Étape: E7"
 ```
 
 Pousser :

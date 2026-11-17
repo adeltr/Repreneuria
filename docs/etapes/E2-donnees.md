@@ -1,12 +1,14 @@
-# E2 — Données réelles et PME de test
+# E2 — Données réelles, entreprise de test et pilote
 
 ## Objectif
 
-Alimenter le système : des connecteurs vers les données publiques, et un générateur qui fabrique les données internes des trois PME de test. À la fin, une commande charge les trois PME en base.
+Alimenter le système : des connecteurs vers les données publiques, un registre d'API externes, une entreprise de test synthétique pour les tests automatisés, et l'import des données d'une PME pilote réelle.
 
 ## Contexte à lire
 
-- `CLAUDE.md`, section « Les trois PME de test »
+- `CLAUDE.md`, section « Entreprises de travail » et règle 13
+- `PLAN.md`, section 6 (conditions d'un pilote)
+- `docs/references/reprise-valuecreation.md`, section 6 (ce que fournit une extension de secteur)
 - `docs/references/outils-et-licences.md`, section « Sources de données »
 - `docs/references/intelligence-externe.md` en entier (registre des sources, contrôle d'admission)
 - `docs/references/design-organisationnel.md`, section 5 (attributs d'une tâche)
@@ -56,41 +58,53 @@ Dans `donnees/externe/`. Méthode : `docs/references/intelligence-externe.md`.
 
 Commande : `repreneuria externe sources` liste le registre et le statut de chaque source.
 
-### E2.3 — Choix des trois entreprises réelles
+### E2.3 — Entreprise de test synthétique
 
-- Pour chaque profil (`negoce`, `maintenance`, `courtage`), déterminer les codes d'activité pertinents. Point de départ : 46.69B pour le négoce de fournitures industrielles et 66.22Z pour le courtage en assurances ; le code de la maintenance réglementaire est à déterminer. Vérifier les trois dans la nomenclature.
-- Sélectionner par profil une entreprise réelle de 10 à 30 salariés dont les comptes complets sont publics sur 3 exercices (sans option de confidentialité).
-- Documenter le choix dans `donnees_test/<profil>/SOURCE.md` : SIREN, exercices, date de téléchargement.
-- Dans les jeux de test, **remplacer le nom et le SIREN par des valeurs fictives**. Les comptes servent de base réaliste ; l'entreprise réelle ne doit pas être présentée comme l'objet des données internes inventées.
+Dans `donnees/synthetique/`. Une seule entreprise, `negoce` : distribution entre professionnels, environ 120 salariés. Elle sert aux tests automatisés et à la mise au point de chaque étape. Elle ne prouve pas l'utilité du système.
 
-### E2.4 — Générateur de données internes
+**Comptes** : partir des comptes publics d'une vraie entreprise du secteur (code d'activité à confirmer, point de départ 46.69B), de 100 à 250 salariés, sur 3 exercices. Documenter la source dans `donnees_test/negoce/SOURCE.md`. Remplacer le nom et le SIREN par des valeurs fictives.
 
-Dans `donnees/synthetique/`. Un générateur unique, paramétré par un profil de secteur.
+**Profil** (`donnees_test/negoce/profil.yaml`), cohérent avec l'extension de secteur `distribution` :
 
-**Profil de secteur** (`donnees_test/<profil>/profil.yaml`) :
-
-- les rôles types et leur effectif, avec leur code ROME et O\*NET ;
+- les unités (direction, commerce, administration des ventes, achats, logistique, finance, ressources humaines, informatique) et 3 niveaux hiérarchiques ;
+- 25 à 35 rôles avec leur effectif, leur code ROME et O\*NET ;
 - les processus types (codes APQC) ;
-- les outils types (logiciel comptable, gestion commerciale, tableur, messagerie) ;
-- des paramètres de dépendance au dirigeant (part des clients qu'il suit, concentration clients) ;
-- la part de revenu récurrent.
+- les systèmes : un ERP, un CRM, un logiciel de paie, la messagerie, des tableurs ;
+- les paramètres de dépendance aux personnes clés et la part de revenu répété.
 
 **Ce que le générateur produit**, dans cet ordre :
 
-1. **L'organisation** : personnes pseudonymisées, rôles, rattachements. La masse salariale totale est égale aux comptes 641 et 645 réels.
-2. **Les tâches et affectations** : tirées des tâches de référence du métier, avec fréquence et durée. La répartition du temps de chaque personne fait 100 %. Le contrôle de cohérence du moteur de valeur doit passer.
-3. **La vérité terrain** (`verite.json`) : l'ontologie complète telle qu'elle devrait être reconstruite. Elle sert à noter la qualité de l'extraction en E4. Elle n'est jamais donnée aux modules testés.
-4. **Les documents** : 15 à 30 par PME. Procédures incomplètes, organigramme daté, extraits de contrats, export du grand livre, export clients et commandes, quelques courriels. Rédigés par le LLM à partir de la vérité terrain, avec des trous et des contradictions volontaires.
-5. **Les transcriptions d'entretiens** : une par personne. Chaque personne décrit ses tâches avec ses mots, oublie des choses et répartit son temps de façon approximative.
-6. **Une base de gestion** : une base SQLite d'exemple (clients, articles, commandes, factures) qui simule le logiciel de gestion. Elle sert à tester Auto-Ontology en E4.
+1. **L'organisation** : unités, rôles, effectifs, personnes pseudonymisées pour la direction et les personnes clés. La masse salariale totale égale les comptes 641 et 645.
+2. **Les tâches et affectations par rôle** : tirées des tâches de référence du métier, avec fréquence et durée. La répartition du temps de chaque rôle fait 100 %. Le contrôle de cohérence du modèle de valeur passe.
+3. **La vérité terrain** (`verite.json`) : l'ontologie complète telle qu'elle devrait être reconstruite. Elle note la qualité de l'extraction en E4 et n'est jamais donnée aux modules testés.
+4. **Les exports de systèmes** : fichiers CSV simulant l'ERP (clients, articles, commandes, factures, stocks, fournisseurs), le CRM (comptes, opportunités, devis) et la paie (effectifs et coûts par rôle, sans nom).
+5. **Les documents** : 40 à 60. Procédures incomplètes, organigramme daté, fiches de poste, extraits de contrats, comptes rendus de comité de direction, quelques courriels. Rédigés par le LLM à partir de la vérité terrain, avec des trous et des contradictions volontaires.
+6. **Les entretiens** : une transcription par rôle pour un échantillon de 20 à 30 personnes, dont toute la direction.
+7. **Les réponses au questionnaire de répartition du temps** : une réponse par rôle, avec des écarts volontaires entre personnes d'un même rôle.
 
 Règles :
 
-- Génération reproductible : une graine fixe donne les mêmes données structurées. Les textes rédigés par le LLM sont générés une fois puis commités ; on ne les régénère pas à chaque test.
-- Les défauts volontaires sont listés dans `donnees_test/<profil>/defauts.md` : ils servent à vérifier que le diagnostic (E5.1) les retrouve.
+- Génération reproductible : une graine fixe donne les mêmes données structurées. Les textes rédigés par le LLM sont générés une fois puis commités.
+- Les défauts volontaires sont listés dans `donnees_test/negoce/defauts.md` : le diagnostic (E5.1) doit les retrouver.
 - Aucune donnée personnelle réelle.
 
-Commande : `repreneuria donnees generer <profil>` puis `repreneuria donnees charger <profil>`.
+Commandes : `repreneuria donnees generer negoce` puis `repreneuria donnees charger negoce`.
+
+### E2.4 — Import d'une PME pilote
+
+Dans `donnees/pilote/`. Conditions préalables : `PLAN.md`, section 6. **Ne rien importer sans l'accord écrit de l'entreprise.**
+
+- **Dossier d'un pilote** : `pilotes/<code>/`, ignoré par git. Un test vérifie que ce chemin ne peut pas être ajouté à un commit.
+- **Formats acceptés** : exports CSV et Excel d'ERP, de CRM et de paie ; balance et grand livre ; organigramme ; documents bureautiques et PDF. Pas de connexion directe à un système à ce stade.
+- **Fichier de correspondance** `pilotes/<code>/correspondance.yaml` : pour chaque export, quelle colonne correspond à quel champ de l'ontologie. Le LLM en propose une première version à partir des en-têtes ; un humain la valide.
+- **Pseudonymisation à l'import** : toute colonne désignant une personne est remplacée par un pseudonyme stable avant écriture en base. La table de correspondance des noms reste dans `pilotes/<code>/`, chiffrée.
+- **Paie** : importée agrégée par rôle (effectif, coût chargé), jamais par personne, sauf accord explicite.
+- **Contrôles à l'import** : totaux des exports rapprochés des comptes ; lignes rejetées listées avec le motif.
+- **Extension de secteur** : si le secteur du pilote n'existe pas, l'écrire selon `docs/references/reprise-valuecreation.md`, section 6, avant l'import.
+- **Journal d'import** : quoi, quand, par qui, depuis quel fichier.
+- **Suppression** : `repreneuria pilote supprimer <code>` efface toutes les données du pilote en base et sur disque.
+
+Commande : `repreneuria pilote importer <code>`.
 
 ## Critères d'acceptation
 
@@ -99,9 +113,12 @@ Commande : `repreneuria donnees generer <profil>` puis `repreneuria donnees char
 - [ ] `repreneuria externe sources` affiche le registre ; chaque source `admise` a une date de vérification et ses six points renseignés.
 - [ ] Un appel vers un hôte absent du registre est refusé par le client HTTP.
 - [ ] `pairs` renvoie médiane, quartiles et taille d'échantillon pour le code d'activité de `negoce`.
-- [ ] `repreneuria donnees charger negoce` crée l'entreprise, ses comptes et ses documents en base.
-- [ ] Pour les 3 profils, le contrôle de cohérence entre coûts des tâches de la vérité terrain et comptes passe à 2 % près.
-- [ ] Chaque dossier `donnees_test/<profil>/` contient `SOURCE.md`, `profil.yaml`, `verite.json`, `defauts.md`, les documents, les entretiens et la base de gestion.
+- [ ] `repreneuria donnees charger negoce` crée l'entreprise, ses comptes, ses exports de systèmes et ses documents en base.
+- [ ] Le contrôle de cohérence entre coûts des tâches de la vérité terrain et comptes passe à 2 % près.
+- [ ] `donnees_test/negoce/` contient `SOURCE.md`, `profil.yaml`, `verite.json`, `defauts.md`, les exports, les documents, les entretiens et les réponses au questionnaire.
+- [ ] `repreneuria pilote importer` charge un jeu d'exports d'exemple avec son fichier de correspondance, pseudonymise les personnes et liste les lignes rejetées.
+- [ ] Un test prouve qu'un fichier sous `pilotes/` ne peut pas être commité.
+- [ ] `repreneuria pilote supprimer` ne laisse aucune ligne ni aucun fichier.
 - [ ] Aucun nom d'entreprise réelle ni SIREN réel dans `donnees_test/`.
 - [ ] `docs/references/outils-et-licences.md` reflète ce qui a été constaté sur chaque source.
 
@@ -129,15 +146,15 @@ git commit -m "feat(donnees): ajouter le registre d'intelligence externe et ses 
 ```
 
 ```bash
-git commit -m "data(donnees): sélectionner et anonymiser les comptes réels des trois PME de test" -m "Étape: E2.3"
+git commit -m "feat(donnees): ajouter le générateur de l'entreprise de test" -m "Étape: E2.3"
 ```
 
 ```bash
-git commit -m "feat(donnees): ajouter le générateur de données internes paramétré par secteur" -m "Étape: E2.4"
+git commit -m "data(donnees): générer le jeu de test negoce" -m "Étape: E2.3"
 ```
 
 ```bash
-git commit -m "data(donnees): générer les jeux de test negoce, maintenance et courtage" -m "Étape: E2.4"
+git commit -m "feat(donnees): importer les exports d'une PME pilote avec pseudonymisation" -m "Étape: E2.4"
 ```
 
 Pousser :
@@ -146,4 +163,4 @@ Pousser :
 git push -u origin etape/e2-donnees
 ```
 
-Pull request : `E2 — Données réelles et PME de test`. Étiquette après fusion : `e2-termine`.
+Pull request : `E2 — Données réelles, entreprise de test et pilote`. Étiquette après fusion : `e2-termine`.

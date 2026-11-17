@@ -4,28 +4,42 @@ Règle : seules les licences MIT, Apache 2.0 et BSD sont admises, parce que le p
 
 ## Ce qui a été vérifié
 
-Le fichier de licence de chaque dépôt a été lu sur GitHub le 17 novembre 2026. La qualité, l'activité et le bon fonctionnement des projets n'ont **pas** été vérifiés. Chaque outil passe un essai court à l'étape où il entre.
+Le fichier de licence de chaque dépôt a été lu sur GitHub le 17 novembre 2026. La qualité, l'activité et le bon fonctionnement des projets n'ont **pas** été vérifiés.
 
-## Retenus
+## Principe
 
-| Outil | Dépôt | Licence | Usage | Étape | Repli si l'essai échoue |
+Le système se construit sans les outils complémentaires. Chacun est évalué en E8, face à la solution de base déjà en place, et n'entre que s'il fait mieux sur une mesure. Font exception les outils du socle, utilisés dès le départ.
+
+## Socle
+
+| Outil | Dépôt | Licence | Usage | Étape |
+|---|---|---|---|---|
+| LangGraph | `langchain-ai/langgraph` | MIT | Workflows avec reprise après arrêt | E7 |
+| PydanticAI | `pydantic/pydantic-ai` | MIT | Agents à sorties typées | E7 |
+| Agency Agents | `msitarzewski/agency-agents` | MIT | Fiches d'agents à adapter : plus de 230 annoncées, une trentaine utiles à la gestion d'une entreprise, en anglais et pour un contexte américain | E6 |
+| Public APIs | `public-apis/public-apis` | MIT pour la liste | Annuaire pour découvrir des sources externes. Chaque API a ses propres conditions | E2 |
+| Keycloak | `keycloak/keycloak` | Apache 2.0 d'après mes informations, à relire | Service d'identité | E9 |
+
+Le cœur est repris de `adeltr/Valuecreation`, dépôt du porteur du projet : voir `docs/references/reprise-valuecreation.md`.
+
+## Complémentaires, à évaluer en E8
+
+| Outil | Dépôt | Licence | Usage | S'insère dans | Solution de base à battre |
 |---|---|---|---|---|---|
 | GLiNER2 | `fastino-ai/GLiNER2` | Apache 2.0 | Extraction d'entités dans les documents | E4 | Extraction par LLM avec sortie typée |
 | ScaleDown | `scaledown-team/langchain-scaledown` | MIT | Classer, extraire, résumer à bas coût | E4 | LLM généraliste |
 | Auto-Ontology | `NVIDIA/auto-ontology` | Apache 2.0 | Lire le schéma d'une base et proposer des faits | E4 | Lecture du schéma SQL par script, puis LLM |
 | TimesFM | `google-research/timesfm` | Apache 2.0 | Prévoir les séries financières | E3 | Tendance linéaire sur 3 ans |
-| Agency Agents | `msitarzewski/agency-agents` | MIT | Fiches d'agents à adapter : plus de 230 annoncées, une trentaine utiles à une PME, en anglais et pour un contexte américain | E6 | Fiches écrites à la main |
-| Public APIs | `public-apis/public-apis` | MIT pour la liste | Annuaire pour découvrir des sources externes. Chaque API a ses propres conditions | E2 | Sources officielles connues |
-| LangGraph | `langchain-ai/langgraph` | MIT | Workflows avec reprise après arrêt | E7 | Aucun : outil établi |
-| PydanticAI | `pydantic/pydantic-ai` | MIT | Agents à sorties typées | E7 | Aucun : outil établi |
 | AgenticOS | `vstorm-co/agenticos` | Apache 2.0 | Espace partagé humains et agents | E7 | File de validation maison (prévue par défaut) |
 | Agent Memory | `rohitg00/agentmemory` | Apache 2.0 | Mémoire persistante des agents | E7 | Table `memoire` dans PostgreSQL |
 | Company Brain | `supermemoryai/company-brain` | Apache 2.0 | Mémoire d'entreprise | E7 | L'ontologie sert de mémoire |
 | LangWatch | `langwatch/langwatch` | Apache 2.0 | Traces et évaluations | E7 | Table `trace` dans PostgreSQL |
-| ZeroAuthy | `occupysaas/zeroauthy` | Apache 2.0 | Authentification auto-hébergée | E9 | Keycloak (Apache 2.0) |
+| ZeroAuthy | `occupysaas/zeroauthy` | Apache 2.0 | Authentification auto-hébergée | E9 | Keycloak |
 | Chatwoot | `chatwoot/chatwoot` | MIT hors dossier `enterprise/` | Support client, si une SOP le demande | Optionnel | — |
 
-ZeroAuthy est en aperçu 1.0 d'après sa description. Le réévaluer en E9 avant de l'adopter.
+ZeroAuthy est en aperçu 1.0 d'après sa description.
+
+Le protocole de comparaison est dans `docs/etapes/E8-outils-complementaires.md`. Chaque évaluation ajoute ici une ligne datée : mesures, décision, motif.
 
 ## Écartés pour leur licence
 
@@ -41,15 +55,15 @@ ZeroAuthy est en aperçu 1.0 d'après sa description. Le réévaluer en E9 avant
 | Sujet | État | Action |
 |---|---|---|
 | Jev | Le lien pointe vers un site (typesafe.ai), sans dépôt | Traité comme propriétaire. La vérification des sorties passe par PydanticAI |
-| MCP Pennylane | Aucun dépôt dans la source | À rechercher en E4 si un connecteur comptable est voulu |
-| Poids des modèles | Seule la licence du code a été lue | Vérifier la licence des poids de GLiNER2, ScaleDown et TimesFM sur leur page de publication avant usage |
-| LLM open source | Non choisi | À choisir en E1.3 ; la licence des poids doit autoriser l'usage commercial |
+| MCP Pennylane | Aucun dépôt dans la source | À rechercher en E8 si une PME pilote utilise ce logiciel |
+| Poids des modèles | Seule la licence du code a été lue | Vérifier la licence des poids de GLiNER2, ScaleDown et TimesFM en E8, avant tout essai |
+| LLM open source | Non choisi | À choisir en E1.5 ; la licence des poids doit autoriser l'usage commercial |
 
 ## Sources de données
 
 | Source | Contenu | Accès | À vérifier en E2 |
 |---|---|---|---|
-| INPI | Comptes annuels déposés | Données ouvertes, compte gratuit | Format exact et conditions de réutilisation ; les petites entreprises peuvent déposer avec confidentialité |
+| INPI | Comptes annuels déposés | Données ouvertes, compte gratuit | Format exact et conditions de réutilisation ; règles de confidentialité applicables aux entreprises de 100 à 250 salariés |
 | API Recherche d'entreprises | Fiche d'entreprise, quelques chiffres | Ouverte, sans clé | Limites de débit |
 | SIRENE (INSEE) | Établissements, effectifs par tranche, code d'activité | Ouverte, clé gratuite | — |
 | BODACC | Annonces légales, dont cessions | Données ouvertes | — |

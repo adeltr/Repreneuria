@@ -1,6 +1,6 @@
 # Référence — méthode de design organisationnel
 
-Ce document fonde l'étape E5. Il reprend les pratiques publiques des grands cabinets de conseil et les adapte à une PME de 10 à 50 personnes.
+Ce document fonde l'étape E5. Il reprend les pratiques publiques des grands cabinets de conseil et les applique à une PME de 100 à 250 salariés, taille à laquelle ces méthodes s'appliquent pleinement.
 
 Les cadres cités sont décrits ici de mémoire, à partir de leurs publications. Avant d'en faire un argument commercial, relire la source d'origine de chacun.
 
@@ -43,8 +43,9 @@ Pour chaque dimension, une note de 1 à 5 et les faits qui la justifient.
 
 ### Mesures calculées
 
-- **Étendue de contrôle** : nombre de subordonnés directs par encadrant. En PME, le dirigeant en a souvent plus de 10 : c'est un indice de dépendance.
-- **Niveaux hiérarchiques** : au-delà de 3 dans une PME de moins de 50 personnes, signaler.
+- **Étendue de contrôle** : nombre de subordonnés directs par encadrant. Repère usuel : 5 à 8 pour un travail varié, 8 à 15 pour un travail répétitif. Signaler les encadrants à 1 ou 2 subordonnés et ceux à plus de 15.
+- **Niveaux hiérarchiques** : nombre de niveaux entre le dirigeant et le terrain. Au-delà de 4 à cette taille, signaler.
+- **Doublons** : unités ou rôles qui font le même travail sur des sites différents, sans raison liée au client.
 - **Personne unique** : part des tâches qu'une seule personne sait faire.
 - **Taux de formalisation** : part des processus qui ont une procédure écrite.
 - **Ressaisies** : nombre de données saisies à la main dans plus d'un outil.
@@ -117,9 +118,10 @@ Pour chaque capacité : maturité actuelle, maturité cible, écart. La cible d�
 
 1. **Lister les tâches par rôle** à partir de l'ontologie (documents, entretiens).
 2. **Compléter avec les référentiels** : pour chaque rôle, rapprocher du métier ROME et de l'occupation O\*NET correspondants, et proposer les tâches de référence absentes. Elles naissent au statut `propose`.
-3. **Répartir le temps** : chaque personne répartit 100 % de son temps entre ses tâches. Source : entretien. À défaut, estimation calibrée sur le référentiel, marquée comme telle.
-4. **Rattacher chaque tâche** à un processus, à une capacité et à une ligne du compte de résultat.
-5. **Contrôler** : la somme des temps d'une personne fait 100 % ; la somme des coûts des tâches égale la masse salariale chargée, à 2 % près.
+3. **Répartir le temps** : un questionnaire envoyé à tous les salariés d'un rôle leur fait répartir 100 % de leur temps entre les tâches du rôle. On retient la moyenne par rôle et on garde la dispersion. À défaut de réponses, estimation calibrée sur le référentiel, marquée comme telle.
+4. **Contrôler par les volumes** : la fréquence d'une tâche est rapprochée des volumes lus dans les systèmes (commandes, factures, devis).
+5. **Rattacher chaque tâche** à un processus, à une capacité et à une ligne du compte de résultat.
+6. **Contrôler** : la somme des temps d'un rôle fait 100 % ; la somme des coûts des tâches égale la masse salariale chargée, à 2 % près.
 
 ### Attributs d'une tâche
 
@@ -150,7 +152,8 @@ Les lignes `tache` et `affectation` en base, et `taches.md` : tableau des tâche
 4. **Définir les rôles cibles** : pour chaque rôle, sa mission, ses tâches conservées, ses tâches confiées à un agent, ses tâches nouvelles (dont la supervision des agents).
 5. **Attribuer les droits de décision** avec RAPID pour les 10 à 15 décisions qui comptent. Un agent peut recommander ou exécuter. Il ne décide que si son niveau d'autonomie le permet (voir E7).
 6. **Vérifier les étendues** : un humain supervise un nombre limité d'agents. Point de départ : 5 SOPs en validation systématique par personne, à ajuster avec la mesure.
-7. **Écrire le plan de transition** par poste : ce qui change, quand, quelle formation.
+7. **Écrire le plan de transition** par rôle : ce qui change, quand, quelle formation, quel effectif.
+8. **Lister les points sociaux** : ce qui relève de l'information ou de la consultation du comité social et économique, à remettre au conseil de l'entreprise.
 
 ### Règles propres aux agents
 
@@ -172,17 +175,20 @@ La grille d'automatisabilité et les formules sont dans `docs/references/modele-
 - le mode recommandé par tâche : humain, augmenté, automatisé ;
 - la valeur nette annuelle par tâche, par processus et par capacité ;
 - la liste priorisée des SOPs à écrire en E6 ;
-- le MOIC recalculé avec ces chiffres, comparé à l'estimation d'avant rachat.
+- les leviers du moteur de scénarios, un ou plusieurs par SOP candidate ;
+- le MOIC recalculé par le moteur avec les leviers validés, comparé à l'estimation d'avant rachat.
 
 ### Livrable
 
 `scoring.md` : tableau priorisé, total de valeur en 3 scénarios, écart avec l'estimation E3 et explication de l'écart.
 
-## 8. Adaptation à une petite PME
+## 8. Adaptation à une entreprise de 100 à 250 salariés
 
-Les méthodes des cabinets visent de grandes organisations. Ajustements retenus :
-
-- **Une personne tient plusieurs rôles.** L'ontologie sépare `personne` et `role` ; une personne peut avoir plusieurs affectations.
-- **Peu de processus sont écrits.** L'entretien est la source principale, pas le document.
-- **Le dirigeant est dans presque tous les processus.** Le diagnostic isole ses tâches : c'est la mesure de la dépendance, et la première cible des SOPs.
-- **Pas d'équipe projet.** Le dossier de design doit se lire en une heure et tenir en moins de 20 pages au total.
+- **On raisonne par rôle, pas par personne.** L'ontologie décrit des rôles avec leur effectif. Seules la direction et les personnes clés sont décrites individuellement.
+- **On n'interroge pas tout le monde.** Entretiens sur un échantillon de 20 à 40 personnes ; questionnaire de répartition du temps pour tous les salariés des rôles concernés.
+- **Les systèmes sont une source à part entière.** L'ERP et le CRM donnent les volumes réels et les délais ; ils contrôlent ce que disent les entretiens.
+- **Il y a une équipe de direction.** La dépendance porte sur plusieurs personnes clés, pas sur le seul dirigeant. Le diagnostic isole leurs tâches.
+- **Il y a souvent plusieurs sites.** Le diagnostic compare les sites entre eux : mêmes rôles, mêmes processus, pratiques différentes.
+- **Il y a un comité social et économique.** Le projet le concerne ; le plan de transition liste les points à lui soumettre, à cadrer avec un conseil.
+- **La revue des faits se répartit.** Chaque responsable d'unité relit son périmètre ; la validation par lot est indispensable.
+- **Le dossier reste lisible.** Moins de 30 pages, avec une synthèse de 2 pages pour la direction.

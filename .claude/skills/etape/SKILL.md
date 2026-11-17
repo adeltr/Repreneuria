@@ -1,6 +1,6 @@
 ---
 name: etape
-description: Réalise une étape de développement de Repreneuria à partir de sa fiche dans docs/etapes/. À utiliser quand l'utilisateur tape /etape suivi d'un code d'étape (E0 à E9) ou de sous-étape (par exemple E5.2), ou demande de « faire l'étape E3 ».
+description: Réalise une étape de développement de Repreneuria à partir de sa fiche dans docs/etapes/. À utiliser quand l'utilisateur tape /etape suivi d'un code d'étape (E0 à E10) ou de sous-étape (par exemple E5.2), ou demande de « faire l'étape E3 ».
 ---
 
 # Réaliser une étape de Repreneuria
@@ -19,7 +19,7 @@ L'argument est un code d'étape (`E3`) ou de sous-étape (`E5.2`). Sans argument
 
 5. **Réaliser chaque sous-étape, une à la fois** :
    - écrire le code et ses tests ;
-   - quand la fiche demande l'essai d'un outil externe, le faire d'abord, appliquer le repli s'il échoue, et consigner le résultat dans `docs/references/outils-et-licences.md` ;
+   - n'ajouter aucun outil complémentaire hors de l'étape E8 ; en E8, suivre le protocole de comparaison et consigner le résultat dans `docs/references/outils-et-licences.md` ;
    - lancer les vérifications : `uv run ruff check . && uv run ruff format --check . && uv run mypy src/repreneuria/coeur && uv run pytest` ;
    - committer avec le message exact donné dans la section « Git » de la fiche ;
    - pousser.
@@ -30,11 +30,11 @@ L'argument est un code d'étape (`E3`) ou de sous-étape (`E5.2`). Sans argument
 
 ## Règles
 
-- Respecter les règles d'architecture de `CLAUDE.md`. En cas de conflit entre une fiche et ces règles, s'arrêter et demander.
+- Respecter les quatre invariants et les règles d'architecture de `CLAUDE.md`. En cas de conflit entre une fiche et ces règles, s'arrêter et demander.
 - Ne pas sortir du périmètre : la section « Hors périmètre » de la fiche fait foi.
 - Ne jamais affaiblir ou supprimer un test pour faire passer un critère.
-- Ne jamais committer de secret ni de donnée réelle d'entreprise ou de salarié.
-- Si la fiche prévoit un arrêt obligatoire (par exemple après E8.1), s'arrêter et rendre compte.
+- Ne jamais committer de secret, de donnée réelle d'un pilote ou d'un salarié, ni de rapport sur une entreprise réelle.
+- Si la fiche prévoit un arrêt obligatoire (par exemple après E10.1), s'arrêter et rendre compte.
 - Si un critère ne peut pas être atteint, le dire avec ce qui a été tenté. Ne pas déclarer l'étape terminée.
 
 ## Compte rendu final

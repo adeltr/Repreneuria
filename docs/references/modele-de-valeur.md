@@ -1,12 +1,14 @@
 # Référence — modèle de valeur
 
-Ce document définit les calculs partagés par E1.2 (moteur), E3 (estimation avant rachat), E5.5 (scoring après rachat) et E7.4 (mesure). Les trois utilisent le même code, dans `src/repreneuria/coeur/valeur/`.
+Ce document définit les calculs partagés par E1.2 (moteur), E3 (estimation avant rachat), E5.5 (scoring après rachat) et E7.4 (mesure). Tous utilisent le même code, dans `src/repreneuria/coeur/valeur/`.
+
+Ce modèle chiffre la valeur des tâches et produit des **leviers**. Le MOIC lui-même est calculé par le moteur de scénarios repris de `Valuecreation` : voir `docs/references/reprise-valuecreation.md`, section 5.
 
 Tous les paramètres chiffrés ci-dessous sont des valeurs de départ. Ils vivent dans un fichier de configuration et sont recalibrés par la mesure (E7.4). Aucun n'est validé sur un cas réel.
 
 ## 1. Du temps à l'euro
 
-Pour une tâche `t` tenue par une personne `p` :
+Pour une tâche `t` tenue par un rôle ou une personne `p`. Pour un rôle, `cout_charge_an` et `heures_travaillees_an` sont ceux du rôle entier (effectif × valeur moyenne) :
 
 ```
 heures_an(t, p)   = part_temps(t, p) × heures_travaillees_an(p)
@@ -106,22 +108,28 @@ L'estimation est toujours donnée en trois scénarios et affichée comme une hyp
 
 ## 5. MOIC
 
-Modèle de rachat simplifié, sur un horizon `n` (5 ans par défaut).
+Le MOIC est calculé par le moteur de scénarios, avec le gabarit du secteur et le pont de valeur en deux points :
 
 ```
-prix               = EBITDA_retraite × multiple_entree
-fonds_propres      = prix + frais − dette
-EBITDA_sortie      = EBITDA_retraite × (1 + croissance)^n + gain_IA_annee_n − perte_dependance
-valeur_sortie      = EBITDA_sortie × multiple_sortie
-dette_nette_sortie = dette − remboursements_cumules − tresorerie_accumulee
-MOIC               = (valeur_sortie − dette_nette_sortie) / fonds_propres
+EQUITY_ENTRY  = EBITDA_ENTRY × ENTRY_MULTIPLE − NET_DEBT_ENTRY
+EBITDA_EXIT   = f(métriques, HOLD_YEARS)          fourni par le gabarit du secteur
+NET_DEBT_EXIT = NET_DEBT_ENTRY − FCF_ANNUAL × HOLD_YEARS
+EQUITY_EXIT   = EBITDA_EXIT × EXIT_MULTIPLE − NET_DEBT_EXIT
+MOIC          = EQUITY_EXIT / EQUITY_ENTRY
 ```
 
-- `gain_IA_annee_n` : somme des `valeur_nette` avec une montée en charge sur 3 ans (30 %, 70 %, 100 %).
-- `perte_dependance` : part de marge perdue au départ du cédant, tirée du score de dépendance (section 6).
-- `multiple_sortie` est égal au multiple d'entrée par défaut. Ne jamais supposer une hausse du multiple dans le scénario central.
+Ce modèle de valeur y contribue par des leviers :
 
-Le rapport sépare trois sources de MOIC : désendettement, croissance, gain IA. Cela montre quelle part de la thèse repose sur l'IA.
+- les gains de coût (`valeur_nette`) deviennent des leviers sur `OPEX` ou `COGS`, avec une montée en charge sur 3 ans (30 %, 70 %, 100 %) ;
+- les gains de trésorerie deviennent des leviers sur `DSO`, `DIO`, `DPO` ;
+- `perte_dependance` (section 6) devient un levier négatif sur la marge ;
+- les gains de chiffre d'affaires restent des leviers en `hypothese`, donc hors simulation.
+
+`ENTRY_MULTIPLE`, `EXIT_MULTIPLE` et `HOLD_YEARS` sont des hypothèses de l'analyste. Le multiple de sortie est égal au multiple d'entrée par défaut : ne jamais supposer une hausse du multiple dans le scénario central.
+
+Le rapport sépare les sources de MOIC : désendettement, croissance, gain IA, perte liée à la dépendance. Cela montre quelle part de la thèse repose sur l'IA.
+
+Limite : deux leviers sur la même métrique s'additionnent, sans interaction entre eux. Tout rapport le mentionne.
 
 ### EBITDA retraité
 
@@ -134,18 +142,18 @@ Retraitements appliqués, chacun listé et justifié dans le rapport :
 
 Les comptes publics ne permettent qu'une partie de ces retraitements. Ceux qui demandent la data room sont marqués « à confirmer ».
 
-## 6. Score de dépendance au dirigeant
+## 6. Score de dépendance aux personnes clés
 
-De 0 (aucune dépendance) à 100.
+De 0 (aucune dépendance) à 100. À 100 à 250 salariés, la dépendance porte sur le dirigeant et sur quelques personnes clés : direction commerciale, technique, financière.
 
 | Critère | Mesure | Poids |
 |---|---|---|
 | Concentration clients | Part du chiffre d'affaires des 3 premiers clients | 25 |
-| Relation commerciale | Part des clients suivis par le dirigeant lui-même | 25 |
+| Relation commerciale | Part du chiffre d'affaires suivie par le dirigeant ou une seule personne clé | 25 |
 | Revenu récurrent | Part du chiffre d'affaires sous contrat ou répété (compte à rebours : plus il y en a, moins il y a de dépendance) | 15 |
 | Savoir non écrit | Part des processus sans procédure | 15 |
-| Personne unique | Part des tâches que seul le dirigeant sait faire | 10 |
-| Équipe d'encadrement | Existence d'un second capable de tenir l'entreprise | 10 |
+| Personne unique | Part des tâches qu'une seule personne clé sait faire | 10 |
+| Équipe de direction | Profondeur de l'équipe : chaque fonction clé a-t-elle un second ; les personnes clés restent-elles après la cession | 10 |
 
 Avant rachat, les critères sans donnée reçoivent la valeur prudente (dépendance forte) et sont marqués « à confirmer en data room ».
 
@@ -226,9 +234,9 @@ gain_couverture    = dossiers_non_relances_an × taux_de_succes_relance × valeu
 
 **Hors scénario central.** Ils sont affichés dans une ligne séparée, « potentiel non compté », et n'entrent dans le central qu'après mesure réelle sur l'entreprise. Le scénario haut peut les inclure, en le disant.
 
-### Dépendance au dirigeant
+### Dépendance aux personnes clés
 
-Quand une SOP en service reprend des tâches que seul le dirigeant savait faire, les critères « savoir non écrit » et « personne unique » du score (section 6) baissent. Le score recalculé réduit `perte_dependance`. C'est un gain de risque, affiché séparément du gain d'EBITDA.
+Quand une SOP en service reprend des tâches qu'une seule personne clé savait faire, les critères « savoir non écrit » et « personne unique » du score (section 6) baissent. Le score recalculé réduit `perte_dependance`. C'est un gain de risque, affiché séparément du gain d'EBITDA.
 
 ### Éviter le double compte
 

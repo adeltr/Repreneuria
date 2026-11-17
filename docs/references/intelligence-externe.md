@@ -111,7 +111,7 @@ Cinq analyses, chacune produisant des faits datés et sourcés pour le rapport d
 
 C'est l'usage le plus utile.
 
-- Sélectionner les entreprises de même code d'activité et de taille proche, dans la même région puis en France.
+- Sélectionner les entreprises de même code d'activité et de 100 à 250 salariés, en France. À cette taille, la comparaison est nationale ; la région ne sert que pour les activités locales.
 - Charger leurs comptes publics et calculer médiane et quartiles : marge, productivité par salarié, délais de règlement, charges de personnel sur valeur ajoutée.
 - Situer la cible dans cette distribution.
 
@@ -153,5 +153,6 @@ Une marge durablement au-dessus de la médiane est un indice de MOAT. Une produc
 
 - Ces sources décrivent l'extérieur de l'entreprise. Elles ne remplacent ni la data room ni les entretiens.
 - Les données publiques ont un décalage : les comptes paraissent plusieurs mois après la clôture.
-- Une petite entreprise peut ne laisser presque aucune trace publique : peu d'offres d'emploi, pas de marché public, pas d'actualité. L'absence de signal n'est pas un signal.
+- Une entreprise de 100 à 250 salariés laisse plus de traces qu'une petite structure (offres d'emploi, marchés publics, presse locale), mais elles restent inégales selon le secteur. L'absence de signal n'est pas un signal.
+- La comparaison aux pairs dépend du nombre d'entreprises comparables : à cette taille, un secteur étroit peut n'en compter que quelques dizaines en France.
 - La couverture est française. Une cible active à l'étranger demande d'autres sources.

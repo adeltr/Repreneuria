@@ -10,11 +10,12 @@
 - **`docs/references/design-organisationnel.md` en entier** : c'est la méthode de cette étape. Chaque sous-étape ci-dessous en applique une section.
 - `docs/references/modele-de-valeur.md`, sections 1 à 3, 5 et 9
 - `docs/references/agents.md`, sections 1, 3 et 5 (types d'agents, type par service, leviers de valeur)
-- `docs/etapes/E1-coeur-commun.md`, section E1.1 (entités `capacite`, `tache`, `decision`)
+- `docs/etapes/E1-coeur-commun.md`, sections E1.3 et E1.4 (entités `capacite`, `tache`, `decision` ; conversion en leviers)
+- `docs/references/reprise-valuecreation.md`, section 5 (des tâches aux leviers du moteur)
 
 ## Prérequis
 
-E4 terminée et l'ontologie de `negoce` revue. Travailler d'abord sur `negoce` seul.
+E4 terminée et l'ontologie de `negoce` revue. Mettre au point sur `negoce`, puis appliquer au pilote.
 
 ## Règles communes aux cinq sous-étapes
 
@@ -22,7 +23,7 @@ E4 terminée et l'ontologie de `negoce` revue. Travailler d'abord sur `negoce` s
 - Chaque sous-étape écrit ses résultats en base au statut `propose` et produit un livrable Markdown dans `dossiers/<entreprise>/`.
 - Chaque livrable se termine par une section « À valider » : les choix que l'humain doit confirmer avant la sous-étape suivante.
 - Une sous-étape ne démarre que si les faits de la précédente sont validés. La commande refuse sinon, sauf option `--brouillon`.
-- Le dossier complet tient en moins de 20 pages.
+- Le dossier complet tient en moins de 30 pages, avec une synthèse de 2 pages pour la direction.
 - Les sous-étapes s'enchaînent dans l'ordre : la structure vient après les capacités et les tâches, jamais avant.
 
 ## Sous-étapes
@@ -32,7 +33,9 @@ E4 terminée et l'ontologie de `negoce` revue. Travailler d'abord sur `negoce` s
 Méthode : section 3 de la référence. Code dans `design_orga/diagnostic.py`.
 
 - Calculer les 5 mesures : étendue de contrôle par encadrant, niveaux hiérarchiques, part des tâches à personne unique, taux de formalisation des processus, nombre de ressaisies.
-- Isoler les tâches du dirigeant : leur part de son temps, et lesquelles lui seul sait faire.
+- Isoler les tâches du dirigeant et des personnes clés : leur part de leur temps, et lesquelles eux seuls savent faire.
+- Analyser la structure par unité : étendue de contrôle de chaque encadrant, nombre de niveaux entre la direction et le terrain, unités en doublon entre sites.
+- Exploiter la dispersion du questionnaire : un rôle dont les réponses divergent fortement est signalé.
 - Faire noter par le LLM les 5 dimensions de la grille, de 1 à 5, **uniquement à partir des faits et mesures fournis**. Chaque note cite ses faits.
 - Produire au plus 7 constats, classés par impact.
 - Livrable : `diagnostic.md`.
@@ -43,7 +46,7 @@ Commande : `repreneuria design diagnostic <entreprise>`.
 
 Méthode : section 4 de la référence. Code dans `design_orga/capacites.py`.
 
-- Partir des 9 domaines de niveau 1 de la référence. Le LLM propose les capacités de niveau 2 à partir des processus de l'ontologie et du PCF d'APQC, puis rattache chaque processus à une capacité.
+- Partir des 9 domaines de niveau 1 de la référence et des capacités types de l'extension de secteur. Le LLM propose les capacités de niveau 2 à partir des processus de l'ontologie et du PCF d'APQC, puis rattache chaque processus à une capacité.
 - Chaque capacité est formulée par ce qu'elle produit. Un test rejette les libellés qui sont des noms de service ou d'outil.
 - Classer chaque capacité : différenciante, nécessaire ou support. Une capacité différenciante doit être reliée à un MOAT noté au moins 2 en E3. Contrôle : entre 3 et 6 capacités différenciantes ; sinon signaler.
 - Noter la maturité sur les 5 dimensions. Les notes « personnes », « processus », « technologie » et « données » s'appuient sur des mesures de l'ontologie (personne unique, procédure écrite, type d'outil, jeux de données). La maturité de la capacité est la plus basse des 5.
@@ -59,9 +62,9 @@ Méthode : section 5 de la référence. Code dans `design_orga/taches.py`.
 - Compléter les tâches de l'ontologie avec les tâches de référence manquantes du métier (statut `propose`, faible confiance).
 - Vérifier et compléter les attributs de chaque tâche : fréquence, durée, entrées, règles, nature, tolérance à l'erreur, données disponibles. Le LLM propose les attributs manquants à partir des descriptions.
 - Rattacher chaque tâche à un processus, une capacité et un compte.
-- Contrôles : temps à 100 % par personne ; coûts égaux aux comptes à 2 % près ; cohérence entre fréquence × durée et part de temps déclarée, avec signalement au-delà de 25 % d'écart.
-- Chaque estimation porte son niveau de confiance et son origine : `entretien`, `document`, `referentiel` ou `estime`.
-- Livrable : `taches.md`, tableau par coût annuel décroissant, avec la part de la masse salariale couverte par des estimations d'origine `entretien` ou `document`.
+- Contrôles : temps à 100 % par rôle ; coûts égaux aux comptes à 2 % près ; cohérence entre fréquence × durée et part de temps déclarée, avec signalement au-delà de 25 % d'écart ; cohérence entre les fréquences et les volumes d'activité lus dans les systèmes (E4.2).
+- Chaque estimation porte son niveau de confiance et son origine : `questionnaire`, `entretien`, `systeme`, `document`, `referentiel` ou `estime`.
+- Livrable : `taches.md`, tableau par coût annuel décroissant, avec la part de la masse salariale couverte par des estimations d'origine `questionnaire`, `entretien` ou `systeme`.
 
 Commande : `repreneuria design taches <entreprise>`.
 
@@ -79,8 +82,9 @@ Méthode : section 6 de la référence. Code dans `design_orga/structure.py`.
   - aucune capacité différenciante avec un agent comme décideur ;
   - toute tâche confiée à un agent a un chemin d'escalade vers un rôle nommé ;
   - la charge de validation d'une personne ne dépasse pas le seuil configuré ;
-  - le temps total de chaque personne après transformation reste entre 60 % et 100 %. En dessous de 60 %, signaler : le poste est à redéfinir.
-- **Plan de transition** par poste : ce qui change, dans quel ordre, quelle formation.
+  - la charge de chaque rôle après transformation est recalculée en équivalents temps plein. Un rôle dont la charge baisse de plus de 40 % est signalé : il est à redéfinir.
+- **Plan de transition** par rôle : ce qui change, dans quel ordre, quelle formation, quel effectif concerné.
+- **Volet social** : le plan liste les changements qui relèvent de l'information ou de la consultation du comité social et économique. Il ne tranche rien : c'est une liste à remettre au conseil de l'entreprise.
 - Livrable : `structure-cible.md`.
 
 Cette sous-étape utilise les modes de E5.5. Les deux se calculent ensemble : lancer d'abord la notation d'automatisabilité de E5.5, puis le design, puis la valeur finale.
@@ -94,11 +98,12 @@ Méthode : section 7 de la référence et modèle de valeur. Code dans `design_o
 - **Automatisabilité** : le LLM propose les 6 notes de chaque tâche à partir de ses attributs, avec une justification d'une phrase par note. Les notes sont au statut `propose` ; la revue se fait dans l'interface de E4, triée par coût annuel décroissant.
 - **Mode recommandé** par tâche, avec les plafonds (part physique, capacité différenciante).
 - **Voie de capture** : proposée par le LLM, **toujours confirmée par l'humain**. Sans confirmation, la valeur de la tâche reste nulle.
-- **Valeur** : appeler le moteur de valeur. Sortir la valeur nette par tâche, par processus, par capacité et par rôle, en 3 scénarios.
+- **Valeur** : appeler le modèle de valeur. Sortir la valeur nette par tâche, par processus, par capacité et par rôle, en 3 scénarios.
 - **Type d'agent et service** : pour chaque tâche en mode augmenté ou automatisé, proposer le type d'agent parmi les huit et le service concerné, d'après `docs/references/agents.md`, sections 1 et 3.
 - **Leviers autres que le temps** : pour chaque SOP candidate, chiffrer les leviers applicables (section 9 du modèle de valeur). Les leviers de chiffre d'affaires restent en « potentiel non compté ».
 - **Priorité** : classer les tâches, puis les regrouper en SOPs candidates. Une SOP candidate est un enchaînement de tâches d'un même processus.
-- **MOIC recalculé** avec ces chiffres, et comparaison ligne à ligne avec l'estimation de E3. Expliquer l'écart : profil de secteur trop optimiste, voies de capture absentes, tâches non prévues.
+- **Leviers** : chaque SOP candidate devient un ou plusieurs leviers du moteur de scénarios (`coeur/valeur/vers_leviers.py`), au statut `hypothese`. Un levier passe à `valide` quand sa voie de capture est confirmée.
+- **MOIC recalculé par le moteur de scénarios** avec les leviers validés, et comparaison ligne à ligne avec l'estimation de E3. Expliquer l'écart : profil de secteur trop optimiste, voies de capture absentes, tâches non prévues.
 - Livrable : `scoring.md` avec le tableau priorisé, une vue par service (quels agents, sur quelles tâches, pour quelle valeur), la liste des SOPs candidates pour E6, les totaux décomposés en cinq lignes et l'écart avec E3.
 
 Commande : `repreneuria design scoring <entreprise>`.
@@ -113,12 +118,14 @@ Commande : `repreneuria design scoring <entreprise>`.
 - [ ] Aucune valeur en euros n'apparaît pour une tâche sans voie de capture confirmée.
 - [ ] `scoring.md` contient l'écart entre le MOIC de E3 et le MOIC recalculé, avec son explication.
 - [ ] Le dossier de `negoce` est commité dans `donnees_test/negoce/rapports/design/`.
-- [ ] Le dossier complet fait moins de 20 pages.
+- [ ] Chaque SOP candidate a ses leviers ; le MOIC recalculé vient du moteur de scénarios.
+- [ ] Le plan de transition contient la liste des points à soumettre au conseil pour le comité social et économique.
+- [ ] Le dossier complet fait moins de 30 pages.
 
 ## Hors périmètre
 
 - Écriture des SOPs (E6).
-- Les profils `maintenance` et `courtage` : jalon J4. C'est à ce jalon que l'ordre `courtage` > `negoce` > `maintenance` est vérifié sur le scoring détaillé.
+- Le pilote 2 et son extension de secteur : jalon J4.
 - Rémunération, contrats de travail, obligations sociales : le plan de transition les signale comme points à traiter avec un conseil.
 
 ## Git
@@ -152,7 +159,7 @@ git commit -m "feat(design-orga): noter l'automatisabilité et chiffrer la valeu
 ```
 
 ```bash
-git commit -m "data(design-orga): ajouter le dossier de design de la PME negoce" -m "Étape: E5"
+git commit -m "data(design-orga): ajouter le dossier de design de l'entreprise de test" -m "Étape: E5"
 ```
 
 Pousser :

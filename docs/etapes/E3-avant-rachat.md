@@ -2,7 +2,7 @@
 
 ## Objectif
 
-Évaluer une cible à partir de ses comptes publics, de l'intelligence externe et, si elle existe, de sa data room. Produire un rapport de screening : santé financière, MOATs, dépendance au dirigeant, potentiel IA approximatif, MOIC en trois scénarios.
+Évaluer une cible à partir de ses comptes publics, de l'intelligence externe et, si elle existe, de sa data room. Produire un rapport de screening : santé financière, position face aux pairs, MOATs, dépendance aux personnes clés, potentiel IA approximatif, MOIC en trois scénarios.
 
 C'est le premier livrable utile seul : il sert avant tout rachat, sur de vraies entreprises.
 
@@ -10,6 +10,7 @@ C'est le premier livrable utile seul : il sert avant tout rachat, sur de vraies 
 
 - `CLAUDE.md`
 - `docs/references/modele-de-valeur.md`, sections 4 à 7
+- `docs/references/reprise-valuecreation.md`, sections 4 et 5 (pont de valeur, leviers)
 - `docs/references/intelligence-externe.md`, section 6 (les cinq analyses avant rachat)
 - `docs/references/outils-et-licences.md` (TimesFM)
 
@@ -26,11 +27,10 @@ Dans `avant_rachat/finance.py`.
 - Sur 3 exercices : chiffre d'affaires, marge brute, valeur ajoutée, EBITDA, résultat net, capitaux propres, dette nette, besoin en fonds de roulement.
 - Ratios : marge d'EBITDA, charges de personnel sur valeur ajoutée, délais clients et fournisseurs, dette nette sur EBITDA, productivité par salarié.
 - **EBITDA retraité** selon la liste du modèle de valeur. Chaque retraitement est une ligne avec son montant, sa justification et son état : `calcule`, `estime` ou `a_confirmer`.
-- Tendances : variation annuelle de chaque poste. Prévision à 3 ans par TimesFM si l'essai est concluant ; sinon tendance linéaire. Avec 3 points annuels, afficher la prévision comme indicative.
+- Tendances : variation annuelle de chaque poste et tendance linéaire. Avec 3 points annuels, la projection est affichée comme indicative. TimesFM est évalué plus tard, en E8.
+- **Alimenter le gabarit du secteur** : les chiffres retraités deviennent les métriques d'entrée du gabarit (`REVENUE`, `EBITDA_MARGIN`, `DSO`, `NET_DEBT_ENTRY`…). Les métriques opérationnelles du secteur absentes des comptes sont marquées `a_confirmer`.
 - Signaux d'alerte : capitaux propres négatifs, chute de marge, hausse des délais clients, trésorerie tendue.
 - Structure des charges par nature : c'est l'entrée de l'estimation du potentiel IA.
-
-**Essai TimesFM** : installer, vérifier la licence des poids, prévoir une série courte. Si l'essai échoue ou n'apporte rien sur 3 points, garder la tendance linéaire et le noter dans le fichier des outils.
 
 ### E3.2 — Intelligence externe
 
@@ -57,23 +57,24 @@ Dans `avant_rachat/moats.py`.
 - Chaque note cite les faits qui la fondent. Une note sans fait est interdite.
 - Écrire les lignes `moat` en base, au statut `propose`.
 
-### E3.4 — Score de dépendance au dirigeant
+### E3.4 — Score de dépendance aux personnes clés
 
 Dans `avant_rachat/dependance.py`.
 
-- Calculer le score de 0 à 100 selon la grille à 6 critères.
+- Calculer le score de 0 à 100 selon la grille à 6 critères. À cette taille, la dépendance porte sur le dirigeant et sur l'équipe de direction : commercial, technique, finance.
 - Un critère sans donnée prend la valeur prudente et est marqué `a_confirmer`.
 - Sortir le score, le détail par critère, la part du score qui repose sur des valeurs par défaut, et la liste des questions à poser pour la réduire.
 - Calculer `perte_dependance` pour le MOIC.
 
 ### E3.5 — Potentiel IA approximatif et MOIC
 
-Dans `avant_rachat/potentiel.py` et en appelant `coeur/valeur/moic.py`.
+Dans `avant_rachat/potentiel.py`, avec le moteur de scénarios de `coeur/moteur/`.
 
-- **Profil de secteur** : répartition de la masse salariale par métier, à partir du code d'activité et des référentiels. Les 3 profils de test existent déjà (E2) ; prévoir un profil générique pour tout autre secteur.
+- **Profil de secteur** : répartition de la masse salariale par métier, à partir des rôles types de l'extension de secteur et des référentiels. Prévoir un profil générique quand le secteur n'a pas d'extension.
 - `a_moyen` par métier : moyenne des notes d'automatisabilité des tâches de référence. Les notes des tâches de référence sont proposées une fois par le LLM, relues, puis stockées dans les tables de référence.
 - Potentiel IA en euros par an, en 3 scénarios, avec le taux de capture prudent.
-- MOIC en 3 scénarios. Hypothèses saisissables : multiple d'entrée, part de dette, horizon, croissance.
+- **Leviers** : le potentiel IA et la perte liée à la dépendance deviennent des leviers au statut `hypothese`. Pour le screening, l'analyste les valide explicitement, en bloc ou un par un, avant simulation.
+- MOIC en 3 scénarios, **calculé par le moteur de scénarios** avec le gabarit du secteur. Hypothèses posées par l'analyste : multiple d'entrée, multiple de sortie, dette, durée.
 - Décomposition du MOIC : désendettement, croissance, gain IA, perte liée à la dépendance.
 - Analyse de sensibilité : MOIC selon le multiple d'entrée et selon la part du potentiel IA réellement captée.
 
@@ -88,7 +89,7 @@ Dans `avant_rachat/rapport.py`.
   3. EBITDA retraité
   4. Marché, pairs et signaux externes
   5. MOATs
-  6. Dépendance au dirigeant
+  6. Dépendance aux personnes clés
   7. Potentiel IA
   8. MOIC, décomposition et sensibilité
   9. Ce qui reste à confirmer en data room
@@ -96,13 +97,15 @@ Dans `avant_rachat/rapport.py`.
 - Le rapport dit explicitement que le potentiel IA est une hypothèse non validée sur un cas réel.
 - La rédaction de la synthèse est faite par le LLM à partir des chiffres calculés. Le LLM ne calcule rien et ne peut pas modifier un chiffre : un test vérifie que tous les montants du texte existent dans le JSON.
 
-Commande : `repreneuria screening <siren>` et `repreneuria screening --profil negoce`.
+Commande : `repreneuria screening <siren>`.
 
 ## Critères d'acceptation
 
 - [ ] `repreneuria screening <siren>` produit un rapport complet pour une entreprise réelle, à partir des seules données publiques.
-- [ ] Les 3 PME de test ont leur rapport, commité dans `donnees_test/<profil>/rapports/screening.md`.
-- [ ] Le potentiel IA en part de la masse salariale respecte l'ordre : `courtage` > `negoce` > `maintenance`.
+- [ ] Le screening tourne sur au moins 10 entreprises réelles de 100 à 250 salariés, dans au moins 2 secteurs. Les rapports restent hors du dépôt.
+- [ ] Le rapport de `negoce` est commité dans `donnees_test/negoce/rapports/screening.md`.
+- [ ] Le MOIC du rapport est produit par le moteur de scénarios ; aucun autre calcul de MOIC n'existe dans le code.
+- [ ] Sans validation des leviers par l'analyste, la simulation est refusée.
 - [ ] Le rapport situe la cible face à ses pairs, avec la taille de l'échantillon et la source de chaque fait externe.
 - [ ] Les ratios financiers sont testés contre des valeurs calculées à la main sur un jeu de comptes de test.
 - [ ] Sans data room, le rapport ne contient aucune note de MOAT de données ; il contient la liste des questions.
@@ -138,7 +141,7 @@ git commit -m "feat(avant-rachat): noter les MOATs, dont le MOAT de données" -m
 ```
 
 ```bash
-git commit -m "feat(avant-rachat): calculer le score de dépendance au dirigeant" -m "Étape: E3.4"
+git commit -m "feat(avant-rachat): calculer le score de dépendance aux personnes clés" -m "Étape: E3.4"
 ```
 
 ```bash
@@ -150,7 +153,7 @@ git commit -m "feat(avant-rachat): produire le rapport de screening" -m "Étape:
 ```
 
 ```bash
-git commit -m "data(avant-rachat): ajouter les rapports de screening des trois PME de test" -m "Étape: E3.6"
+git commit -m "data(avant-rachat): ajouter le rapport de screening de l'entreprise de test" -m "Étape: E3.6"
 ```
 
 Pousser :

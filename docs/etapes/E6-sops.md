@@ -78,7 +78,7 @@ mesures:
     cible: 45
 valeur_prevue:
   taches: [tache:relancer-impayes]
-  gain_net_an_eur: {bas: 0, central: 0, haut: 0}   # rempli par le moteur de valeur
+  gain_net_an_eur: {bas: 0, central: 0, haut: 0}   # rempli par le modèle de valeur
 ```
 
 ### Niveaux d'autonomie
@@ -133,9 +133,10 @@ Dans `sops/cible.py`.
 - **Fiches d'agent** (`sops/agents/<nom>.yaml`) au format de la référence, section 3 : type, service, mission, ce qu'il peut et ne peut pas faire, ton, escalade, autonomie maximale, modèle, vérificateur associé. Partir de la fiche Agency Agents indiquée pour le service ; la réécrire en français et l'adapter au contexte français (plan comptable général, pas GAAP). Un agent peut servir plusieurs SOPs.
 - **Leviers de valeur** : chaque SOP déclare les leviers qu'elle vise parmi les dix de la référence, section 5, avec la mesure associée.
 - Chaque SOP générée passe la validation de E6.1 ; en cas d'échec, le LLM corrige avec le message d'erreur, 2 essais au plus.
-- Le moteur de valeur remplit `valeur_prevue`.
+- Le modèle de valeur remplit `valeur_prevue`, et chaque SOP référence les leviers du moteur de scénarios qu'elle alimente.
 - **Revue humaine** : la SOP naît `brouillon`. L'interface de E4 gagne une page de revue des SOPs : lecture étape par étape, modification, passage à `validee`.
-- Écrire d'abord les 3 SOPs les mieux classées de `negoce`. Ne pas en écrire plus avant d'avoir exécuté la première en E7.
+- Écrire d'abord les 3 SOPs les mieux classées. Ne pas en écrire plus avant d'avoir exécuté la première en E7.
+- **Volumes** : chaque SOP indique son nombre d'exécutions attendu par an, lu dans les systèmes (E4.2). À cette taille, une SOP de saisie de commandes ou de factures se compte en dizaines de milliers d'exécutions : le coût par exécution et la charge de validation doivent être chiffrés avant mise en service.
 
 **Essai Agency Agents** : le dépôt annonce plus de 230 agents, dont une trentaine utiles à la gestion d'une PME. Lire les fiches citées dans la référence, juger ce qui est réutilisable après adaptation, et noter le résultat. Si une fiche n'apporte rien, écrire la fiche à la main.
 
@@ -144,7 +145,7 @@ Dans `sops/cible.py`.
 - [ ] `repreneuria sop valider` accepte l'exemple de cette fiche une fois complété et rejette, avec un message clair, une SOP sans responsable, sans escalade ou avec un outil non autorisé.
 - [ ] Chaque contrôle du schéma a un test qui le fait échouer.
 - [ ] Les 3 SOPs prioritaires de `negoce` existent en YAML dans `donnees_test/negoce/sops/`, avec leur processus actuel et leurs fiches d'agent.
-- [ ] Chaque SOP a une valeur prévue non nulle, calculée par le moteur de valeur.
+- [ ] Chaque SOP a une valeur prévue non nulle, calculée par le modèle de valeur.
 - [ ] Aucune étape tournée vers l'extérieur n'est au-dessus du niveau 1.
 - [ ] Chaque étape `agent` déclare son type ; chaque SOP déclare son schéma d'assemblage et ses leviers de valeur.
 - [ ] Chaque fiche d'agent est en français, au format de la référence, et cite sa fiche source ou « aucune ».
@@ -154,7 +155,7 @@ Dans `sops/cible.py`.
 
 - Exécution des SOPs (E7).
 - Traduction vers Power Automate (E8).
-- Les SOPs des profils `maintenance` et `courtage` : jalon J4.
+- Les SOPs du pilote 2 : jalon J4.
 
 ## Git
 
@@ -179,7 +180,7 @@ git commit -m "feat(sops): générer les SOPs cibles et les fiches d'agent" -m "
 ```
 
 ```bash
-git commit -m "data(sops): ajouter les trois SOPs prioritaires de la PME negoce" -m "Étape: E6.3"
+git commit -m "data(sops): ajouter les trois SOPs prioritaires de l'entreprise de test" -m "Étape: E6.3"
 ```
 
 Pousser :

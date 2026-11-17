@@ -1,8 +1,8 @@
-# E8 — Adaptateur Microsoft
+# E10 — Adaptateur Microsoft
 
 ## Objectif
 
-Faire tourner les mêmes SOPs dans l'écosystème Microsoft, pour les PME déjà équipées de Microsoft 365 : données dans Fabric, workflows dans Power Automate, agents dans Copilot Studio, validation dans Teams.
+Faire tourner les mêmes SOPs dans l'écosystème Microsoft. À 100 à 250 salariés, la plupart des cibles sont équipées de Microsoft 365, ce qui rend cette étape importante même si elle vient en dernier : données dans Fabric, workflows dans Power Automate, agents dans Copilot Studio, validation dans Teams.
 
 Le cœur et les SOPs ne changent pas. Cette étape n'ajoute qu'un traducteur et des connecteurs.
 
@@ -14,7 +14,7 @@ Le cœur et les SOPs ne changent pas. Cette étape n'ajoute qu'un traducteur et 
 
 ## Prérequis
 
-- E7 terminée.
+- E7 terminée. Cette étape peut être avancée si une PME pilote l'exige.
 - **Un environnement Microsoft de test** : un tenant avec une capacité Fabric, Power Automate, Copilot Studio et Teams. Sans lui, l'adaptateur peut être écrit mais pas vérifié. À fournir par le porteur du projet avant de commencer.
 - Les identifiants de cet environnement passent par des variables d'environnement, jamais par le dépôt.
 
@@ -35,7 +35,7 @@ Les produits Microsoft évoluent vite et je n'ai pas pu vérifier leurs interfac
 
 ## Sous-étapes
 
-### E8.1 — Essai de faisabilité
+### E10.1 — Essai de faisabilité
 
 Sans écrire l'adaptateur, répondre par l'expérience à ces questions, dans `docs/references/microsoft-faisabilite.md` :
 
@@ -45,13 +45,14 @@ Sans écrire l'adaptateur, répondre par l'expérience à ces questions, dans `d
 4. Comment une approbation Teams renvoie-t-elle une version corrigée, et pas seulement oui ou non ?
 5. Comment écrire les tables de l'ontologie dans un Lakehouse (format Delta) et les relier dans un modèle sémantique ? Fabric propose-t-il un objet « ontologie » utilisable ?
 6. Comment récupérer l'historique d'exécution et les coûts pour alimenter la mesure ?
-7. Quelles licences faut-il par utilisateur et par capacité, et à quel coût mensuel pour une PME de 15 personnes ?
+7. Quelles licences faut-il par utilisateur et par capacité, et à quel coût mensuel pour une PME de 150 personnes dont 30 valideurs ?
+8. L'entreprise utilise-t-elle Dynamics 365 ou un autre ERP ? Quels connecteurs Power Automate existent pour lui ?
 
 Pour chaque question : ce qui a été testé, le résultat, la référence de documentation. Conclure par une recommandation : adaptateur complet, adaptateur partiel avec étapes manuelles, ou abandon motivé.
 
-**Arrêt obligatoire après E8.1** : présenter la recommandation et le coût de licences au porteur du projet avant de continuer.
+**Arrêt obligatoire après E10.1** : présenter la recommandation et le coût de licences au porteur du projet avant de continuer.
 
-### E8.2 — Export de l'ontologie vers Fabric
+### E10.2 — Export de l'ontologie vers Fabric
 
 Dans `adaptateurs/microsoft/fabric.py`.
 
@@ -62,17 +63,17 @@ Dans `adaptateurs/microsoft/fabric.py`.
 - Export complet puis export des seules modifications.
 - Générer la définition du modèle sémantique : tables, relations, mesures de base (coût par tâche, valeur par capacité).
 
-### E8.3 — Traduction des SOPs en flux
+### E10.3 — Traduction des SOPs en flux
 
 Dans `adaptateurs/microsoft/flux.py`.
 
-- Traduire une SOP `validee` en définition de flux Power Automate, selon le chemin retenu en E8.1.
+- Traduire une SOP `validee` en définition de flux Power Automate, selon le chemin retenu en E10.1.
 - Correspondance : déclencheur, étape `agent` (appel de l'agent Copilot Studio), étape `outil` (connecteur), étape `regle` (condition), validation (approbation Teams), escalade (approbation adressée à un autre rôle).
 - Reproduire les garde-fous de E7 : outils autorisés, données interdites retirées, niveau d'autonomie vérifié avant toute action extérieure, échéance dépassée qui escalade sans exécuter.
 - Ce qui ne peut pas être traduit est listé dans un rapport de traduction ; la SOP n'est pas déployée en silence avec un comportement dégradé.
 - Traduire les fiches d'agent en configuration d'agent Copilot Studio.
 
-### E8.4 — Mesure et parité
+### E10.4 — Mesure et parité
 
 Dans `adaptateurs/microsoft/mesure.py`.
 
@@ -81,8 +82,8 @@ Dans `adaptateurs/microsoft/mesure.py`.
 
 ## Critères d'acceptation
 
-- [ ] `docs/references/microsoft-faisabilite.md` répond aux 7 questions avec des essais réels.
-- [ ] La recommandation de E8.1 a été validée par le porteur du projet.
+- [ ] `docs/references/microsoft-faisabilite.md` répond aux 8 questions avec des essais réels.
+- [ ] La recommandation de E10.1 a été validée par le porteur du projet.
 - [ ] L'ontologie de `negoce` est visible dans un Lakehouse, sans nom réel de personne.
 - [ ] Une SOP de `negoce` s'exécute dans Power Automate, avec un agent Copilot Studio et une approbation Teams.
 - [ ] Le tableau de bord affiche cette exécution à côté de celles de la stack open source.
@@ -101,31 +102,31 @@ Dans `adaptateurs/microsoft/mesure.py`.
 Branche :
 
 ```bash
-git checkout -b etape/e8-microsoft
+git checkout -b etape/e10-microsoft
 ```
 
 Commits :
 
 ```bash
-git commit -m "docs(microsoft): consigner l'essai de faisabilité Fabric, Power Automate et Copilot Studio" -m "Étape: E8.1"
+git commit -m "docs(microsoft): consigner l'essai de faisabilité Fabric, Power Automate et Copilot Studio" -m "Étape: E10.1"
 ```
 
 ```bash
-git commit -m "feat(microsoft): exporter l'ontologie validée vers un Lakehouse Fabric" -m "Étape: E8.2"
+git commit -m "feat(microsoft): exporter l'ontologie validée vers un Lakehouse Fabric" -m "Étape: E10.2"
 ```
 
 ```bash
-git commit -m "feat(microsoft): traduire les SOPs en flux Power Automate et agents Copilot Studio" -m "Étape: E8.3"
+git commit -m "feat(microsoft): traduire les SOPs en flux Power Automate et agents Copilot Studio" -m "Étape: E10.3"
 ```
 
 ```bash
-git commit -m "feat(microsoft): rapatrier les exécutions et vérifier la parité entre les deux stacks" -m "Étape: E8.4"
+git commit -m "feat(microsoft): rapatrier les exécutions et vérifier la parité entre les deux stacks" -m "Étape: E10.4"
 ```
 
 Pousser :
 
 ```bash
-git push -u origin etape/e8-microsoft
+git push -u origin etape/e10-microsoft
 ```
 
-Pull request : `E8 — Adaptateur Microsoft`. Étiquette après fusion : `e8-termine`.
+Pull request : `E10 — Adaptateur Microsoft`. Étiquette après fusion : `e10-termine`.

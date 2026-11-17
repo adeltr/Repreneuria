@@ -35,7 +35,7 @@ Format :
 | `chore` | Outillage, dépendances, configuration |
 | `data` | Ajout ou mise à jour de jeux de données de test |
 
-Domaines : `socle`, `coeur`, `donnees`, `avant-rachat`, `ontologie`, `design-orga`, `sops`, `execution`, `microsoft`, `echelle`.
+Domaines : `socle`, `coeur`, `donnees`, `avant-rachat`, `ontologie`, `design-orga`, `sops`, `execution`, `outils`, `echelle`, `microsoft`.
 
 Exemple :
 
@@ -44,7 +44,7 @@ feat(coeur): rattacher chaque tâche à une ligne du compte de résultat
 
 Sans ce lien, un gain de temps ne peut pas être converti en EBITDA.
 
-Étape: E1.2
+Étape: E1.4
 ```
 
 ## Séquence à exécuter pour chaque sous-étape
@@ -97,7 +97,8 @@ git push origin e<n>-termine
 ## Ce qui ne doit jamais être commité
 
 - `.env`, clés, jetons, mots de passe.
-- Données réelles d'une entreprise rachetée ou d'un salarié. Seules les données publiques et synthétiques de `donnees_test/` sont admises.
+- Données réelles d'une PME pilote, d'une entreprise rachetée ou d'un salarié : elles restent dans `pilotes/`, ignoré par git. Seules les données publiques et synthétiques de `donnees_test/` sont admises.
+- Rapports de screening d'entreprises réelles.
 - Fichiers de plus de 5 Mo : les comptes bruts téléchargés restent hors dépôt, dans `cache/` (ignoré par git).
 - Poids de modèles.
 
@@ -107,14 +108,15 @@ git push origin e<n>-termine
 |---|---|---|---|
 | E0 | `etape/e0-socle` | E0 — Socle du dépôt | `e0-termine` |
 | E1 | `etape/e1-coeur-commun` | E1 — Cœur commun | `e1-termine` |
-| E2 | `etape/e2-donnees` | E2 — Données réelles et PME de test | `e2-termine` |
+| E2 | `etape/e2-donnees` | E2 — Données réelles, entreprise de test et pilote | `e2-termine` |
 | E3 | `etape/e3-avant-rachat` | E3 — Module avant rachat | `e3-termine` |
 | E4 | `etape/e4-ontologie` | E4 — Ontologie après rachat | `e4-termine` |
 | E5 | `etape/e5-design-orga` | E5 — Design organisationnel | `e5-termine` |
 | E6 | `etape/e6-sops` | E6 — SOPs | `e6-termine` |
 | E7 | `etape/e7-execution` | E7 — Exécution open source | `e7-termine` |
-| E8 | `etape/e8-microsoft` | E8 — Adaptateur Microsoft | `e8-termine` |
+| E8 | `etape/e8-outils` | E8 — Outils complémentaires | `e8-termine` |
 | E9 | `etape/e9-echelle` | E9 — Passage à l'échelle | `e9-termine` |
+| E10 | `etape/e10-microsoft` | E10 — Adaptateur Microsoft | `e10-termine` |
 
 ## Avancement
 
@@ -130,3 +132,4 @@ git push origin e<n>-termine
 | E7 | À faire |
 | E8 | À faire |
 | E9 | À faire |
+| E10 | À faire |
