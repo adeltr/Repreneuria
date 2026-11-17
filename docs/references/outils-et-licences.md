@@ -14,7 +14,8 @@ Le fichier de licence de chaque dépôt a été lu sur GitHub le 17 novembre 202
 | ScaleDown | `scaledown-team/langchain-scaledown` | MIT | Classer, extraire, résumer à bas coût | E4 | LLM généraliste |
 | Auto-Ontology | `NVIDIA/auto-ontology` | Apache 2.0 | Lire le schéma d'une base et proposer des faits | E4 | Lecture du schéma SQL par script, puis LLM |
 | TimesFM | `google-research/timesfm` | Apache 2.0 | Prévoir les séries financières | E3 | Tendance linéaire sur 3 ans |
-| Agency Agents | `msitarzewski/agency-agents` | MIT | Modèles de fiches de rôle pour les agents | E6 | Fiches écrites à la main |
+| Agency Agents | `msitarzewski/agency-agents` | MIT | Fiches d'agents à adapter : plus de 230 annoncées, une trentaine utiles à une PME, en anglais et pour un contexte américain | E6 | Fiches écrites à la main |
+| Public APIs | `public-apis/public-apis` | MIT pour la liste | Annuaire pour découvrir des sources externes. Chaque API a ses propres conditions | E2 | Sources officielles connues |
 | LangGraph | `langchain-ai/langgraph` | MIT | Workflows avec reprise après arrêt | E7 | Aucun : outil établi |
 | PydanticAI | `pydantic/pydantic-ai` | MIT | Agents à sorties typées | E7 | Aucun : outil établi |
 | AgenticOS | `vstorm-co/agenticos` | Apache 2.0 | Espace partagé humains et agents | E7 | File de validation maison (prévue par défaut) |
@@ -55,6 +56,8 @@ ZeroAuthy est en aperçu 1.0 d'après sa description. Le réévaluer en E9 avant
 | ROME 4.0 (France Travail) | Métiers, compétences, activités | Données ouvertes | Licence de réutilisation |
 | O\*NET | Tâches détaillées par occupation | Téléchargement libre | Licence (CC BY 4.0 d'après mes informations) |
 | APQC PCF | Classification des processus | Téléchargement après inscription | Conditions de réutilisation dans un produit commercial |
+
+Le registre des sources externes et son contrôle d'admission sont décrits dans `docs/references/intelligence-externe.md`.
 
 ## Règle d'ajout d'un outil
 

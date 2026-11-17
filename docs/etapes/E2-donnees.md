@@ -8,6 +8,7 @@ Alimenter le système : des connecteurs vers les données publiques, et un gén�
 
 - `CLAUDE.md`, section « Les trois PME de test »
 - `docs/references/outils-et-licences.md`, section « Sources de données »
+- `docs/references/intelligence-externe.md` en entier (registre des sources, contrôle d'admission)
 - `docs/references/design-organisationnel.md`, section 5 (attributs d'une tâche)
 - `docs/references/modele-de-valeur.md`, section 1 (contrôle de cohérence)
 
@@ -40,14 +41,29 @@ Règles :
 
 Commande : `repreneuria donnees entreprise <siren>` charge la fiche et les comptes d'une entreprise.
 
-### E2.2 — Choix des trois entreprises réelles
+### E2.2 — Registre d'intelligence externe
+
+Dans `donnees/externe/`. Méthode : `docs/references/intelligence-externe.md`.
+
+- **Registre** `registre.yaml` au format de la référence, section 4. Y inscrire toutes les sources de E2.1 et les sources candidates de la section 5.
+- **Parcourir l'annuaire `public-apis/public-apis`** dans les dix catégories utiles (section 3 de la référence). Pour chaque besoin, retenir la source officielle quand elle existe ; un service tiers n'entre qu'en repli.
+- **Contrôle d'admission** en six points pour chaque source retenue : lire les conditions réelles, faire un essai, dater la vérification, passer le statut à `admise` ou `refusee` avec le motif.
+- **Client HTTP unique** (`donnees/externe/client.py`) : refuse tout appel vers un hôte absent du registre ou non `admise` ; applique la limite de débit de la source ; met en cache ; journalise chaque appel (source, date, objet de la requête).
+- **Connecteurs** par besoin, derrière une interface commune : `geocodage`, `tiers` (existence, TVA), `marches_publics`, `offres_emploi`, `conjoncture` (indices, taux), `calendrier`, `actualite`.
+- **Pairs** (`donnees/externe/pairs.py`) : pour un code d'activité, une tranche d'effectif et une zone, lister les entreprises comparables et charger leurs comptes publics. Calculer médiane et quartiles des ratios ; renvoyer la taille de l'échantillon.
+- **Mode confidentiel** : pour une cible marquée « en négociation », seules les sources officielles et les jeux téléchargés en entier sont interrogés.
+- Aucune donnée personnelle de salarié ne transite par ces connecteurs : un test le vérifie sur les appels enregistrés.
+
+Commande : `repreneuria externe sources` liste le registre et le statut de chaque source.
+
+### E2.3 — Choix des trois entreprises réelles
 
 - Pour chaque profil (`negoce`, `maintenance`, `courtage`), déterminer les codes d'activité pertinents. Point de départ : 46.69B pour le négoce de fournitures industrielles et 66.22Z pour le courtage en assurances ; le code de la maintenance réglementaire est à déterminer. Vérifier les trois dans la nomenclature.
 - Sélectionner par profil une entreprise réelle de 10 à 30 salariés dont les comptes complets sont publics sur 3 exercices (sans option de confidentialité).
 - Documenter le choix dans `donnees_test/<profil>/SOURCE.md` : SIREN, exercices, date de téléchargement.
 - Dans les jeux de test, **remplacer le nom et le SIREN par des valeurs fictives**. Les comptes servent de base réaliste ; l'entreprise réelle ne doit pas être présentée comme l'objet des données internes inventées.
 
-### E2.3 — Générateur de données internes
+### E2.4 — Générateur de données internes
 
 Dans `donnees/synthetique/`. Un générateur unique, paramétré par un profil de secteur.
 
@@ -80,6 +96,9 @@ Commande : `repreneuria donnees generer <profil>` puis `repreneuria donnees char
 
 - [ ] `repreneuria donnees entreprise <siren>` renvoie la fiche et 3 exercices de comptes pour une entreprise réelle.
 - [ ] Les tests des connecteurs passent sans réseau.
+- [ ] `repreneuria externe sources` affiche le registre ; chaque source `admise` a une date de vérification et ses six points renseignés.
+- [ ] Un appel vers un hôte absent du registre est refusé par le client HTTP.
+- [ ] `pairs` renvoie médiane, quartiles et taille d'échantillon pour le code d'activité de `negoce`.
 - [ ] `repreneuria donnees charger negoce` crée l'entreprise, ses comptes et ses documents en base.
 - [ ] Pour les 3 profils, le contrôle de cohérence entre coûts des tâches de la vérité terrain et comptes passe à 2 % près.
 - [ ] Chaque dossier `donnees_test/<profil>/` contient `SOURCE.md`, `profil.yaml`, `verite.json`, `defauts.md`, les documents, les entretiens et la base de gestion.
@@ -106,15 +125,19 @@ git commit -m "feat(donnees): ajouter les connecteurs INPI, SIRENE, BODACC, ROME
 ```
 
 ```bash
-git commit -m "data(donnees): sélectionner et anonymiser les comptes réels des trois PME de test" -m "Étape: E2.2"
+git commit -m "feat(donnees): ajouter le registre d'intelligence externe et ses connecteurs" -m "Étape: E2.2"
 ```
 
 ```bash
-git commit -m "feat(donnees): ajouter le générateur de données internes paramétré par secteur" -m "Étape: E2.3"
+git commit -m "data(donnees): sélectionner et anonymiser les comptes réels des trois PME de test" -m "Étape: E2.3"
 ```
 
 ```bash
-git commit -m "data(donnees): générer les jeux de test negoce, maintenance et courtage" -m "Étape: E2.3"
+git commit -m "feat(donnees): ajouter le générateur de données internes paramétré par secteur" -m "Étape: E2.4"
+```
+
+```bash
+git commit -m "data(donnees): générer les jeux de test negoce, maintenance et courtage" -m "Étape: E2.4"
 ```
 
 Pousser :

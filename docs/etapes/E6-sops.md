@@ -9,6 +9,7 @@
 - `CLAUDE.md`, règle d'architecture 6
 - `docs/references/design-organisationnel.md`, section 6 (règles propres aux agents)
 - Le livrable `scoring.md` de E5 : liste des SOPs candidates
+- **`docs/references/agents.md`, sections 1 à 4** : les huit types d'agents, les schémas d'assemblage, le type par service, le format de fiche
 - `docs/references/outils-et-licences.md` (Agency Agents)
 
 ## Prérequis
@@ -26,6 +27,8 @@ entreprise: negoce
 processus: 9.2          # code APQC
 capacite: encaisser-les-creances
 responsable: role:comptable        # rôle humain qui répond de la SOP
+assemblage: redaction-controlee    # un des cinq schémas de docs/references/agents.md
+leviers: [temps-de-traitement, encaissement-plus-rapide, couverture-complete]
 declencheur:
   type: planifie                   # planifie | evenement | manuel
   frequence: "chaque lundi 8h"
@@ -37,6 +40,7 @@ etapes:
   - id: trier
     type: agent                    # agent | regle | humain | outil
     agent: relanceur
+    type_agent: classeur           # un des huit types de docs/references/agents.md
     consigne: >
       Classe chaque facture selon le retard et l'historique du client.
     entree: factures_echues
@@ -45,6 +49,7 @@ etapes:
   - id: rediger
     type: agent
     agent: relanceur
+    type_agent: redacteur
     consigne: >
       Rédige le message de relance adapté à la catégorie.
     sortie: {facture: str, message: str}
@@ -85,12 +90,14 @@ valeur_prevue:
 | 2 | Exécute | Valide les cas signalés et un échantillon |
 | 3 | Exécute seul | Audite après coup |
 
-Une étape nouvelle démarre au niveau 1 au plus si elle agit vers l'extérieur (envoi, paiement, engagement). Le passage au niveau supérieur se fait sur preuve mesurée (E7.3), jamais à l'écriture de la SOP.
+Une étape nouvelle démarre au niveau 1 au plus si elle agit vers l'extérieur (envoi, paiement, engagement). Le passage au niveau supérieur se fait sur preuve mesurée (E7.4), jamais à l'écriture de la SOP.
 
 ### Contrôles du schéma
 
 - La SOP a un responsable humain.
-- Toute étape de type `agent` a une sortie typée.
+- Toute étape de type `agent` a une sortie typée et déclare un `type_agent` parmi les huit.
+- Le niveau d'autonomie d'une étape ne dépasse pas le maximum de son type d'agent.
+- Une étape `agent` de type rédacteur tournée vers l'extérieur est suivie d'un vérificateur ou d'une validation humaine.
 - Toute étape qui agit vers l'extérieur a soit une validation, soit un niveau 3 justifié par une mesure.
 - Au moins une règle d'escalade.
 - Tout outil utilisé figure dans `outils_autorises` et existe dans l'ontologie.
@@ -122,13 +129,15 @@ Dans `sops/actuel.py`.
 Dans `sops/cible.py`.
 
 - Le LLM transforme le processus actuel en SOP cible en appliquant les modes de E5.5 : les tâches en mode automatisé deviennent des étapes `agent`, les tâches augmentées deviennent `agent` suivie d'une validation `humain`, les autres restent `humain`.
-- **Fiches d'agent** (`sops/agents/<nom>.md`) : mission, ce qu'il a le droit de faire, ce qu'il n'a pas le droit de faire, ton, critères d'escalade. Partir des fiches d'Agency Agents quand un rôle proche existe ; sinon écrire la fiche. Un agent peut servir plusieurs SOPs.
+- **Choix de l'assemblage** : pour chaque SOP, retenir un des cinq schémas de la référence (chaîne de traitement, tri puis orientation, rédaction contrôlée, veille puis déclenchement, suivi de dossier) et le type d'agent de chaque étape, d'après le tableau « type d'agent par service ».
+- **Fiches d'agent** (`sops/agents/<nom>.yaml`) au format de la référence, section 3 : type, service, mission, ce qu'il peut et ne peut pas faire, ton, escalade, autonomie maximale, modèle, vérificateur associé. Partir de la fiche Agency Agents indiquée pour le service ; la réécrire en français et l'adapter au contexte français (plan comptable général, pas GAAP). Un agent peut servir plusieurs SOPs.
+- **Leviers de valeur** : chaque SOP déclare les leviers qu'elle vise parmi les dix de la référence, section 5, avec la mesure associée.
 - Chaque SOP générée passe la validation de E6.1 ; en cas d'échec, le LLM corrige avec le message d'erreur, 2 essais au plus.
 - Le moteur de valeur remplit `valeur_prevue`.
 - **Revue humaine** : la SOP naît `brouillon`. L'interface de E4 gagne une page de revue des SOPs : lecture étape par étape, modification, passage à `validee`.
 - Écrire d'abord les 3 SOPs les mieux classées de `negoce`. Ne pas en écrire plus avant d'avoir exécuté la première en E7.
 
-**Essai Agency Agents** : vérifier que le format des fiches est réutilisable et que des rôles proches existent (finance, ventes, support). Sinon, écrire les fiches à la main et le noter.
+**Essai Agency Agents** : le dépôt annonce plus de 230 agents, dont une trentaine utiles à la gestion d'une PME. Lire les fiches citées dans la référence, juger ce qui est réutilisable après adaptation, et noter le résultat. Si une fiche n'apporte rien, écrire la fiche à la main.
 
 ## Critères d'acceptation
 
@@ -137,6 +146,8 @@ Dans `sops/cible.py`.
 - [ ] Les 3 SOPs prioritaires de `negoce` existent en YAML dans `donnees_test/negoce/sops/`, avec leur processus actuel et leurs fiches d'agent.
 - [ ] Chaque SOP a une valeur prévue non nulle, calculée par le moteur de valeur.
 - [ ] Aucune étape tournée vers l'extérieur n'est au-dessus du niveau 1.
+- [ ] Chaque étape `agent` déclare son type ; chaque SOP déclare son schéma d'assemblage et ses leviers de valeur.
+- [ ] Chaque fiche d'agent est en français, au format de la référence, et cite sa fiche source ou « aucune ».
 - [ ] Aucun fichier sous `sops/` n'importe LangGraph ou un SDK Microsoft.
 
 ## Hors périmètre

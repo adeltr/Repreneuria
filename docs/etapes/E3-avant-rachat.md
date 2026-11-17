@@ -2,7 +2,7 @@
 
 ## Objectif
 
-Évaluer une cible à partir de ses comptes publics et, si elle existe, de sa data room. Produire un rapport de screening : santé financière, MOATs, dépendance au dirigeant, potentiel IA approximatif, MOIC en trois scénarios.
+Évaluer une cible à partir de ses comptes publics, de l'intelligence externe et, si elle existe, de sa data room. Produire un rapport de screening : santé financière, MOATs, dépendance au dirigeant, potentiel IA approximatif, MOIC en trois scénarios.
 
 C'est le premier livrable utile seul : il sert avant tout rachat, sur de vraies entreprises.
 
@@ -10,6 +10,7 @@ C'est le premier livrable utile seul : il sert avant tout rachat, sur de vraies 
 
 - `CLAUDE.md`
 - `docs/references/modele-de-valeur.md`, sections 4 à 7
+- `docs/references/intelligence-externe.md`, section 6 (les cinq analyses avant rachat)
 - `docs/references/outils-et-licences.md` (TimesFM)
 
 ## Prérequis
@@ -31,17 +32,32 @@ Dans `avant_rachat/finance.py`.
 
 **Essai TimesFM** : installer, vérifier la licence des poids, prévoir une série courte. Si l'essai échoue ou n'apporte rien sur 3 points, garder la tendance linéaire et le noter dans le fichier des outils.
 
-### E3.2 — MOATs
+### E3.2 — Intelligence externe
+
+Dans `avant_rachat/intelligence.py`. Méthode : `docs/references/intelligence-externe.md`, section 6. S'appuie sur les connecteurs de E2.2.
+
+Cette sous-étape tourne **avant** les MOATs et la dépendance : elle leur fournit des faits.
+
+- **Situation légale** : statut, établissements, dirigeants et leurs autres mandats, procédures collectives sur la cible et sur les autres sociétés du dirigeant.
+- **Comparaison aux pairs** : situer chaque ratio de E3.1 dans la distribution des entreprises comparables (médiane, quartiles). Donner la taille de l'échantillon ; en dessous de 15 pairs, élargir la zone et le dire.
+- **Marché local** : nombre de concurrents dans la zone, créations et fermetures sur 5 ans, densité.
+- **Signaux d'activité** : offres d'emploi de la cible et des concurrents, marchés publics gagnés, actualité.
+- **Conjoncture** : évolution du chiffre d'affaires du secteur face à celle de la cible ; niveau des taux pour le modèle de MOIC.
+- Chaque résultat est un fait daté avec sa source. Une analyse sans donnée dit « aucune trace publique » ; elle ne conclut rien.
+- Respecter le mode confidentiel pour une cible en négociation.
+- Le LLM n'intervient que pour résumer l'actualité. Tout le reste est calculé.
+
+### E3.3 — MOATs
 
 Dans `avant_rachat/moats.py`.
 
 - Noter les 7 MOATs du modèle de valeur de 0 à 3.
-- Les indices tirés des comptes sont calculés. Les indices de data room sont extraits par le LLM (sortie typée) quand des documents existent ; sinon le MOAT est marqué `a_confirmer`.
+- Les indices tirés des comptes et de l'intelligence externe (écart aux pairs, densité concurrentielle) sont calculés. Les indices de data room sont extraits par le LLM (sortie typée) quand des documents existent ; sinon le MOAT est marqué `a_confirmer`.
 - **MOAT de données** : grille à 6 critères. Sans data room, produire la liste des questions à poser au cédant plutôt qu'une note.
 - Chaque note cite les faits qui la fondent. Une note sans fait est interdite.
 - Écrire les lignes `moat` en base, au statut `propose`.
 
-### E3.3 — Score de dépendance au dirigeant
+### E3.4 — Score de dépendance au dirigeant
 
 Dans `avant_rachat/dependance.py`.
 
@@ -50,7 +66,7 @@ Dans `avant_rachat/dependance.py`.
 - Sortir le score, le détail par critère, la part du score qui repose sur des valeurs par défaut, et la liste des questions à poser pour la réduire.
 - Calculer `perte_dependance` pour le MOIC.
 
-### E3.4 — Potentiel IA approximatif et MOIC
+### E3.5 — Potentiel IA approximatif et MOIC
 
 Dans `avant_rachat/potentiel.py` et en appelant `coeur/valeur/moic.py`.
 
@@ -61,7 +77,7 @@ Dans `avant_rachat/potentiel.py` et en appelant `coeur/valeur/moic.py`.
 - Décomposition du MOIC : désendettement, croissance, gain IA, perte liée à la dépendance.
 - Analyse de sensibilité : MOIC selon le multiple d'entrée et selon la part du potentiel IA réellement captée.
 
-### E3.5 — Rapport de screening
+### E3.6 — Rapport de screening
 
 Dans `avant_rachat/rapport.py`.
 
@@ -70,11 +86,12 @@ Dans `avant_rachat/rapport.py`.
   1. Synthèse : verdict en 3 lignes, MOIC central, 3 forces, 3 risques
   2. Chiffres clés sur 3 ans
   3. EBITDA retraité
-  4. MOATs
-  5. Dépendance au dirigeant
-  6. Potentiel IA
-  7. MOIC, décomposition et sensibilité
-  8. Ce qui reste à confirmer en data room
+  4. Marché, pairs et signaux externes
+  5. MOATs
+  6. Dépendance au dirigeant
+  7. Potentiel IA
+  8. MOIC, décomposition et sensibilité
+  9. Ce qui reste à confirmer en data room
 - Chaque chiffre porte son état : `calcule`, `estime` ou `a_confirmer`.
 - Le rapport dit explicitement que le potentiel IA est une hypothèse non validée sur un cas réel.
 - La rédaction de la synthèse est faite par le LLM à partir des chiffres calculés. Le LLM ne calcule rien et ne peut pas modifier un chiffre : un test vérifie que tous les montants du texte existent dans le JSON.
@@ -86,6 +103,7 @@ Commande : `repreneuria screening <siren>` et `repreneuria screening --profil ne
 - [ ] `repreneuria screening <siren>` produit un rapport complet pour une entreprise réelle, à partir des seules données publiques.
 - [ ] Les 3 PME de test ont leur rapport, commité dans `donnees_test/<profil>/rapports/screening.md`.
 - [ ] Le potentiel IA en part de la masse salariale respecte l'ordre : `courtage` > `negoce` > `maintenance`.
+- [ ] Le rapport situe la cible face à ses pairs, avec la taille de l'échantillon et la source de chaque fait externe.
 - [ ] Les ratios financiers sont testés contre des valeurs calculées à la main sur un jeu de comptes de test.
 - [ ] Sans data room, le rapport ne contient aucune note de MOAT de données ; il contient la liste des questions.
 - [ ] Tout montant cité dans le texte du rapport existe dans le JSON.
@@ -112,23 +130,27 @@ git commit -m "feat(avant-rachat): calculer les ratios, l'EBITDA retraité et le
 ```
 
 ```bash
-git commit -m "feat(avant-rachat): noter les MOATs, dont le MOAT de données" -m "Étape: E3.2"
+git commit -m "feat(avant-rachat): ajouter l'intelligence externe : pairs, marché local, signaux" -m "Étape: E3.2"
 ```
 
 ```bash
-git commit -m "feat(avant-rachat): calculer le score de dépendance au dirigeant" -m "Étape: E3.3"
+git commit -m "feat(avant-rachat): noter les MOATs, dont le MOAT de données" -m "Étape: E3.3"
 ```
 
 ```bash
-git commit -m "feat(avant-rachat): estimer le potentiel IA par secteur et le MOIC en trois scénarios" -m "Étape: E3.4"
+git commit -m "feat(avant-rachat): calculer le score de dépendance au dirigeant" -m "Étape: E3.4"
 ```
 
 ```bash
-git commit -m "feat(avant-rachat): produire le rapport de screening" -m "Étape: E3.5"
+git commit -m "feat(avant-rachat): estimer le potentiel IA par secteur et le MOIC en trois scénarios" -m "Étape: E3.5"
 ```
 
 ```bash
-git commit -m "data(avant-rachat): ajouter les rapports de screening des trois PME de test" -m "Étape: E3.5"
+git commit -m "feat(avant-rachat): produire le rapport de screening" -m "Étape: E3.6"
+```
+
+```bash
+git commit -m "data(avant-rachat): ajouter les rapports de screening des trois PME de test" -m "Étape: E3.6"
 ```
 
 Pousser :

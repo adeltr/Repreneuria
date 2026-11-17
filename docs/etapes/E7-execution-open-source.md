@@ -8,7 +8,9 @@ Faire tourner les SOPs avec des agents, sous contrôle humain, et mesurer ce que
 
 - `CLAUDE.md`, règles d'architecture 1 et 6
 - `docs/etapes/E6-sops.md` en entier (format, niveaux d'autonomie)
-- `docs/references/modele-de-valeur.md`, section 8 (recalibrage)
+- **`docs/references/agents.md` en entier** : types d'agents, règles par type, schémas d'assemblage, leviers de valeur
+- `docs/references/modele-de-valeur.md`, sections 8 et 9 (recalibrage, leviers autres que le temps)
+- `docs/references/intelligence-externe.md`, sections 4 et 7 (registre, usage par les agents)
 - `docs/references/outils-et-licences.md`
 
 ## Prérequis
@@ -50,7 +52,30 @@ Dans `execution/moteur/`.
 
 Commande : `repreneuria sop executer <sop> --entreprise negoce`.
 
-### E7.2 — Humain dans la boucle
+### E7.2 — Bibliothèque d'agents par type
+
+Dans `execution/agents/`. Méthode : `docs/references/agents.md`, sections 1, 2 et 7.
+
+Chaque type d'agent est une classe réutilisable. Une étape de SOP en crée une instance à partir de sa fiche d'agent. On n'écrit pas de code propre à une SOP.
+
+| Classe | Ce qu'elle impose par construction |
+|---|---|
+| `Extracteur` | Petit modèle d'abord, LLM en repli ; contrôles de cohérence par code sur la sortie (totaux, taux de TVA, dates) ; renvoie une confiance par champ |
+| `Classeur` | Liste fermée de catégories, dont « incertain » obligatoire, qui part vers un humain |
+| `Rapprocheur` | Règles exactes d'abord ; LLM seulement pour les cas flous ; un écart au-dessus du seuil en euros n'est jamais résolu seul |
+| `Redacteur` | Tout nombre du texte produit doit exister dans les données d'entrée, vérifié par code ; liste d'interdits de la fiche appliquée |
+| `Analyste` | Les calculs sont des fonctions de code ; le LLM ne reçoit que les résultats à commenter |
+| `Veilleur` | N'appelle que des sources `admise` du registre ; chaque alerte porte sa source et sa date ; dédoublonnage des alertes |
+| `Coordinateur` | Plafond de relances par dossier et par semaine ; état du dossier persisté |
+| `Verificateur` | Modèle ou consigne différents de ceux de l'agent contrôlé ; sortie : conforme ou non, avec motif |
+
+- Chaque classe applique le plafond d'autonomie de son type.
+- **Choix du modèle** par type : petit modèle pour `Extracteur` et `Classeur`, LLM pour `Redacteur` et la synthèse de l'`Analyste`. Le coût par exécution est enregistré par type.
+- **Les cinq schémas d'assemblage** sont testés chacun sur une SOP d'exemple.
+- **Outils externes** : les `Veilleur` et `Verificateur` passent par le client HTTP du registre (E2.2). Fournir au moins deux agents de référence : un veilleur de solvabilité des clients et un vérificateur de tiers.
+- **Jeu d'évaluation par type** : pour chaque classe, un jeu de cas tiré de la vérité terrain de `negoce` avec la sortie attendue. Il sert à comparer deux modèles ou deux consignes avant un changement.
+
+### E7.3 — Humain dans la boucle
 
 Dans `execution/validation/`.
 
@@ -67,7 +92,7 @@ Dans `execution/validation/`.
 
 **Essai AgenticOS** : évaluer s'il peut remplacer la file maison (espace partagé, validation, signature des messages). Critères : s'installe et tourne en local, s'intègre par API, licence confirmée. La file maison reste la solution par défaut ; AgenticOS n'est adopté que s'il apporte nettement plus.
 
-### E7.3 — Traces, mesure et recalibrage
+### E7.4 — Traces, mesure et recalibrage
 
 Dans `execution/mesure/`.
 
@@ -79,6 +104,8 @@ Dans `execution/mesure/`.
   - coût des modèles par exécution ;
   - taux d'erreur technique et taux d'escalade ;
   - les mesures propres déclarées dans la SOP.
+- **Mesures par levier** (les dix leviers de `docs/references/agents.md`, section 5) : chaque SOP mesure ceux qu'elle déclare. Par exemple délai de réponse et taux de transformation pour un devis, délai de règlement pour une relance, nombre d'avoirs pour un rapprochement. Les leviers de chiffre d'affaires sont affichés à part, comme « potentiel non compté », tant que la mesure réelle ne les confirme pas.
+- **Coût par type d'agent** : coût moyen des modèles et temps de supervision par exécution, pour repérer les SOPs dont la supervision coûte plus que le temps économisé.
 - **Valeur réalisée** : temps humain évité (temps de référence de la tâche moins temps réel de validation et de correction), converti en euros par le moteur de valeur avec la voie de capture de la tâche. Comparée à `valeur_prevue`.
 - **Recalibrage** : chaque mois, proposer de nouvelles valeurs de `part_liberee` et `cout_run` par type de tâche. La mise à jour de `parametres.yaml` est proposée, jamais appliquée seule.
 - **Proposition de changement d'autonomie** :
@@ -94,10 +121,14 @@ Sur les PME de test, il n'y a pas de vrai humain ni de vraie durée. Un **simula
 
 - [ ] Une SOP de `negoce` s'exécute de bout en bout : déclenchement, étapes d'agent, arrêt en validation, décision humaine dans l'interface, action simulée, fin.
 - [ ] Un workflow en attente de validation reprend après un redémarrage du service.
+- [ ] Les huit classes d'agents existent, chacune avec son jeu d'évaluation et ses contrôles testés.
+- [ ] Un test prouve qu'un `Redacteur` ne peut pas produire un montant absent de ses données d'entrée.
+- [ ] Un test prouve qu'un `Veilleur` ne peut pas appeler une source hors du registre.
+- [ ] Les cinq schémas d'assemblage s'exécutent chacun sur une SOP d'exemple.
 - [ ] Un test prouve qu'un agent ne peut pas appeler un outil hors de `outils_autorises`.
 - [ ] Un test prouve qu'une instruction placée dans un document lu par l'agent n'est pas suivie.
 - [ ] Une demande dont l'échéance est dépassée est escaladée et l'action n'est pas exécutée.
-- [ ] Le tableau de bord affiche valeur prévue et valeur réalisée pour la SOP exécutée.
+- [ ] Le tableau de bord affiche valeur prévue et valeur réalisée pour la SOP exécutée, par levier, avec le « potentiel non compté » séparé.
 - [ ] Avec le simulateur réglé à 97 % d'acceptation sur 60 exécutions, le système propose une montée d'autonomie. Réglé à 75 %, il descend le niveau.
 - [ ] Les 3 SOPs de `negoce` tournent.
 - [ ] Les résultats des essais AgenticOS, LangWatch et Agent Memory sont inscrits dans `docs/references/outils-et-licences.md`.
@@ -124,11 +155,15 @@ git commit -m "feat(execution): traduire une SOP en workflow LangGraph avec repr
 ```
 
 ```bash
-git commit -m "feat(execution): ajouter la file de validation humaine et les niveaux d'autonomie" -m "Étape: E7.2"
+git commit -m "feat(execution): ajouter la bibliothèque des huit types d'agents et leurs garde-fous" -m "Étape: E7.2"
 ```
 
 ```bash
-git commit -m "feat(execution): mesurer la valeur réalisée et proposer le recalibrage" -m "Étape: E7.3"
+git commit -m "feat(execution): ajouter la file de validation humaine et les niveaux d'autonomie" -m "Étape: E7.3"
+```
+
+```bash
+git commit -m "feat(execution): mesurer la valeur réalisée par levier et proposer le recalibrage" -m "Étape: E7.4"
 ```
 
 ```bash

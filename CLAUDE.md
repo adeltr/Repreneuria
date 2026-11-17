@@ -22,7 +22,9 @@ Le plan complet est dans `PLAN.md`. Le schéma est dans `docs/architecture.svg`.
 5. **Les modèles sont appelés par une interface compatible OpenAI**, configurée par `LLM_BASE_URL` et `LLM_MODEL`. Aucun nom de modèle en dur dans le code.
 6. **Les SOPs sont en YAML neutre** (schéma dans `docs/etapes/E6-sops.md`). Les adaptateurs les traduisent ; ils ne les modifient jamais.
 7. **Aucune dépendance sous licence restrictive.** Seules MIT, Apache 2.0 et BSD sont admises. La liste vérifiée est dans `docs/references/outils-et-licences.md`. Multica, Dify, NocoDB et OpenHuman sont exclus.
-8. **Aucun secret dans le dépôt.** Les clés vont dans `.env` (ignoré par git) ; `.env.example` liste les noms sans valeur.
+8. **Aucune API externe hors registre.** Une source ne s'appelle que si elle est inscrite et `admise` dans `donnees/externe/registre.yaml` (voir `docs/references/intelligence-externe.md`). Aucune donnée personnelle ni confidentielle n'est envoyée à une API tierce.
+9. **Tout agent a un type** parmi les huit de `docs/references/agents.md`, et un responsable humain.
+10. **Aucun secret dans le dépôt.** Les clés vont dans `.env` (ignoré par git) ; `.env.example` liste les noms sans valeur.
 
 ## Stack
 
@@ -37,12 +39,12 @@ Le plan complet est dans `PLAN.md`. Le schéma est dans `docs/architecture.svg`.
 ```
 src/repreneuria/
   coeur/          ontologie, moteur de valeur, couche modèles
-  donnees/        connecteurs réels (INPI, SIRENE, BODACC, ROME, O*NET) et générateur synthétique
+  donnees/        connecteurs réels (INPI, SIRENE, BODACC, ROME, O*NET), registre d'API externes, générateur synthétique
   avant_rachat/   finance, moats, dépendance dirigeant, MOIC, rapport
   apres_rachat/   ingestion, entretiens, remplissage de l'ontologie
   design_orga/    diagnostic, capacités, tâches, structure, scoring
   sops/           schéma YAML, génération, validation
-  execution/      moteur open source (LangGraph, PydanticAI), validation humaine, mesure
+  execution/      moteur open source (LangGraph, PydanticAI), bibliothèque d'agents, validation humaine, mesure
   adaptateurs/    microsoft/ (Fabric, Power Automate, Copilot Studio)
 tests/            même arborescence que src/
 donnees_test/     jeux de données des 3 PME de test

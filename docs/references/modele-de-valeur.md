@@ -1,8 +1,8 @@
 # Référence — modèle de valeur
 
-Ce document définit les calculs partagés par E1.2 (moteur), E3 (estimation avant rachat) et E5.5 (scoring après rachat). Les trois utilisent le même code, dans `src/repreneuria/coeur/valeur/`.
+Ce document définit les calculs partagés par E1.2 (moteur), E3 (estimation avant rachat), E5.5 (scoring après rachat) et E7.4 (mesure). Les trois utilisent le même code, dans `src/repreneuria/coeur/valeur/`.
 
-Tous les paramètres chiffrés ci-dessous sont des valeurs de départ. Ils vivent dans un fichier de configuration et sont recalibrés par la mesure (E7.3). Aucun n'est validé sur un cas réel.
+Tous les paramètres chiffrés ci-dessous sont des valeurs de départ. Ils vivent dans un fichier de configuration et sont recalibrés par la mesure (E7.4). Aucun n'est validé sur un cas réel.
 
 ## 1. Du temps à l'euro
 
@@ -186,10 +186,54 @@ Un MOAT de données ne compte que si « utilité IA » et « droits » valent au
 
 ## 8. Recalibrage par la mesure
 
-E7.3 enregistre, pour chaque tâche confiée à un agent :
+E7.4 enregistre, pour chaque tâche confiée à un agent :
 
 - le temps humain réellement passé (validation, correction, exceptions) ;
 - le coût réel des modèles ;
 - le taux d'acceptation sans correction.
 
 Chaque mois, le moteur compare prévu et réalisé. Les écarts mettent à jour `part_liberee` et `cout_run` par type de tâche. Les nouvelles valeurs servent aux estimations suivantes, avant comme après rachat.
+
+## 9. Leviers autres que le temps
+
+Les sections 1 à 3 chiffrent le temps économisé. Les agents créent de la valeur par d'autres voies, décrites dans `docs/references/agents.md`, section 5. Chacune a sa formule et sa règle de prudence.
+
+### Leviers de coût
+
+```
+gain_sous_traitance = montant_achete_an × part_reprise
+gain_erreurs        = (avoirs_an + cout_reprises_an) × part_evitee
+gain_financier      = penalites_evitees_an + escomptes_obtenus_an
+```
+
+Comptés dans le scénario central si l'historique chiffré existe dans les comptes ou la base de gestion. `part_evitee` démarre à une valeur prudente et se recalibre par la mesure.
+
+### Leviers de trésorerie
+
+```
+tresorerie_liberee_clients = chiffre_affaires_an / 365 × jours_de_reglement_gagnes
+tresorerie_liberee_stock   = stock_moyen × part_de_stock_reduite
+```
+
+Ces montants n'entrent pas dans l'EBITDA. Ils réduisent `dette_nette_sortie` dans le calcul du MOIC, une seule fois. Le gain récurrent se limite aux intérêts économisés.
+
+### Leviers de chiffre d'affaires
+
+```
+gain_delai_reponse = devis_an × hausse_taux_transformation × panier_moyen × taux_marge_brute
+gain_couverture    = dossiers_non_relances_an × taux_de_succes_relance × valeur_moyenne × taux_marge_brute
+```
+
+**Hors scénario central.** Ils sont affichés dans une ligne séparée, « potentiel non compté », et n'entrent dans le central qu'après mesure réelle sur l'entreprise. Le scénario haut peut les inclure, en le disant.
+
+### Dépendance au dirigeant
+
+Quand une SOP en service reprend des tâches que seul le dirigeant savait faire, les critères « savoir non écrit » et « personne unique » du score (section 6) baissent. Le score recalculé réduit `perte_dependance`. C'est un gain de risque, affiché séparément du gain d'EBITDA.
+
+### Éviter le double compte
+
+Un même effet ne se compte qu'une fois. Si une relance plus rapide réduit le temps de la comptable et accélère l'encaissement, le temps va en EBITDA par la voie de capture, et l'encaissement va en trésorerie. Le moteur refuse qu'un même levier soit déclaré par deux SOPs sur les mêmes tâches.
+
+### Décomposition affichée
+
+Tout rapport de valeur sépare cinq lignes : temps, autres coûts, trésorerie, chiffre d'affaires non compté, réduction du risque de dépendance.

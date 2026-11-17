@@ -8,7 +8,8 @@
 
 - `CLAUDE.md`
 - **`docs/references/design-organisationnel.md` en entier** : c'est la méthode de cette étape. Chaque sous-étape ci-dessous en applique une section.
-- `docs/references/modele-de-valeur.md`, sections 1 à 3 et 5
+- `docs/references/modele-de-valeur.md`, sections 1 à 3, 5 et 9
+- `docs/references/agents.md`, sections 1, 3 et 5 (types d'agents, type par service, leviers de valeur)
 - `docs/etapes/E1-coeur-commun.md`, section E1.1 (entités `capacite`, `tache`, `decision`)
 
 ## Prérequis
@@ -94,9 +95,11 @@ Méthode : section 7 de la référence et modèle de valeur. Code dans `design_o
 - **Mode recommandé** par tâche, avec les plafonds (part physique, capacité différenciante).
 - **Voie de capture** : proposée par le LLM, **toujours confirmée par l'humain**. Sans confirmation, la valeur de la tâche reste nulle.
 - **Valeur** : appeler le moteur de valeur. Sortir la valeur nette par tâche, par processus, par capacité et par rôle, en 3 scénarios.
+- **Type d'agent et service** : pour chaque tâche en mode augmenté ou automatisé, proposer le type d'agent parmi les huit et le service concerné, d'après `docs/references/agents.md`, sections 1 et 3.
+- **Leviers autres que le temps** : pour chaque SOP candidate, chiffrer les leviers applicables (section 9 du modèle de valeur). Les leviers de chiffre d'affaires restent en « potentiel non compté ».
 - **Priorité** : classer les tâches, puis les regrouper en SOPs candidates. Une SOP candidate est un enchaînement de tâches d'un même processus.
 - **MOIC recalculé** avec ces chiffres, et comparaison ligne à ligne avec l'estimation de E3. Expliquer l'écart : profil de secteur trop optimiste, voies de capture absentes, tâches non prévues.
-- Livrable : `scoring.md` avec le tableau priorisé, la liste des SOPs candidates pour E6, les totaux et l'écart avec E3.
+- Livrable : `scoring.md` avec le tableau priorisé, une vue par service (quels agents, sur quelles tâches, pour quelle valeur), la liste des SOPs candidates pour E6, les totaux décomposés en cinq lignes et l'écart avec E3.
 
 Commande : `repreneuria design scoring <entreprise>`.
 

@@ -59,7 +59,7 @@ Le modèle est le même pour toutes les entreprises. On le remplit ; on ne l'inv
 
 ### E1.2 — Moteur de valeur
 
-Implémenter `docs/references/modele-de-valeur.md`, sections 1, 2, 3 et 5, dans `coeur/valeur/`.
+Implémenter `docs/references/modele-de-valeur.md`, sections 1, 2, 3, 5 et 9, dans `coeur/valeur/`.
 
 - `parametres.yaml` : tous les poids, seuils et taux du document, avec bornes basse, centrale et haute. Aucun chiffre en dur dans le code.
 - `cout.py` : coût annuel par tâche à partir des affectations.
@@ -67,6 +67,7 @@ Implémenter `docs/references/modele-de-valeur.md`, sections 1, 2, 3 et 5, dans 
 - `automatisabilite.py` : note `a(t)` à partir des 6 critères, plafonds (part physique, capacité différenciante), mode recommandé.
 - `capture.py` : voie de capture par tâche, « confort » par défaut.
 - `valeur.py` : gain brut, coût de fonctionnement, valeur nette, priorité, en 3 scénarios.
+- `leviers.py` : leviers autres que le temps (section 9 du modèle de valeur) : autres coûts, trésorerie, chiffre d'affaires non compté, réduction du risque de dépendance. Refuse le double compte.
 - `moic.py` : modèle de rachat simplifié, décomposition du MOIC en désendettement, croissance et gain IA.
 - Les fonctions de calcul sont pures : elles prennent des objets Pydantic et ne touchent pas la base.
 - Par défaut, seuls les faits au statut `valide` entrent dans un calcul. Une option explicite `inclure_proposes` existe pour les estimations ; le résultat porte alors la mention « contient des faits non validés ».

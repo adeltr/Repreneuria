@@ -19,6 +19,8 @@ Le dépôt contient le plan et les fiches de développement. Aucun code n'est en
 | [`docs/etapes/`](docs/etapes/) | Une fiche par étape de développement, E0 à E9 |
 | [`docs/references/design-organisationnel.md`](docs/references/design-organisationnel.md) | Méthode de design organisationnel |
 | [`docs/references/modele-de-valeur.md`](docs/references/modele-de-valeur.md) | Formules : automatisabilité, valeur, MOIC, dépendance au dirigeant, MOATs |
+| [`docs/references/agents.md`](docs/references/agents.md) | Les huit types d'agents, où ils agissent, quel type pour quel service, comment ils créent de la valeur |
+| [`docs/references/intelligence-externe.md`](docs/references/intelligence-externe.md) | API publiques : registre des sources, analyses avant rachat, usage par les agents |
 | [`docs/references/outils-et-licences.md`](docs/references/outils-et-licences.md) | Outils retenus et écartés, licences vérifiées, sources de données |
 
 ## Lancer une étape
