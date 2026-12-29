@@ -93,3 +93,16 @@ def test_comptes_inexploitables() -> None:
         analyse()
     with pytest.raises(ComptesInexploitables, match="nul"):
         analyse(comptes(n707=0, n706=0))
+
+
+def test_profil_de_defaillance() -> None:
+    """Trois signes sur quatre : perte, EBITDA négatif, fonds propres minces, trésorerie courte."""
+
+    def alertes(**montants: float) -> str:
+        a = analyser([comptes(**montants)], "essai", LU_LE, 24)
+        return " ".join(x.libelle for x in a.alertes)
+
+    en_perte = {"n641": 300_000, "n12": -100_000}
+    assert "tombées en procédure" not in alertes(**en_perte)
+    assert "tombées en procédure" in alertes(**en_perte, n10=80_000)
+    assert "tombées en procédure" in alertes(**en_perte, n512=1_000)

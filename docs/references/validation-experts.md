@@ -54,3 +54,21 @@ Ces trois sociétés sont plus petites que la cible du projet. Le prix de Distri
 - [Eloundou et al., données d'exposition par tâche](https://github.com/openai/GPTs-are-GPTs).
 - [Acemoglu, The Simple Macroeconomics of AI](https://economics.mit.edu/sites/default/files/2024-05/The%20Simple%20Macroeconomics%20of%20AI.pdf) : résumé seulement.
 - [Copeps, décote des PME](https://copeps.fr/actualites/le-taux-de-decote-pme-definition/) : résumé seulement.
+
+## 6. Test rétrospectif sur des entreprises tombées en procédure
+
+Fait le 29 décembre 2026. Question : avec les seuls comptes publiés avant le jugement, le screening aurait-il donné l'alerte ?
+
+**Échantillon** : distributeurs (codes NAF 45 et 46) de 8 à 150 M€ de chiffre d'affaires, entrés en redressement ou en liquidation entre 2019 et 2026 d'après le BODACC. Témoins : entreprises actives de même code d'activité, sans procédure relevée, lues à la même date. Comptes clos au plus 30 mois avant. La règle a été choisie sur le premier groupe, puis vérifiée sur le second.
+
+| Constat | Défaillantes, groupe 1 (60) | Témoins (73) | Défaillantes, groupe 2 (54) | Témoins (61) |
+|---|---|---|---|---|
+| Au moins 3 signes sur 4 | 58 % | 7 % | 41 % | 11 % |
+| Au moins 2 signes sur 4 | 83 % | 25 % | 65 % | 21 % |
+| Aucun signe | 7 % | 48 % | 7 % | 52 % |
+
+Les quatre signes : perte nette, EBITDA nul ou négatif, fonds propres sous 10 % du chiffre d'affaires, trésorerie de moins d'une semaine de charges. Une alerte s'affiche à partir de trois.
+
+Dans le premier groupe, 63 % des défaillantes avaient un EBITDA négatif, contre 15 % des témoins : le screening leur refusait donc déjà un MOIC.
+
+**Limites** : la moitié environ des défaillantes passe sous le seuil de trois signes. Beaucoup avaient cessé de publier leurs comptes : seules celles qui publiaient encore sont testées. Les témoins sont des survivants, tirés de l'ordre de l'API et non au hasard. Ce n'est pas une probabilité de défaillance.

@@ -132,6 +132,25 @@ def _croissance(exercices: Sequence[Exercice]) -> float | None:
     return float((recent.chiffre_affaires / ancien.chiffre_affaires) ** (1 / annees) - 1)
 
 
+# Relevé sur 114 distributeurs tombés en procédure et 134 témoins : trois signes ou plus chez
+# 50 % des premiers, 9 % des seconds (docs/references/validation-experts.md, section 6).
+SIGNES_ALERTE = 3
+
+
+def _tresorerie_courte(e: Exercice) -> bool:
+    return e.liquidites < 0.25 * (e.consommations + e.charges_exploitation) / 12
+
+
+def signes_de_defaillance(e: Exercice) -> int:
+    """Perte nette, EBITDA nul ou négatif, fonds propres sous 10 % des ventes, trésorerie courte."""
+    return (
+        (e.resultat_net is not None and e.resultat_net < 0)
+        + (e.ebitda <= 0)
+        + (e.capitaux_propres is not None and e.capitaux_propres < 0.10 * e.chiffre_affaires)
+        + _tresorerie_courte(e)
+    )
+
+
 def _alertes(exercices: Sequence[Exercice], source: str, lu_le: date, mois: int) -> list[Constat]:
     dernier = exercices[0]
     alertes = []
@@ -169,8 +188,9 @@ def _alertes(exercices: Sequence[Exercice], source: str, lu_le: date, mois: int)
             dernier.participations,
             "euros",
         )
-    charges_par_mois = (dernier.consommations + dernier.charges_exploitation) / 12
-    if dernier.liquidites < 0.25 * charges_par_mois:
+    if (signes := signes_de_defaillance(dernier)) >= SIGNES_ALERTE:
+        ajouter("Profil proche d'entreprises tombées en procédure, signes sur 4", signes, "nombre")
+    if _tresorerie_courte(dernier):
         ajouter("Trésorerie inférieure à une semaine de charges", dernier.liquidites, "euros")
     if len(exercices) > 1:
         avant = exercices[-1]
