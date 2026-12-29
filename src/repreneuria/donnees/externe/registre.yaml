@@ -312,10 +312,31 @@
   conditions:
     usage_commercial: 'oui'
     licence: Licence Ouverte 2.0
-    appels_par_seconde: null
-  donnees_envoyees: 'rien : jeu téléchargé en entier'
+    appels_par_seconde: 10 # aucune limite publiée
+  donnees_envoyees: rien de lisible (positions dans un fichier)
   donnees_personnelles: false
-  essai_reussi: false
-  verifiee_le: null
-  statut: candidate
+  essai_reussi: true
+  verifiee_le: 2026-12-29
+  statut: admise
   repli: inpi
+
+- id: ratios-inpi
+  nom: Ratios financiers (BCE / INPI)
+  editeur: Ministères économiques et financiers
+  officielle: true
+  hotes:
+  - data.economie.gouv.fr
+  url_documentation: https://data.economie.gouv.fr/explore/dataset/ratios_inpi_bce/
+  usage:
+  - pairs
+  authentification: aucune
+  conditions:
+    usage_commercial: 'oui'
+    licence: Licence Ouverte 2.0
+    appels_par_seconde: 5 # limite publiée : 50 000 par jour
+  donnees_envoyees: SIREN
+  donnees_personnelles: false
+  essai_reussi: true
+  verifiee_le: 2026-12-29
+  statut: admise
+  repli: signaux-faibles

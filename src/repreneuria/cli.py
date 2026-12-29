@@ -2,6 +2,7 @@
 
 from collections.abc import Iterator
 from contextlib import contextmanager
+from datetime import date
 from pathlib import Path
 from typing import Annotated
 from uuid import UUID
@@ -24,8 +25,10 @@ from repreneuria.coeur.valeur.vers_leviers import leviers_des_taches
 from repreneuria.donnees.externe.client import ClientExterne, ErreurSource
 from repreneuria.donnees.externe.registre import SourceRefusee, lire_registre
 from repreneuria.donnees.reel.cessions import lister_annonces
+from repreneuria.donnees.reel.comptes import lire_comptes
 from repreneuria.donnees.reel.entreprises import lire_fiche, lister_pairs
 from repreneuria.donnees.reel.metiers import charger_onet
+from repreneuria.donnees.reel.ratios import comparer, lire_ratios
 
 app = typer.Typer(no_args_is_help=True, help="Reprise de PME et transformation par l'IA.")
 app_bdd = typer.Typer(no_args_is_help=True, help="Base de données.")
@@ -237,13 +240,33 @@ def donnees_entreprise(siren: str) -> None:
         typer.echo(f"- {a.parue_le} {a.libelle} {a.adresse or ''}")
 
 
+@app_donnees.command("comptes")
+def donnees_comptes(siren: str) -> None:
+    """Affiche les 3 derniers comptes annuels publics d'une entreprise."""
+    with _erreurs_lisibles():
+        exercices = lire_comptes(ClientExterne(lire_registre(), CACHE), siren)
+    typer.echo(f"{'':<50}" + "".join(f"{c.cloture!s:>16}" for c in exercices))
+    libelles = {x.numero_pcg: x.libelle for c in reversed(exercices) for x in c.lignes}
+    for numero, libelle in libelles.items():
+        montants = "".join(f"{_euros(c.montant(numero)):>16}" for c in exercices)
+        typer.echo(f"{numero:<6}{libelle[:43]:<44}{montants}")
+
+
 @app_donnees.command("pairs")
 def donnees_pairs(code_naf: str) -> None:
-    """Compte les entreprises actives de 100 à 249 salariés d'un code d'activité."""
+    """Situe les entreprises actives de 100 à 249 salariés d'un code d'activité."""
     with _erreurs_lisibles():
-        pairs = lister_pairs(ClientExterne(lire_registre(), CACHE), code_naf)
-    publies = sum(1 for p in pairs if p.chiffres)
-    typer.echo(f"{len(pairs)} entreprises, dont {publies} avec des chiffres publiés")
+        client = ClientExterne(lire_registre(), CACHE)
+        pairs = lister_pairs(client, code_naf)
+        depuis = date(date.today().year - 3, 1, 1)
+        distributions = comparer(lire_ratios(client, [p.siren for p in pairs]), depuis)
+    typer.echo(f"{len(pairs)} entreprises ; exercices clos depuis le {depuis}")
+    typer.echo(f"{'':<30}{'effectif':>9}{'quartile 1':>12}{'médiane':>12}{'quartile 3':>12}")
+    for d in distributions:
+        bornes = (d.premier_quartile, d.mediane, d.troisieme_quartile)
+        taux = d.indicateur.startswith("Taux")
+        valeurs = "".join(f"{x:>12.1%}" if taux else f"{x:>12.0f}" for x in bornes)
+        typer.echo(f"{d.indicateur:<30}{d.effectif:>9}{valeurs}")
 
 
 @app_donnees.command("referentiels")

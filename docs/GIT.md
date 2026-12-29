@@ -124,7 +124,7 @@ git push origin e<n>-termine
 |---|---|
 | E0 | Terminée |
 | E1 | Terminée |
-| E2 | À faire |
+| E2 | En cours : E2.1 et E2.2 en partie ; E2.3 et E2.4 à faire |
 | E3 | À faire |
 | E4 | À faire |
 | E5 | À faire |

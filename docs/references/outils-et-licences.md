@@ -19,6 +19,7 @@ Le système se construit sans les outils complémentaires. Chacun est évalué e
 | Agency Agents | `msitarzewski/agency-agents` | MIT | Fiches d'agents à adapter : plus de 230 annoncées, une trentaine utiles à la gestion d'une entreprise, en anglais et pour un contexte américain | E6 |
 | Public APIs | `public-apis/public-apis` | MIT pour la liste | Annuaire pour découvrir des sources externes. Chaque API a ses propres conditions | E2 |
 | pg8000 | `tlocke/pg8000` | BSD 3 clauses | Pilote PostgreSQL. Remplace `psycopg`, sous LGPL | E0 |
+| pyarrow | `apache/arrow` | Apache 2.0 | Lecture partielle du fichier des comptes annuels | E2 |
 | Keycloak | `keycloak/keycloak` | Apache 2.0 d'après mes informations, à relire | Service d'identité | E9 |
 
 Le cœur est repris de `adeltr/Valuecreation`, dépôt du porteur du projet : voir `docs/references/reprise-valuecreation.md`.
@@ -65,7 +66,9 @@ Le protocole de comparaison est dans `docs/etapes/E8-outils-complementaires.md`.
 
 | Source | Contenu | Accès | À vérifier en E2 |
 |---|---|---|---|
-| INPI | Comptes annuels déposés | **Compte obligatoire** (l'API répond 401 sans identifiants, constaté le 29 décembre 2026) | Repli à essayer en premier : « Données financières détaillées des entreprises » de Signaux Faibles, Licence Ouverte 2.0, sur data.gouv.fr |
+| Signaux Faibles, données financières détaillées | Liasse fiscale complète par SIREN et par exercice | **Admise le 29 décembre 2026** : Licence Ouverte 2.0, sans compte. Source retenue pour les comptes annuels | Fichier daté du 10 février 2026 : suivre les mises à jour |
+| Ratios financiers (BCE / INPI) | Chiffre d'affaires, marge brute, EBE, délais, par SIREN | **Admise le 29 décembre 2026** : Licence Ouverte 2.0, 50 000 appels par jour. Sert à la comparaison aux pairs | — |
+| INPI (API directe) | Comptes annuels déposés | Compte obligatoire (401 constaté sans identifiants). Repli, pas nécessaire aujourd'hui | — |
 | API Recherche d'entreprises | Fiche d'entreprise, chiffre d'affaires et résultat du dernier exercice | Ouverte, sans clé. **Admise le 29 décembre 2026** : 7 appels par seconde au plus | — |
 | SIRENE (INSEE) | Établissements, effectifs par tranche, code d'activité | Ouverte, clé gratuite | — |
 | BODACC | Annonces légales, dont cessions et procédures collectives | **Admise le 29 décembre 2026** : Licence Ouverte, 20 000 appels par jour | — |

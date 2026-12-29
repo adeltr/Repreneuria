@@ -1,6 +1,7 @@
 """Seul point de sortie vers les sources externes."""
 
 import hashlib
+import io
 import json
 import re
 import time
@@ -62,6 +63,34 @@ class ClientExterne:
         """Pour un référentiel téléchargé en entier."""
         return self._lire(source_id, url, None, objet, None, "txt", str)
 
+    def ouvrir_fichier(self, source_id: str, url: str, *, objet: str) -> "FichierDistant":
+        """Ouvre un gros fichier sans le télécharger : seuls les morceaux lus transitent."""
+        adresse = httpx.URL(url)
+        source = self._controler(source_id, adresse)
+        self._journaliser(source, objet, "ouverture")
+        return FichierDistant(
+            lambda debut, fin: self._lire_morceau(source, adresse, debut, fin, objet)
+        )
+
+    def _lire_morceau(
+        self, source: Source, url: httpx.URL, debut: int, fin: int, objet: str
+    ) -> tuple[bytes, int]:
+        """Octets `debut` à `fin` inclus, et taille totale du fichier."""
+        cle = hashlib.sha256(f"{url}#{debut}-{fin}".encode()).hexdigest()
+        fichier = self._cache / source.id / f"{cle}.bin"
+        if fichier.exists():
+            taille, contenu = fichier.read_bytes().split(b"\n", 1)
+            return contenu, int(taille)
+        reponse = self._appeler(
+            source, url, {"Range": f"bytes={debut}-{fin}"}, objet, attendu=206, journal=False
+        )
+        taille = reponse.headers.get("Content-Range", "").rpartition("/")[2].encode()
+        if not taille.isdigit() or len(reponse.content) != fin - debut + 1:
+            raise ErreurSource(f"{source.id} : lecture partielle incorrecte")
+        fichier.parent.mkdir(parents=True, exist_ok=True)
+        fichier.write_bytes(taille + b"\n" + reponse.content)
+        return reponse.content, int(taille)
+
     def _lire[T](
         self,
         source_id: str,
@@ -105,7 +134,13 @@ class ClientExterne:
         return source
 
     def _appeler(
-        self, source: Source, url: httpx.URL, entetes: dict[str, str], objet: str
+        self,
+        source: Source,
+        url: httpx.URL,
+        entetes: dict[str, str],
+        objet: str,
+        attendu: int = 200,
+        journal: bool = True,
     ) -> httpx.Response:
         for essai in range(ESSAIS):
             self._respecter_le_debit(source)
@@ -115,12 +150,13 @@ class ClientExterne:
             except httpx.HTTPError as erreur:
                 self._journaliser(source, objet, type(erreur).__name__)
                 raise ErreurSource(f"{source.id} injoignable") from erreur
-            self._journaliser(source, objet, str(reponse.status_code))
+            if journal or reponse.status_code != attendu:
+                self._journaliser(source, objet, str(reponse.status_code))
             if reponse.status_code in (429, 503) and essai < ESSAIS - 1:
                 demande = reponse.headers.get("Retry-After", "")
                 self._attendre(min(float(demande), 60) if demande.isdigit() else 2.0**essai)
                 continue
-            if reponse.status_code != 200:
+            if reponse.status_code != attendu:
                 break
             return reponse
         raise ErreurSource(f"{source.id} a répondu {reponse.status_code}")
@@ -142,3 +178,35 @@ class ClientExterne:
         }
         with (self._cache / "journal.jsonl").open("a", encoding="utf-8") as journal:
             journal.write(json.dumps(ligne, ensure_ascii=False) + "\n")
+
+
+class FichierDistant(io.RawIOBase):
+    """Fichier en lecture seule dont chaque `read` ne demande que les octets voulus."""
+
+    def __init__(self, lire: Callable[[int, int], tuple[bytes, int]]) -> None:
+        self._lire = lire
+        self._position = 0
+        _, self._taille = lire(0, 0)
+
+    def readable(self) -> bool:
+        return True
+
+    def seekable(self) -> bool:
+        return True
+
+    def tell(self) -> int:
+        return self._position
+
+    def seek(self, decalage: int, origine: int = io.SEEK_SET) -> int:
+        base = {io.SEEK_SET: 0, io.SEEK_CUR: self._position, io.SEEK_END: self._taille}
+        self._position = max(0, base[origine] + decalage)
+        return self._position
+
+    def read(self, nombre: int | None = -1) -> bytes:
+        reste = max(0, self._taille - self._position)
+        voulu = reste if nombre is None or nombre < 0 else min(nombre, reste)
+        if not voulu:
+            return b""
+        contenu, _ = self._lire(self._position, self._position + voulu - 1)
+        self._position += voulu
+        return contenu
