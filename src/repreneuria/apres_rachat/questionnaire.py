@@ -13,7 +13,8 @@ AUTRE = "Autre (préciser)"
 ENTETES = ("Emploi", "Répondant", "Tâche", "Part du temps (%)")
 TOLERANCE_TOTAL = 2.0  # points de pourcentage
 # Écart-type rapporté à la moyenne, pondéré par le temps : au-delà, le rôle en cache plusieurs.
-SEUIL_DISPERSION = 0.50
+# Valeur de départ, réglée sur `negoce` (0,50 pour le rôle dispersé, 0,11 au plus ailleurs).
+SEUIL_DISPERSION = 0.30
 
 
 class QuestionnaireInvalide(ValueError):

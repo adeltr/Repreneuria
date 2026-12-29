@@ -142,7 +142,7 @@ def test_une_capacite_differenciante_n_est_jamais_automatisee() -> None:
 
 def test_ecart_de_comptes_refuse_et_nomme() -> None:
     comptes = [CompteValeur(numero="641", montant=112_000)]
-    with pytest.raises(ComptesIncoherents, match=r"641\+645 : attendu 112,000"):
+    with pytest.raises(ComptesIncoherents, match="641\\+645 : attendu 112\u202f000,00"):
         valoriser(donnees(comptes=comptes), P)
     # 160 000 constatés : 2 % d'écart admis, pas davantage
     valoriser(donnees(comptes=[CompteValeur(numero="641", montant=163_000)]), P)

@@ -161,7 +161,7 @@ def test_ce_que_le_modele_invente_est_rejete() -> None:
         }
     ]
     superieurs = [t.contenu["superieur"] for t in trouvailles if t.type == "rattachement"]
-    assert superieurs == ["Direction des achats"]
+    assert superieurs == ["Direction des achats"]  # dit par le modèle et par l'étiquette
     assert not [t for t in trouvailles if t.type == "constat"]
     # SAP, la moitié du temps, les banques, la direction financière, la citation
     assert rejets == 5
@@ -200,3 +200,11 @@ def test_duree_ecrite_que_le_modele_a_manquee() -> None:
     reponse = {"taches": [dites], "rattachements": [], "constats": []}
     trouvailles, _ = ex.extraire_document(client(ex.ETAPE_DOCUMENT, reponse), texte, CONTEXTE)
     assert trouvailles[0].contenu["duree"] == "8 minutes par commande"
+
+
+def test_rattachement_etiquete_que_le_modele_a_manque() -> None:
+    reponse: dict[str, object] = {"taches": [], "rattachements": [], "constats": []}
+    trouvailles, _ = ex.extraire_document(client(ex.ETAPE_DOCUMENT, reponse), FICHE, CONTEXTE)
+    assert [t.contenu for t in trouvailles] == [
+        {"role": "Acheteur", "superieur": "Direction des achats", "service": "Achats"}
+    ]

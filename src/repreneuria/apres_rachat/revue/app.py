@@ -51,7 +51,7 @@ def _nature(source: str) -> str:
 
 
 def _saisie(valeur: float | None) -> str:
-    return "" if valeur is None else f"{valeur:.10g}".replace(".", ",")
+    return "" if valeur is None else f"{round(valeur, 1):.10g}".replace(".", ",")
 
 
 def _entier(valeur: float | None) -> str:
@@ -85,12 +85,17 @@ def _nombre(texte: str, libelle: str) -> float:
     return nombre
 
 
-def lire_champs(type_fait: str, formulaire: Mapping[str, str], depot: Depot) -> dict[str, Any]:
+def lire_champs(
+    type_fait: str, formulaire: Mapping[str, str], depot: Depot, actuel: Fait | None = None
+) -> dict[str, Any]:
+    """Un nombre affiché arrondi et laissé tel quel n'est pas une correction."""
     champs: dict[str, Any] = {}
     for nom, libelle, nature in sv.CHAMPS[type_fait]:
         if nom not in formulaire:
             continue
         brut = formulaire[nom].strip()
+        if actuel and nature in ("nombre", "entier") and brut == _saisie(getattr(actuel, nom)):
+            continue
         valeur: Any = brut or None
         if brut and nature in ("nombre", "entier"):
             valeur = _nombre(brut, libelle)
@@ -285,13 +290,16 @@ def creer_app(moteur: Engine, entreprise_id: UUID) -> FastAPI:
                 fait, auteur = revue.obtenir(type_fait, identifiant), donnees.get("auteur", "")
                 nom = sv.titre(fait)
                 action = donnees.get("action")
+                temps = revue.temps(fait) if isinstance(fait, Tache) else []
+                affichee = _saisie(sum(a.part_temps for a in temps) * 100 if temps else None)
                 if action == "valider":
                     revue.valider(fait, auteur)
                 elif action == "rejeter":
                     revue.rejeter(fait, auteur)
                 elif action == "corriger":
-                    revue.corriger(fait, auteur, lire_champs(type_fait, donnees, revue.depot))
-                    if isinstance(fait, Tache) and (part := donnees.get("part_temps", "").strip()):
+                    revue.corriger(fait, auteur, lire_champs(type_fait, donnees, revue.depot, fait))
+                    part = donnees.get("part_temps", "").strip()
+                    if isinstance(fait, Tache) and part and part != affichee:
                         revue.corriger_temps(fait, _nombre(part, "Part du temps") / 100, auteur)
                 else:
                     raise ValueError("Action inconnue")

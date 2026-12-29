@@ -23,6 +23,7 @@ input, select, textarea, button { font:inherit; color:var(--texte); background:v
 button { cursor:pointer; } button.principal { background:var(--accent); color:var(--fond); border-color:var(--accent); }
 :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 .champs { display:grid; grid-template-columns:repeat(auto-fit,minmax(15rem,1fr)); gap:.75rem; margin-bottom:1rem; }
+.champs label { min-width:0; } .champs input, .champs select { width:100%; min-width:0; }
 .actions { display:flex; gap:.6rem; flex-wrap:wrap; } .doux { color:var(--doux); } .alerte { color:var(--alerte); }
 blockquote { margin:.35rem 0; padding-left:.75rem; border-left:3px solid var(--trait); }
 pre { white-space:pre-wrap; font:inherit; background:var(--bande); padding:1rem; border-radius:6px; } mark { background:#ffe08a; color:#1d2433; }

@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
-from repreneuria.apres_rachat.rapprochement import Rapprochement, fusionner_confiances
+from repreneuria.apres_rachat.rapprochement import Rapprochement, fusionner_confiances, regrouper
 from repreneuria.apres_rachat.revue.app import creer_app
 from repreneuria.apres_rachat.revue.service import Revue
 from repreneuria.apres_rachat.tables import Contradiction, Observation, Passage
@@ -197,6 +197,20 @@ def test_les_doublons_fusionnent(depot: Depot) -> None:
     assert taches["Classer les bordereaux"].confiance == 0.25
 
 
+def test_deux_taches_d_une_meme_source_restent_distinctes() -> None:
+    def dite(libelle: str, source: str) -> Observation:
+        contenu = tache(libelle, "Chef", "entretiens")
+        return Observation(type="tache", contenu=contenu, source=source, confiance=0.7)
+
+    lues = [
+        dite("Encadrer les équipes du dépôt", "entretien:a#1"),
+        dite("Planifier les équipes du dépôt", "entretien:a#1"),
+        dite("Planifier les équipes des dépôts", "entretien:b#1"),
+    ]
+    groupes = {g.libelle: len(g.observations) for g in regrouper(lues)}
+    assert groupes == {"Encadrer les équipes du dépôt": 1, "Planifier les équipes du dépôt": 2}
+
+
 def test_un_compte_rendu_ne_cree_pas_de_tache(depot: Depot) -> None:
     assert set(par_role(depot, "Vendeur")) == {"Rédiger les devis", "Relancer les clients"}
 
@@ -368,3 +382,17 @@ def test_ajouter_et_trancher(session: Session, depot: Depot, web: TestClient) ->
 def test_decision_sans_texte_refusee(session: Session, depot: Depot) -> None:
     with pytest.raises(RegleOntologie):
         Revue(session, depot).trancher(depot.lister(Contradiction)[0], " ", "R")
+
+
+def test_un_nombre_arrondi_a_l_ecran_n_est_pas_une_correction(
+    session: Session, depot: Depot, web: TestClient
+) -> None:
+    t = par_role(depot, "Assistant")["Saisir une commande"]
+    duree = t.duree_min
+    donnees = {"auteur": "R", "action": "corriger", "duree_min": "14,2", "part_temps": "66,7"}
+    assert web.post(f"/fait/tache/{t.id}", data=donnees, headers=ORIGINE).status_code == 303
+    session.expire_all()
+    assert (t.statut, t.duree_min) == ("valide", duree)
+    assert t.source != "saisie"
+    temps = next(a for a in depot.lister(Affectation) if a.tache_id == t.id)
+    assert temps.part_temps == pytest.approx(2 / 3)

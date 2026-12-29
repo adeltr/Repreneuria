@@ -16,7 +16,10 @@ class Ecart(Modele):
     constate: float
 
     def __str__(self) -> str:
-        return f"{self.objet} : attendu {self.attendu:,.2f}, constaté {self.constate:,.2f}"
+        def ecrire(x: float) -> str:
+            return f"{x:,.2f}".replace(",", "\u202f").replace(".", ",")
+
+        return f"{self.objet} : attendu {ecrire(self.attendu)}, constaté {ecrire(self.constate)}"
 
 
 class ComptesIncoherents(ValueError):

@@ -102,16 +102,25 @@ Dans `apres_rachat/rapprochement.py` et `apres_rachat/revue/`.
 
 ## Critères d'acceptation
 
-- [ ] `repreneuria ontologie remplir negoce` produit des faits proposés depuis les quatre sources, chacun avec sa source.
-- [ ] Aucun nom réel de personne n'est envoyé à un modèle : un test inspecte les appels enregistrés.
-- [ ] Sur `negoce`, face à la vérité terrain : rappel d'au moins 80 % sur les rôles et les outils, d'au moins 70 % sur les tâches. Si ces seuils ne sont pas atteints, le rapport d'évaluation dit pourquoi et ce qui a été tenté.
-- [ ] Les contradictions volontaires de `defauts.md` apparaissent dans la revue.
-- [ ] Dans l'interface, on peut valider, corriger et rejeter un fait ; le journal garde la trace.
-- [ ] Après revue complète de `negoce`, le contrôle de cohérence du modèle de valeur passe.
-- [ ] Le plan d'échantillonnage couvre toute la direction et chaque rôle.
-- [ ] Aucun résultat de questionnaire n'est affiché pour un rôle de moins de 5 répondants.
-- [ ] Les indicateurs calculés depuis les exports sont reliés aux métriques du gabarit de secteur.
-- [ ] Le jeu d'évaluation de l'extraction existe et donne rappel et précision par type d'entité.
+- [x] `repreneuria ontologie remplir negoce` produit des faits proposés depuis les quatre sources, chacun avec sa source.
+- [x] Aucun nom réel de personne n'est envoyé à un modèle : un test inspecte les appels enregistrés.
+- [x] Sur `negoce`, face à la vérité terrain : rappel d'au moins 80 % sur les rôles et les outils, d'au moins 70 % sur les tâches. Si ces seuils ne sont pas atteints, le rapport d'évaluation dit pourquoi et ce qui a été tenté.
+- [x] Les contradictions volontaires de `defauts.md` apparaissent dans la revue.
+- [x] Dans l'interface, on peut valider, corriger et rejeter un fait ; le journal garde la trace.
+- [x] Après revue complète de `negoce`, le contrôle de cohérence du modèle de valeur passe.
+- [x] Le plan d'échantillonnage couvre toute la direction et chaque rôle.
+- [x] Aucun résultat de questionnaire n'est affiché pour un rôle de moins de 5 répondants.
+- [x] Les indicateurs calculés depuis les exports sont reliés aux métriques du gabarit de secteur.
+- [x] Le jeu d'évaluation de l'extraction existe et donne rappel et précision par type d'entité.
+
+Mesuré sur `negoce` avec Qwen3-4B, un petit modèle sans carte graphique ; réponses dans `donnees_test/negoce/reponses_modele.json`, notes dans `donnees_test/negoce/rapports/ontologie.md`. Ces textes sont plus réguliers que ceux d'une vraie entreprise : les notes sont optimistes.
+
+Écarts assumés avec la fiche :
+
+- La structure des exports est lue par script seulement, sans description par le modèle.
+- L'agent d'entretien suit des règles, sans modèle : mêmes questions pour tous.
+- Les tâches de référence d'un métier ne sont pas ajoutées ici : E5.3 le prévoit.
+- Seuls les entretiens, procédures, fiches de poste et questionnaires créent une tâche. Un compte rendu appuie une tâche connue, sans en créer.
 
 ## Hors périmètre
 

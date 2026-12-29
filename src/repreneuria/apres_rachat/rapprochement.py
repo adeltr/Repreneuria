@@ -79,20 +79,43 @@ def _principale(observations: Sequence[Observation]) -> Observation:
 
 
 def regrouper(observations: Sequence[Observation]) -> list[_Tache]:
-    """Les libellés les plus formels ouvrent les groupes ; les autres les rejoignent."""
+    """Une source après l'autre, les plus formelles d'abord.
+
+    Une source qui cite deux tâches les distingue : elles ne rejoignent jamais le même groupe.
+    """
     rang = {famille: i for i, famille in enumerate(SOURCES_DE_TACHES)}
-    triees = sorted(
-        observations,
-        key=lambda o: (rang.get(str(o.contenu.get("document")), 9), str(o.contenu["libelle"])),
-    )
+    par_source: dict[str, list[Observation]] = defaultdict(list)
+    for o in observations:
+        par_source[o.source].append(o)
+
+    def ordre(dites: list[Observation]) -> tuple[int, int, list[str]]:
+        # Jamais l'identifiant : le résultat ne doit pas changer d'un chargement à l'autre.
+        libelles = sorted(str(o.contenu["libelle"]) for o in dites)
+        return rang.get(str(dites[0].contenu.get("document")), 9), -len(dites), libelles
+
     groupes: list[_Tache] = []
-    for o in triees:
-        libelle = str(o.contenu["libelle"])
-        proche = max(groupes, key=lambda g: ressemblance(libelle, g.libelle), default=None)
-        if proche and ressemblance(libelle, proche.libelle) >= SEUIL_MEME_TACHE:
-            proche.observations.append(o)
-        else:
-            groupes.append(_Tache(libelle=libelle, observations=[o]))
+    for dites in sorted(par_source.values(), key=ordre):
+        dites.sort(key=lambda o: str(o.contenu["libelle"]))
+        paires = sorted(
+            (
+                (-note, i, j)
+                for i, o in enumerate(dites)
+                for j, g in enumerate(groupes)
+                if (note := ressemblance(str(o.contenu["libelle"]), g.libelle)) >= SEUIL_MEME_TACHE
+            ),
+        )
+        places: set[int] = set()
+        pris: set[int] = set()
+        for _, i, j in paires:
+            if i not in places and j not in pris:
+                groupes[j].observations.append(dites[i])
+                places.add(i)
+                pris.add(j)
+        groupes += [
+            _Tache(libelle=str(o.contenu["libelle"]), observations=[o])
+            for i, o in enumerate(dites)
+            if i not in places
+        ]
     return groupes
 
 

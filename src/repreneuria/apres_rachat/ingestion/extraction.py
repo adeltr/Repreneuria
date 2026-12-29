@@ -196,6 +196,30 @@ def role_connu(dit: str | None, passage: str, roles: Sequence[str]) -> str | Non
     return _libelle(dit) if proche is None and cite(dit, passage) else None
 
 
+_SERVICE = re.compile(r"(?im)\b(?:service|unité|département) ?: ?([^.;|\n]+)")
+_SUPERIEUR = re.compile(
+    r"(?im)\b(?:rattachement|rattachée? à|supérieure?(?: hiérarchique)?|responsable)"
+    r" ?: ?([^.;|\n]+)"
+)
+
+
+def _rattachement_en_clair(passage: str, roles: Sequence[str]) -> list[RattachementDit]:
+    """Une fiche de poste étiquette souvent service et supérieur : ces lignes se lisent sans
+    modèle. Le rôle est celui du titre."""
+    titre = next((x for x in passage.splitlines() if x.startswith("#")), "")
+    role = plus_proche(re.split(r"\s[—–-]\s|: ", titre)[-1], list(roles), SEUIL_ROLE)
+    service, superieur = _SERVICE.search(passage), _SUPERIEUR.search(passage)
+    if role is None or not (service or superieur):
+        return []
+    return [
+        RattachementDit(
+            role=role,
+            superieur=superieur[1].strip() if superieur else None,
+            service=service[1].strip() if service else None,
+        )
+    ]
+
+
 def extraire_document(
     client: ClientModele, passage: str, contexte: Contexte
 ) -> tuple[list[Trouvaille], int]:
@@ -203,12 +227,19 @@ def extraire_document(
         FaitsDeDocument, CONSIGNE_DOCUMENT, _contenu(passage, contexte), etape=ETAPE_DOCUMENT
     )
     trouvailles, rejets = _taches(faits.taches, passage, contexte, None)
-    for r in faits.rattachements:
+    for r in [*faits.rattachements, *_rattachement_en_clair(passage, contexte.roles)]:
         role = role_connu(r.role, passage, contexte.roles)
         superieur = role_connu(r.superieur, passage, contexte.roles)
         service = r.service.strip() if r.service and cite(r.service, passage) else None
         if role is None or role == superieur or not (superieur or service):
             rejets += 1
+            continue
+        if any(
+            t.type == "rattachement"
+            and (t.contenu["role"], t.contenu["superieur"], t.contenu["service"])
+            == (role, superieur, service)
+            for t in trouvailles
+        ):
             continue
         trouvailles.append(
             Trouvaille(
