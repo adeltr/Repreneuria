@@ -45,8 +45,10 @@ class Fiche(Modele):
     siren: str
     nom: str
     code_naf: str | None
+    categorie: str | None  # INSEE, groupe compris : PME, ETI ou GE
     tranche_effectif: str | None
     cree_le: date | None
+    fermee_le: date | None
     est_active: bool
     departement: str | None
     commune: str | None
@@ -58,14 +60,20 @@ class Fiche(Modele):
 
 
 def _fiche(brut: dict[str, Any]) -> Fiche:
-    siege = brut.get("siege") or {}
+    # Une donnée que l'entreprise a choisi de masquer vaut « [PROTÉGÉ] ».
+    siege = {
+        c: None if isinstance(v, str) and v.startswith("[") else v
+        for c, v in (brut.get("siege") or {}).items()
+    }
     try:
         return Fiche(
             siren=brut["siren"],
             nom=brut.get("nom_raison_sociale") or brut["nom_complet"],
             code_naf=brut.get("activite_principale"),
+            categorie=brut.get("categorie_entreprise"),
             tranche_effectif=brut.get("tranche_effectif_salarie"),
             cree_le=brut.get("date_creation"),
+            fermee_le=brut.get("date_fermeture"),
             est_active=brut.get("etat_administratif") == "A",
             departement=siege.get("departement"),
             commune=siege.get("libelle_commune"),
@@ -98,6 +106,21 @@ def lire_fiche(client: ClientExterne, siren: str) -> Fiche:
     raise ErreurSource(f"Aucune entreprise diffusible pour le SIREN {siren}")
 
 
+def _lister(
+    client: ClientExterne, parametres: dict[str, str | int], objet: str, pages_max: int
+) -> tuple[int, list[Fiche]]:
+    fiches: dict[str, Fiche] = {}
+    page, pages, total = 1, 1, 0
+    while page <= min(pages, pages_max):
+        reponse = client.lire_json(
+            SOURCE, URL, {**parametres, "per_page": PAR_PAGE, "page": page}, objet=objet
+        )
+        pages, total = reponse["total_pages"], reponse["total_results"]
+        fiches |= {f.siren: f for f in map(_fiche, reponse["results"])}
+        page += 1
+    return total, list(fiches.values())
+
+
 def lister_pairs(
     client: ClientExterne,
     code_naf: str,
@@ -109,17 +132,19 @@ def lister_pairs(
         "activite_principale": code_naf,
         "tranche_effectif_salarie": ",".join(tranches),
         "etat_administratif": "A",
-        "per_page": PAR_PAGE,
     }
     if departement:
         parametres["departement"] = departement
-    fiches: dict[str, Fiche] = {}
-    page, pages = 1, 1
-    while page <= pages:
-        reponse = client.lire_json(
-            SOURCE, URL, {**parametres, "page": page}, objet=f"pairs {code_naf}"
-        )
-        pages = reponse["total_pages"]
-        fiches |= {f.siren: f for f in map(_fiche, reponse["results"])}
-        page += 1
-    return list(fiches.values())
+    return _lister(client, parametres, f"pairs {code_naf}", pages_max=400)[1]
+
+
+def lister_activite_locale(
+    client: ClientExterne, code_naf: str, departement: str, actives: bool, pages_max: int = 20
+) -> tuple[int, list[Fiche]]:
+    """Nombre d'entreprises de toute taille, et leurs fiches (500 au plus)."""
+    parametres: dict[str, str | int] = {
+        "activite_principale": code_naf,
+        "departement": departement,
+        "etat_administratif": "A" if actives else "C",
+    }
+    return _lister(client, parametres, f"marché {code_naf} {departement}", pages_max)

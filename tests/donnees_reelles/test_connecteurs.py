@@ -94,12 +94,20 @@ def test_entreprise_absente_ou_format_change(tmp_path: Path) -> None:
         lire_fiche(Banc(tmp_path / "b", lambda _: brut).client, "000000001")
 
 
+def test_adresse_masquee(tmp_path: Path) -> None:
+    masquee = entreprise("000000001")
+    masquee["siege"] = dict.fromkeys(masquee["siege"], "[PROTÉGÉ]")
+    fiche = lire_fiche(Banc(tmp_path, lambda _: {"results": [masquee]}).client, "000000001")
+    assert (fiche.departement, fiche.latitude) == (None, None)
+
+
 def test_pairs_sur_plusieurs_pages(tmp_path: Path) -> None:
     pages = {"1": ["000000001", "000000002"], "2": ["000000002", "000000003"]}
     banc = Banc(
         tmp_path,
         lambda url: {
             "total_pages": 2,
+            "total_results": 3,
             "results": [entreprise(s) for s in pages[url.params["page"]]],
         },
     )
