@@ -1,0 +1,782 @@
+{
+ "cible": {
+  "nom": "Négoce Exemple SAS",
+  "siren": null,
+  "secteur": "distribution",
+  "code_naf": "46.69B"
+ },
+ "etabli_le": "2026-12-29",
+ "verdict": [
+  "MOIC central de 2,28x, au-dessus de l'objectif de 2,00x ; de 1,90x à 2,78x selon les scénarios.",
+  "Sans aucun gain IA, le MOIC central est de 1,82x : l'IA en apporte 0,46x, à titre d'hypothèse.",
+  "60 % du score de dépendance repose sur des valeurs par défaut : la data room peut changer ce résultat."
+ ],
+ "forces": [
+  "Peu de dette : 0,66x l'EBITDA"
+ ],
+ "risques": [
+  "Trésorerie inférieure à une semaine de charges : 3 k€",
+  "Taux de marge brute de 27,7 %, médiane des pairs 41,6 %",
+  "Clients qui paient plus lentement que chez trois quarts des pairs",
+  "Dépendance aux personnes clés encore inconnue pour l'essentiel"
+ ],
+ "synthese_redigee": null,
+ "chiffres_cles": [
+  {
+   "libelle": "Chiffre d'affaires",
+   "unite": "euros",
+   "etat": "calcule",
+   "valeurs": [
+    45690000.0,
+    45011000.0,
+    44213000.0
+   ]
+  },
+  {
+   "libelle": "Marge brute",
+   "unite": "euros",
+   "etat": "calcule",
+   "valeurs": [
+    12641000.0,
+    12778000.0,
+    12494000.0
+   ]
+  },
+  {
+   "libelle": "Taux de marge brute",
+   "unite": "taux",
+   "etat": "calcule",
+   "valeurs": [
+    0.2766688553293937,
+    0.28388616116060517,
+    0.2825865695609889
+   ]
+  },
+  {
+   "libelle": "Valeur ajoutée",
+   "unite": "euros",
+   "etat": "calcule",
+   "valeurs": [
+    7690000.0,
+    8091000.0,
+    7618000.0
+   ]
+  },
+  {
+   "libelle": "EBITDA publié",
+   "unite": "euros",
+   "etat": "calcule",
+   "valeurs": [
+    1549000.0,
+    2269000.0,
+    1950000.0
+   ]
+  },
+  {
+   "libelle": "Taux d'EBITDA",
+   "unite": "taux",
+   "etat": "calcule",
+   "valeurs": [
+    0.03390238564237251,
+    0.05040989980227056,
+    0.04410467509556013
+   ]
+  },
+  {
+   "libelle": "Résultat net",
+   "unite": "euros",
+   "etat": "calcule",
+   "valeurs": [
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "libelle": "Masse salariale chargée",
+   "unite": "euros",
+   "etat": "calcule",
+   "valeurs": [
+    5748000.0,
+    5455000.0,
+    5266000.0
+   ]
+  },
+  {
+   "libelle": "Personnel sur valeur ajoutée",
+   "unite": "taux",
+   "etat": "calcule",
+   "valeurs": [
+    0.7474642392717815,
+    0.6742059077987888,
+    0.691257547912838
+   ]
+  },
+  {
+   "libelle": "Capitaux propres",
+   "unite": "euros",
+   "etat": "calcule",
+   "valeurs": [
+    5984000.0,
+    5504000.0,
+    5615000.0
+   ]
+  },
+  {
+   "libelle": "Dette nette",
+   "unite": "euros",
+   "etat": "calcule",
+   "valeurs": [
+    1023000.0,
+    2860000.0,
+    1040000.0
+   ]
+  },
+  {
+   "libelle": "Dette nette sur EBITDA",
+   "unite": "ratio",
+   "etat": "calcule",
+   "valeurs": [
+    0.6604260813428018,
+    1.26046716615249,
+    0.5333333333333333
+   ]
+  },
+  {
+   "libelle": "Besoin en fonds de roulement",
+   "unite": "euros",
+   "etat": "calcule",
+   "valeurs": [
+    7659000.0,
+    8442000.0,
+    7576000.0
+   ]
+  },
+  {
+   "libelle": "Délai clients, TVA comprise",
+   "unite": "jours",
+   "etat": "calcule",
+   "valeurs": [
+    92.46826439045742,
+    95.32280997978272,
+    85.93140026688982
+   ]
+  },
+  {
+   "libelle": "Rotation des stocks",
+   "unite": "jours",
+   "etat": "calcule",
+   "valeurs": [
+    29.024176223183755,
+    32.1595879998759,
+    32.12837731328226
+   ]
+  },
+  {
+   "libelle": "Fournisseurs sur achats consommés",
+   "unite": "jours",
+   "etat": "calcule",
+   "valeurs": [
+    72.27329117371177,
+    69.67533273353396,
+    64.72855386361488
+   ]
+  }
+ ],
+ "finance": {
+  "exercices": [
+   {
+    "cloture": "2024-12-31",
+    "chiffre_affaires": 45690000.0,
+    "consommations": 33049000.0,
+    "charges_exploitation": 11092000.0,
+    "personnel": 5748000.0,
+    "marge_brute": 12641000.0,
+    "valeur_ajoutee": 7690000.0,
+    "ebitda": 1549000.0,
+    "amortissements": 118000.0,
+    "resultat_exceptionnel": 0.0,
+    "resultat_net": null,
+    "capitaux_propres": 5984000.0,
+    "dette_nette": 1023000.0,
+    "liquidites": 3000.0,
+    "stocks": 2628000.0,
+    "clients": 11575000.0,
+    "fournisseurs": 6544000.0
+   },
+   {
+    "cloture": "2023-12-31",
+    "chiffre_affaires": 45011000.0,
+    "consommations": 32233000.0,
+    "charges_exploitation": 10509000.0,
+    "personnel": 5455000.0,
+    "marge_brute": 12778000.0,
+    "valeur_ajoutee": 8091000.0,
+    "ebitda": 2269000.0,
+    "amortissements": 122000.0,
+    "resultat_exceptionnel": 0.0,
+    "resultat_net": null,
+    "capitaux_propres": 5504000.0,
+    "dette_nette": 2860000.0,
+    "liquidites": 2000.0,
+    "stocks": 2840000.0,
+    "clients": 11755000.0,
+    "fournisseurs": 6153000.0
+   },
+   {
+    "cloture": "2022-12-31",
+    "chiffre_affaires": 44213000.0,
+    "consommations": 31719000.0,
+    "charges_exploitation": 10544000.0,
+    "personnel": 5266000.0,
+    "marge_brute": 12494000.0,
+    "valeur_ajoutee": 7618000.0,
+    "ebitda": 1950000.0,
+    "amortissements": 140000.0,
+    "resultat_exceptionnel": 0.0,
+    "resultat_net": null,
+    "capitaux_propres": 5615000.0,
+    "dette_nette": 1040000.0,
+    "liquidites": 4000.0,
+    "stocks": 2792000.0,
+    "clients": 10409000.0,
+    "fournisseurs": 5625000.0
+   }
+  ],
+  "retraitements": [
+   {
+    "libelle": "Produits et charges exceptionnels",
+    "montant": 0.0,
+    "justification": "Déjà hors de l'EBITDA, qui s'arrête à l'exploitation. Résultat exceptionnel de l'exercice : 0 k€",
+    "etat": "calcule"
+   },
+   {
+    "libelle": "Rémunération du dirigeant",
+    "montant": null,
+    "justification": "Absente des comptes publics",
+    "etat": "a_confirmer"
+   },
+   {
+    "libelle": "Loyers versés à une société du dirigeant",
+    "montant": null,
+    "justification": "Lire les baux",
+    "etat": "a_confirmer"
+   },
+   {
+    "libelle": "Charges personnelles passées dans l'entreprise",
+    "montant": null,
+    "justification": "Lire le grand livre",
+    "etat": "a_confirmer"
+   },
+   {
+    "libelle": "Crédit-bail et locations de longue durée",
+    "montant": null,
+    "justification": "Lire l'annexe et les contrats",
+    "etat": "a_confirmer"
+   }
+  ],
+  "ebitda_retraite": 1549000.0,
+  "croissance_annuelle": 0.0165545913027747,
+  "alertes": [
+   {
+    "libelle": "Trésorerie inférieure à une semaine de charges",
+    "valeur": 3000.0,
+    "unite": "euros",
+    "etat": "calcule",
+    "source": "balance de l'entreprise de test",
+    "jour": "2024-12-31"
+   }
+  ],
+  "source": "balance de l'entreprise de test"
+ },
+ "intelligence": {
+  "situation": [],
+  "marche_local": [],
+  "signaux": [],
+  "conjoncture": [
+   {
+    "libelle": "Croissance médiane des pairs sur leur dernier exercice",
+    "valeur": 0.0030306213524594616,
+    "unite": "taux",
+    "etat": "calcule",
+    "source": "ratios-inpi",
+    "jour": "2026-12-29"
+   },
+   {
+    "libelle": "Croissance annuelle moyenne de la cible",
+    "valeur": 0.0165545913027747,
+    "unite": "taux",
+    "etat": "calcule",
+    "source": "balance de l'entreprise de test",
+    "jour": "2024-12-31"
+   }
+  ],
+  "pairs": {
+   "code_naf": "46.69B",
+   "effectif": 92,
+   "exploitables": 79,
+   "elargi": false,
+   "croissance_mediane": 0.0030306213524594616,
+   "positions": [
+    {
+     "distribution": {
+      "indicateur": "Taux de marge brute",
+      "effectif": 79,
+      "premier_quartile": 0.3117106796716055,
+      "mediane": 0.41563348315247106,
+      "troisieme_quartile": 0.5698061425383547
+     },
+     "cible": 0.2766688553293937,
+     "quartile": 1
+    },
+    {
+     "distribution": {
+      "indicateur": "Taux d'EBE",
+      "effectif": 79,
+      "premier_quartile": 0.019100913591190184,
+      "mediane": 0.045567247551815085,
+      "troisieme_quartile": 0.07729792794512047
+     },
+     "cible": 0.03390238564237251,
+     "quartile": 2
+    },
+    {
+     "distribution": {
+      "indicateur": "Délai clients (jours)",
+      "effectif": 79,
+      "premier_quartile": 47.676500000000004,
+      "mediane": 60.773,
+      "troisieme_quartile": 74.48150000000001
+     },
+     "cible": 76.00131319763625,
+     "quartile": 4
+    }
+   ],
+   "source": "ratios-inpi"
+  }
+ },
+ "moats": [
+  {
+   "type": "couts_de_changement",
+   "note": null,
+   "faits": [],
+   "etat": "a_confirmer"
+  },
+  {
+   "type": "echelle",
+   "note": 0,
+   "faits": [
+    "Taux d'EBITDA de 3,4 %, pour une médiane de 4,6 % sur 79 pairs"
+   ],
+   "etat": "estime"
+  },
+  {
+   "type": "reglementaire",
+   "note": null,
+   "faits": [],
+   "etat": "a_confirmer"
+  },
+  {
+   "type": "marque",
+   "note": 0,
+   "faits": [
+    "Taux de marge brute entre 27,7 % et 28,4 % sur 3 exercices",
+    "Médiane des pairs : 41,6 %"
+   ],
+   "etat": "estime"
+  },
+  {
+   "type": "savoir_faire",
+   "note": null,
+   "faits": [],
+   "etat": "a_confirmer"
+  },
+  {
+   "type": "emplacement",
+   "note": null,
+   "faits": [],
+   "etat": "a_confirmer"
+  },
+  {
+   "type": "donnees",
+   "note": null,
+   "faits": [],
+   "etat": "a_confirmer"
+  }
+ ],
+ "dependance": {
+  "score": 53.76045385751806,
+  "lignes": [
+   {
+    "critere": "concentration",
+    "degre": 0.4600000026263954,
+    "points": 11.500000065659885,
+    "poids": 25.0,
+    "etat": "calcule"
+   },
+   {
+    "critere": "relation",
+    "degre": 0.7,
+    "points": 17.5,
+    "poids": 25.0,
+    "etat": "a_confirmer"
+   },
+   {
+    "critere": "recurrence",
+    "degre": 0.01736358612387834,
+    "points": 0.2604537918581751,
+    "poids": 15.0,
+    "etat": "calcule"
+   },
+   {
+    "critere": "savoir",
+    "degre": 0.7,
+    "points": 10.5,
+    "poids": 15.0,
+    "etat": "a_confirmer"
+   },
+   {
+    "critere": "unique",
+    "degre": 0.7,
+    "points": 7.0,
+    "poids": 10.0,
+    "etat": "a_confirmer"
+   },
+   {
+    "critere": "equipe",
+    "degre": 0.7,
+    "points": 7.0,
+    "poids": 10.0,
+    "etat": "a_confirmer"
+   }
+  ],
+  "part_par_defaut": 0.6,
+  "perte": {
+   "bas": 509689.4229096642,
+   "central": 305813.65374579857,
+   "haut": 101937.88458193287
+  }
+ },
+ "potentiel": {
+  "masse_salariale": 5748000.0,
+  "metiers": [
+   {
+    "metier": "Direction et encadrement",
+    "part_masse_salariale": 0.07,
+    "note_moyenne": 0.4305555555555556,
+    "mode": "augmente",
+    "taches_notees": 9
+   },
+   {
+    "metier": "Encadrement commercial",
+    "part_masse_salariale": 0.04,
+    "note_moyenne": 0.4216666666666667,
+    "mode": "augmente",
+    "taches_notees": 15
+   },
+   {
+    "metier": "Commercial itinérant",
+    "part_masse_salariale": 0.22,
+    "note_moyenne": 0.5375,
+    "mode": "augmente",
+    "taches_notees": 10
+   },
+   {
+    "metier": "Service client et vente sédentaire",
+    "part_masse_salariale": 0.12,
+    "note_moyenne": 0.7000000000000001,
+    "mode": "automatise",
+    "taches_notees": 7
+   },
+   {
+    "metier": "Administration des ventes",
+    "part_masse_salariale": 0.09,
+    "note_moyenne": 0.7159090909090909,
+    "mode": "automatise",
+    "taches_notees": 11
+   },
+   {
+    "metier": "Achats",
+    "part_masse_salariale": 0.08,
+    "note_moyenne": 0.538235294117647,
+    "mode": "augmente",
+    "taches_notees": 17
+   },
+   {
+    "metier": "Préparation de commandes",
+    "part_masse_salariale": 0.17,
+    "note_moyenne": 0.38333333333333336,
+    "mode": "humain",
+    "taches_notees": 21
+   },
+   {
+    "metier": "Réception et expédition",
+    "part_masse_salariale": 0.07,
+    "note_moyenne": 0.5775,
+    "mode": "augmente",
+    "taches_notees": 10
+   },
+   {
+    "metier": "Livraison",
+    "part_masse_salariale": 0.06,
+    "note_moyenne": 0.3944444444444445,
+    "mode": "humain",
+    "taches_notees": 9
+   },
+   {
+    "metier": "Comptabilité",
+    "part_masse_salariale": 0.06,
+    "note_moyenne": 0.7942307692307692,
+    "mode": "automatise",
+    "taches_notees": 13
+   },
+   {
+    "metier": "Informatique",
+    "part_masse_salariale": 0.02,
+    "note_moyenne": 0.4884615384615385,
+    "mode": "augmente",
+    "taches_notees": 13
+   }
+  ],
+  "gain_brut": {
+   "bas": 389376.69481969014,
+   "central": 505168.0143274373,
+   "haut": 620959.3338351845
+  },
+  "gain_net": {
+   "bas": 233626.01689181407,
+   "central": 353617.6100292061,
+   "haut": 496767.4670681476
+  },
+  "notes_relues": false,
+  "profil": "distribution"
+ },
+ "moic": {
+  "hypotheses": {
+   "multiple_entree": 5.0,
+   "multiple_sortie": 5.0,
+   "dette": 3872500.0,
+   "duree": 5,
+   "taux_interet": 0.05,
+   "croissance": {
+    "bas": -0.01696937864754054,
+    "central": 0.0030306213524594616,
+    "haut": 0.023030621352459462
+   }
+  },
+  "flux_annuel": 928031.25,
+  "prix_des_titres": 6722000.0,
+  "fonds_propres": 3872500.0,
+  "ebitda_sortie": {
+   "bas": 1168535.7484518904,
+   "central": 1621147.6033662073,
+   "haut": 2178218.053634258
+  },
+  "moic": {
+   "bas": 1.8998132950032967,
+   "central": 2.2815458426070454,
+   "haut": 2.7796402999036744
+  },
+  "moic_sans_ia": 1.818009893475731,
+  "decomposition": [
+   {
+    "libelle": "Mise de départ",
+    "moic": 1.0
+   },
+   {
+    "libelle": "Désendettement",
+    "moic": 1.1982327307940608
+   },
+   {
+    "libelle": "Croissance",
+    "moic": 0.000338564226915139
+   },
+   {
+    "libelle": "Variation du multiple",
+    "moic": 0.0
+   },
+   {
+    "libelle": "Gain IA",
+    "moic": 0.4635359491313138
+   },
+   {
+    "libelle": "Perte liée à la dépendance",
+    "moic": -0.3805614015452443
+   }
+  ],
+  "sensibilite": [
+   {
+    "multiple_entree": 4.0,
+    "part_du_potentiel_ia": 0.0,
+    "moic": 3.0300164891262185
+   },
+   {
+    "multiple_entree": 4.0,
+    "part_du_potentiel_ia": 0.5,
+    "moic": 3.4162964467356485
+   },
+   {
+    "multiple_entree": 4.0,
+    "part_du_potentiel_ia": 1.0,
+    "moic": 3.8025764043450754
+   },
+   {
+    "multiple_entree": 5.0,
+    "part_du_potentiel_ia": 0.0,
+    "moic": 1.818009893475731
+   },
+   {
+    "multiple_entree": 5.0,
+    "part_du_potentiel_ia": 0.5,
+    "moic": 2.049777868041389
+   },
+   {
+    "multiple_entree": 5.0,
+    "part_du_potentiel_ia": 1.0,
+    "moic": 2.2815458426070454
+   },
+   {
+    "multiple_entree": 6.0,
+    "part_du_potentiel_ia": 0.0,
+    "moic": 1.2985784953398078
+   },
+   {
+    "multiple_entree": 6.0,
+    "part_du_potentiel_ia": 0.5,
+    "moic": 1.4641270486009923
+   },
+   {
+    "multiple_entree": 6.0,
+    "part_du_potentiel_ia": 1.0,
+    "moic": 1.6296756018621752
+   }
+  ],
+  "leviers": [
+   {
+    "noeud_id": "OPEX",
+    "cause_id": null,
+    "libelle": "Potentiel IA estimé",
+    "mecanisme": "Temps libéré par des agents dans les fonctions de l'entreprise",
+    "categorie": "COST_OPS",
+    "code_metrique": "OPEX",
+    "delta_attendu": -353617.6100292061,
+    "type_delta": "absolute",
+    "delai_impact_jours": 365,
+    "effort": "eleve",
+    "confiance": 0.3,
+    "base_confiance": "Profil de secteur « distribution » appliqué à la masse salariale publiée ; aucune tâche observée. Montée en charge : 100%.",
+    "id": "potentiel-ia",
+    "source": "analyste",
+    "statut": "valide"
+   },
+   {
+    "noeud_id": "REVENUE",
+    "cause_id": null,
+    "libelle": "Marge perdue au départ de personnes clés",
+    "mecanisme": "Clients qui suivent la personne ; exprimé en marge",
+    "categorie": "VOLUME",
+    "code_metrique": "REVENUE",
+    "delta_attendu": -305813.65374579857,
+    "type_delta": "absolute",
+    "delai_impact_jours": 365,
+    "effort": "moyen",
+    "confiance": 0.3,
+    "base_confiance": "Score de 54 sur 100, dont 60% du poids par défaut.",
+    "id": "dependance",
+    "source": "analyste",
+    "statut": "valide"
+   }
+  ],
+  "leviers_valides_par": "essai automatique"
+ },
+ "moic_impossible": null,
+ "moic_vise": 2.0,
+ "questions": [
+  {
+   "sujet": "EBITDA",
+   "texte": "Quelle est la rémunération totale du dirigeant et des siens ?"
+  },
+  {
+   "sujet": "EBITDA",
+   "texte": "À qui sont versés les loyers, et à quel prix au m² ?"
+  },
+  {
+   "sujet": "EBITDA",
+   "texte": "Quels contrats de crédit-bail ou de location sont en cours ?"
+  },
+  {
+   "sujet": "Dette",
+   "texte": "Quels comptes courants d'associés figurent dans les dettes ?"
+  },
+  {
+   "sujet": "Dépendance aux personnes clés",
+   "texte": "Quels clients sont suivis par le dirigeant lui-même, et pour quel montant ?"
+  },
+  {
+   "sujet": "Dépendance aux personnes clés",
+   "texte": "Quels processus ont une procédure écrite et à jour ?"
+  },
+  {
+   "sujet": "Dépendance aux personnes clés",
+   "texte": "Que se passe-t-il si le responsable des prix ou l'informaticien s'absente un mois ?"
+  },
+  {
+   "sujet": "Dépendance aux personnes clés",
+   "texte": "Chaque fonction clé a-t-elle un second, et qui reste après la cession ?"
+  },
+  {
+   "sujet": "MOAT : Coûts de changement",
+   "texte": "Quelle est l'ancienneté des vingt premiers clients ? Leurs contrats ?"
+  },
+  {
+   "sujet": "MOAT : Échelle",
+   "texte": "Quelle est la part de marché locale, et face à qui les ventes se perdent-elles ?"
+  },
+  {
+   "sujet": "MOAT : Réglementaire",
+   "texte": "Quels agréments ou habilitations l'entreprise détient-elle, à quel nom ?"
+  },
+  {
+   "sujet": "MOAT : Marque et réputation",
+   "texte": "Quelle part des nouveaux clients vient d'une recommandation ?"
+  },
+  {
+   "sujet": "MOAT : Savoir-faire",
+   "texte": "Quels procédés un concurrent mettrait-il plus d'un an à reproduire ?"
+  },
+  {
+   "sujet": "MOAT : Emplacement et actifs",
+   "texte": "Quels baux, terrains ou exclusivités territoriales l'entreprise a-t-elle ?"
+  },
+  {
+   "sujet": "MOAT de données",
+   "texte": "Quelles données un concurrent ne peut-il pas obtenir ?"
+  },
+  {
+   "sujet": "MOAT de données",
+   "texte": "Combien d'années d'historique de ventes, de prix et de devis sont conservées ?"
+  },
+  {
+   "sujet": "MOAT de données",
+   "texte": "Ces données sont-elles dans une base, dans des fichiers, ou dans les têtes ?"
+  },
+  {
+   "sujet": "MOAT de données",
+   "texte": "Sont-elles alimentées tous les jours ?"
+  },
+  {
+   "sujet": "MOAT de données",
+   "texte": "Quelle décision ou quelle tâche répétée pourrait s'appuyer dessus ?"
+  },
+  {
+   "sujet": "MOAT de données",
+   "texte": "Les contrats et le droit des données personnelles permettent-ils de les exploiter ?"
+  }
+ ],
+ "limites": [
+  "Le potentiel IA est une hypothèse. Il n'a été validé sur aucun cas réel.",
+  "Les leviers sur une même métrique s'ajoutent, sans interaction entre eux.",
+  "Les investissements sont supposés égaux aux amortissements de l'exercice.",
+  "La trésorerie publiée est celle du jour de clôture : elle varie dans l'année."
+ ]
+}

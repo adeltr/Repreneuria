@@ -13,13 +13,16 @@ from cryptography.fernet import Fernet
 from sqlalchemy.exc import SQLAlchemyError
 
 from repreneuria import __version__
+from repreneuria.avant_rachat import screening as module_screening
+from repreneuria.avant_rachat.dependance import mesurer_ventes
+from repreneuria.avant_rachat.rapport import rediger_synthese, rendre
 from repreneuria.coeur import bdd
 from repreneuria.coeur.domaine.modeles import Hypothese, Levier, LevierDeScenario, Scenario
 from repreneuria.coeur.modeles.client import ClientModele, ErreurModele
 from repreneuria.coeur.moteur.scenario import simuler
 from repreneuria.coeur.organisation.chargement import charger, lire_fichier
 from repreneuria.coeur.organisation.depot import Depot
-from repreneuria.coeur.organisation.tables import Tache
+from repreneuria.coeur.organisation.tables import Entreprise, Tache
 from repreneuria.coeur.organisation.valeurs import VoieCapture
 from repreneuria.coeur.organisation.valorisation import donnees_de_valeur, metriques_du_gabarit
 from repreneuria.coeur.valeur.parametres import SCENARIOS, parametres_de_depart
@@ -33,7 +36,13 @@ from repreneuria.donnees.reel.comptes import lire_comptes
 from repreneuria.donnees.reel.entreprises import lire_fiche, lister_pairs
 from repreneuria.donnees.reel.metiers import charger_onet
 from repreneuria.donnees.reel.ratios import comparer, lire_ratios
-from repreneuria.donnees.synthetique.generation import charger_entreprise_de_test, generer
+from repreneuria.donnees.synthetique.generation import (
+    charger_entreprise_de_test,
+    comptes_annuels,
+    factures,
+    generer,
+)
+from repreneuria.donnees.synthetique.profil import lire_profil
 from repreneuria.donnees.systemes.correspondance import TypeExport
 from repreneuria.donnees.systemes.lecture import Lecture
 
@@ -58,6 +67,7 @@ app_pilote = typer.Typer(no_args_is_help=True, help="PME pilotes réelles.")
 app.add_typer(app_pilote, name="pilote")
 
 RACINE_PILOTES = Path("pilotes")
+RAPPORTS = Path("rapports")
 
 LIMITE_LEVIERS = "Limite : les leviers sur une même métrique s'ajoutent, sans interaction."
 
@@ -87,6 +97,7 @@ def _erreurs_lisibles() -> Iterator[None]:
         bdd.ConfigurationManquante,
         ErreurModele,
         ErreurSource,
+        module_screening.LeviersNonValides,
         SourceRefusee,
         ValueError,
         LookupError,
@@ -380,3 +391,90 @@ def pilote_supprimer(code: str) -> None:
             supprimer(session, RACINE_PILOTES, code)
         moteur.dispose()
     typer.echo(f"{code} est effacé. Les sauvegardes de la base ne sont pas concernées.")
+
+
+@app.command("screening")
+def screening(
+    cible: Annotated[str, typer.Argument(help="SIREN, ou nom d'une entreprise de test.")],
+    valide_par: Annotated[
+        str | None, typer.Option(help="Analyste qui valide les leviers avant simulation.")
+    ] = None,
+    secteur: Annotated[str | None, typer.Option(help="Force le secteur.")] = None,
+    multiple_entree: Annotated[float | None, typer.Option(min=0.1)] = None,
+    multiple_sortie: Annotated[float | None, typer.Option(min=0.1)] = None,
+    dette: Annotated[float | None, typer.Option(min=0, help="Dette de rachat, en euros.")] = None,
+    duree: Annotated[int | None, typer.Option(min=1, max=15)] = None,
+    confidentiel: Annotated[
+        bool, typer.Option(help="Cible en négociation : sources officielles seulement.")
+    ] = False,
+    redaction_modele: Annotated[
+        bool, typer.Option(help="Fait rédiger la synthèse par le modèle de langage.")
+    ] = False,
+    enregistrer: Annotated[
+        bool, typer.Option(help="Garde comptes et MOATs en base, à valider.")
+    ] = False,
+) -> None:
+    """Évalue une cible et écrit son rapport en Markdown et en JSON."""
+    ajustements = {
+        nom: valeur
+        for nom, valeur in (
+            ("multiple_entree", multiple_entree),
+            # Sans précision, on revend au multiple payé : aucune hausse supposée.
+            ("multiple_sortie", multiple_sortie or multiple_entree),
+            ("dette", dette),
+            ("duree", duree),
+        )
+        if valeur is not None
+    }
+    with _erreurs_lisibles():
+        client = ClientExterne(lire_registre(), CACHE, confidentiel=confidentiel)
+        fiche, mesures = None, None
+        if cible.replace(" ", "").isdigit():
+            fiche = lire_fiche(client, cible)
+            exercices = lire_comptes(client, fiche.siren)
+            source, dossier = "signaux-faibles", RAPPORTS / fiche.siren
+            nom, siren, naf = fiche.nom, fiche.siren, fiche.code_naf
+        else:
+            racine = _dossier_de_test(cible)
+            profil = lire_profil(racine / "profil.yaml")
+            exercices = comptes_annuels(racine)
+            source, dossier = "balance de l'entreprise de test", racine / "rapports"
+            nom, siren, naf = profil.entreprise["nom"], None, profil.entreprise["code_naf"]
+            mesures = mesurer_ventes(factures(racine))
+        resultat = module_screening.evaluer(
+            module_screening.Cible(
+                nom=nom,
+                siren=siren,
+                secteur=secteur or module_screening.secteur_du_naf(naf),
+                code_naf=naf,
+            ),
+            exercices,
+            source,
+            None,
+            date.today(),
+            valide_par,
+            client=client,
+            fiche=fiche,
+            mesures=mesures,
+            ajustements=ajustements,
+        )
+        if redaction_modele:
+            modele = ClientModele.depuis_environnement(lambda _: None)
+            resultat = rediger_synthese(modele, resultat)
+        dossier.mkdir(parents=True, exist_ok=True)
+        (dossier / "screening.json").write_text(resultat.model_dump_json(indent=1) + "\n", "utf-8")
+        (dossier / "screening.md").write_text(rendre(resultat), "utf-8")
+        if enregistrer:
+            moteur = bdd.creer_moteur()
+            with bdd.ouvrir_session(moteur) as session:
+                entreprise = Entreprise(
+                    nom=nom, siren=siren, code_naf=naf, secteur=resultat.cible.secteur
+                )
+                session.add(entreprise)
+                session.flush()
+                module_screening.enregistrer(Depot(session, entreprise.id), resultat, exercices)
+                typer.echo(f"Enregistré sous {entreprise.id}, à valider")
+            moteur.dispose()
+    for phrase in resultat.verdict:
+        typer.echo(f"- {phrase}")
+    typer.echo(f"Rapport : {dossier / 'screening.md'}")

@@ -53,6 +53,8 @@ def test_rien_d_oublie_ni_de_trop_gros() -> None:
     a_la_main = {f for f in fichiers if f.startswith("documents/ecrits/")}
     a_la_main |= {"SOURCE.md", "profil.yaml", "defauts.md"}
     a_la_main |= {"exports/balance.csv", "exports/correspondance.yaml"}
+    # Produits par `screening`, contrôlés dans tests/avant_rachat.
+    a_la_main |= {"rapports/screening.json", "rapports/screening.md"}
     assert fichiers == a_la_main | set(fabriquer(NEGOCE))
     assert max(p.stat().st_size for p in NEGOCE.rglob("*") if p.is_file()) < 5_000_000
     assert 40 <= sum(f.startswith("documents/") for f in fichiers) <= 60

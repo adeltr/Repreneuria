@@ -80,6 +80,14 @@ uv run repreneuria organisation charger tests/donnees/entreprise_essai.yaml
 
 La commande affiche un identifiant, à passer à `valeur calculer` puis à `scenario simuler`.
 
+## Évaluer une cible
+
+```bash
+uv run repreneuria screening <siren> --valide-par "<qui>"
+```
+
+Le rapport est écrit dans `rapports/<siren>/`, ignoré par git. Sans `--valide-par`, la commande montre les leviers et refuse de simuler. `--multiple-entree`, `--dette` et `--duree` posent les hypothèses ; `--confidentiel` n'interroge que des sources officielles.
+
 ## Importer une PME pilote
 
 Il faut l'accord écrit de l'entreprise. Ses fichiers restent dans `pilotes/<code>/`, ignoré par git.

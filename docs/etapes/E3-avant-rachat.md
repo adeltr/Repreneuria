@@ -101,16 +101,25 @@ Commande : `repreneuria screening <siren>`.
 
 ## Critères d'acceptation
 
-- [ ] `repreneuria screening <siren>` produit un rapport complet pour une entreprise réelle, à partir des seules données publiques.
-- [ ] Le screening tourne sur au moins 10 entreprises réelles de 100 à 250 salariés, dans au moins 2 secteurs. Les rapports restent hors du dépôt.
-- [ ] Le rapport de `negoce` est commité dans `donnees_test/negoce/rapports/screening.md`.
-- [ ] Le MOIC du rapport est produit par le moteur de scénarios ; aucun autre calcul de MOIC n'existe dans le code.
-- [ ] Sans validation des leviers par l'analyste, la simulation est refusée.
-- [ ] Le rapport situe la cible face à ses pairs, avec la taille de l'échantillon et la source de chaque fait externe.
-- [ ] Les ratios financiers sont testés contre des valeurs calculées à la main sur un jeu de comptes de test.
-- [ ] Sans data room, le rapport ne contient aucune note de MOAT de données ; il contient la liste des questions.
-- [ ] Tout montant cité dans le texte du rapport existe dans le JSON.
-- [ ] Le rapport sépare la part du MOIC due à l'IA.
+- [x] `repreneuria screening <siren>` produit un rapport complet pour une entreprise réelle, à partir des seules données publiques.
+- [x] Le screening tourne sur au moins 10 entreprises réelles de 100 à 250 salariés, dans au moins 2 secteurs. Les rapports restent hors du dépôt.
+- [x] Le rapport de `negoce` est commité dans `donnees_test/negoce/rapports/screening.md`.
+- [x] Le MOIC du rapport est produit par le moteur de scénarios ; aucun autre calcul de MOIC n'existe dans le code.
+- [x] Sans validation des leviers par l'analyste, la simulation est refusée.
+- [x] Le rapport situe la cible face à ses pairs, avec la taille de l'échantillon et la source de chaque fait externe.
+- [x] Les ratios financiers sont testés contre des valeurs calculées à la main sur un jeu de comptes de test.
+- [x] Sans data room, le rapport ne contient aucune note de MOAT de données ; il contient la liste des questions.
+- [x] Tout montant cité dans le texte du rapport existe dans le JSON.
+- [x] Le rapport sépare la part du MOIC due à l'IA.
+
+## Écarts assumés
+
+- **Non couvert, faute de source admise** : offres d'emploi, marchés publics, actualité, niveau des taux. Le rapport le dit. Le résumé de l'actualité par le modèle n'existe donc pas.
+- **Mandats des dirigeants** : seules les sociétés mandataires sont suivies. Les personnes physiques ne sont pas recherchées par leur nom.
+- **Comparaison aux pairs** : marge brute, EBITDA et délai clients. La productivité et le poids du personnel demanderaient les comptes détaillés de chaque pair.
+- **Notes d'automatisabilité** : proposées tâche par tâche, gardées dans `avant_rachat/metiers.yaml` plutôt qu'en base, à relire par le porteur du projet.
+- **Synthèse** : écrite par des règles par défaut. `--redaction-modele` la confie au modèle, sous contrôle des nombres ; essayé avec un modèle factice seulement.
+- **Indices de data room** : `moats.relever_indices` existe et est testé, mais la commande ne l'appelle pas encore : il faut d'abord pseudonymiser les documents (E4.1).
 
 ## Hors périmètre
 

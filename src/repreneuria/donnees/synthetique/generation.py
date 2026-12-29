@@ -5,6 +5,7 @@ import io
 import json
 import random
 from collections.abc import Iterable, Sequence
+from datetime import date
 from pathlib import Path
 from typing import Any
 from uuid import UUID
@@ -13,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from repreneuria.coeur.organisation.depot import Depot
 from repreneuria.coeur.organisation.tables import Entreprise
+from repreneuria.donnees.reel.comptes import ComptesAnnuels, LigneDeCompte
 from repreneuria.donnees.synthetique import textes
 from repreneuria.donnees.synthetique.profil import Profil, lire_profil
 from repreneuria.donnees.synthetique.ventes import generer_ventes
@@ -118,3 +120,31 @@ def charger_entreprise_de_test(session: Session, dossier: Path) -> tuple[UUID, l
     chemins = [p for d in DOSSIERS_DOCUMENTS for p in (dossier / d).rglob("*.md")]
     chemins.append(dossier / "questionnaire.csv")
     return entreprise.id, lectures, importer_documents(session, depot, dossier, chemins)
+
+
+def comptes_annuels(dossier: Path) -> list[ComptesAnnuels]:
+    """Balance de l'entreprise de test, au même format que les comptes publics."""
+    profil = lire_profil(dossier / "profil.yaml")
+    exercices = []
+    for annee in range(profil.exercice - 2, profil.exercice + 1):
+        montants, libelles = lire_balance(dossier, annee)
+        exercices.append(
+            ComptesAnnuels(
+                siren=profil.entreprise["siren"],
+                cloture=date(annee, 12, 31),
+                chiffre_affaires=sum(montants.get(n, 0) for n in ("707", "706", "701")),
+                lignes=tuple(
+                    LigneDeCompte(numero_pcg=n, libelle=libelles[n], montant=m)
+                    for n, m in montants.items()
+                ),
+            )
+        )
+    return exercices
+
+
+def factures(dossier: Path) -> list[tuple[str, date, float]]:
+    """(client, date, montant) de chaque facture de l'entreprise de test."""
+    correspondance = lire_correspondance(dossier / "exports/correspondance.yaml")
+    export = next(e for e in correspondance.exports if e.type == "factures")
+    lignes = lire_export(dossier / "exports", export).lignes
+    return [(x["client"], x["date"], x["montant"]) for x in lignes]
