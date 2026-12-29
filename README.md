@@ -6,7 +6,7 @@ Outil d'aide à la reprise de PME de 100 à 250 salariés et à leur transformat
 
 ## État
 
-Le dépôt contient le plan et les fiches de développement. Aucun code n'est encore écrit. L'avancement est suivi dans `docs/GIT.md`.
+Le code avance étape par étape ; l'avancement est suivi dans `docs/GIT.md`.
 
 ## Où lire quoi
 
@@ -23,6 +23,28 @@ Le dépôt contient le plan et les fiches de développement. Aucun code n'est en
 | [`docs/references/agents.md`](docs/references/agents.md) | Les huit types d'agents, où ils agissent, quel type pour quel service, comment ils créent de la valeur |
 | [`docs/references/intelligence-externe.md`](docs/references/intelligence-externe.md) | API publiques : registre des sources, analyses avant rachat, usage par les agents |
 | [`docs/references/outils-et-licences.md`](docs/references/outils-et-licences.md) | Outils retenus et écartés, licences vérifiées, sources de données |
+
+## Développer
+
+Il faut `uv` et Docker.
+
+```bash
+make installer
+```
+
+```bash
+make base
+```
+
+```bash
+export DATABASE_URL=postgresql+pg8000://repreneuria:repreneuria@localhost:5432/repreneuria && make migrer
+```
+
+```bash
+make verifier
+```
+
+Les tests créent leur propre base, `repreneuria_test`. `DATABASE_URL_TEST` permet d'en désigner une autre, dont le nom doit finir par `_test`.
 
 ## Lancer une étape
 

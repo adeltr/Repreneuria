@@ -14,7 +14,7 @@ Mettre en place l'outillage pour que toutes les étapes suivantes partent d'un d
 ### E0.1 — Projet Python
 
 - `pyproject.toml` géré par `uv`, Python 3.12, paquet `repreneuria` sous `src/`.
-- Dépendances : `pydantic`, `sqlalchemy`, `alembic`, `psycopg`, `fastapi`, `uvicorn`, `typer`, `httpx`, `pyyaml`.
+- Dépendances : `pydantic`, `sqlalchemy`, `alembic`, `pg8000` (BSD ; `psycopg` est sous LGPL, exclu par la règle 12), `fastapi`, `uvicorn`, `typer`, `httpx`, `pyyaml`.
 - Dépendances de développement : `pytest`, `pytest-cov`, `ruff`, `mypy`.
 - Créer l'arborescence de `CLAUDE.md` avec un `__init__.py` par dossier.
 - Commande `repreneuria --version` fonctionnelle (Typer).

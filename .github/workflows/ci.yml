@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      base:
+        image: postgres:16
+        env:
+          POSTGRES_USER: repreneuria
+          POSTGRES_PASSWORD: repreneuria
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U repreneuria"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy src/repreneuria/coeur
+      - run: uv run pytest
