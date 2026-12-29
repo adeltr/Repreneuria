@@ -13,14 +13,14 @@
   - pairs
   authentification: aucune
   conditions:
-    usage_commercial: a_verifier
-    licence: a_verifier
-    appels_par_seconde: null
+    usage_commercial: 'oui'
+    licence: Licence Ouverte 2.0 (données SIRENE)
+    appels_par_seconde: 5 # limite publiée : 7 par seconde
   donnees_envoyees: SIREN, code d'activité, zone
   donnees_personnelles: false
-  essai_reussi: false
-  verifiee_le: null
-  statut: candidate
+  essai_reussi: true
+  verifiee_le: 2026-12-29
+  statut: admise
   repli: aucun
 
 - id: inpi
@@ -57,14 +57,14 @@
   - tiers
   authentification: aucune
   conditions:
-    usage_commercial: a_verifier
-    licence: a_verifier
-    appels_par_seconde: null
+    usage_commercial: 'oui'
+    licence: Licence Ouverte
+    appels_par_seconde: 2 # limite publiée : 20 000 par jour
   donnees_envoyees: SIREN, code d'activité
   donnees_personnelles: false
-  essai_reussi: false
-  verifiee_le: null
-  statut: candidate
+  essai_reussi: true
+  verifiee_le: 2026-12-29
+  statut: admise
   repli: aucun
 
 - id: base-adresse-nationale
@@ -72,8 +72,8 @@
   editeur: État français
   officielle: true
   hotes:
-  - api-adresse.data.gouv.fr
-  url_documentation: https://adresse.data.gouv.fr
+  - data.geopf.fr
+  url_documentation: https://data.geopf.fr/geocodage/
   usage:
   - geocodage
   authentification: aucune
@@ -162,14 +162,14 @@
   - metiers
   authentification: aucune
   conditions:
-    usage_commercial: a_verifier
-    licence: a_verifier
-    appels_par_seconde: null
+    usage_commercial: 'oui'
+    licence: CC BY 4.0 (mention obligatoire, voir metiers.py)
+    appels_par_seconde: 1 # aucune limite publiée
   donnees_envoyees: 'rien : jeu téléchargé en entier'
   donnees_personnelles: false
-  essai_reussi: false
-  verifiee_le: null
-  statut: candidate
+  essai_reussi: true
+  verifiee_le: 2026-12-29
+  statut: admise
   repli: aucun
 
 - id: apqc
@@ -297,3 +297,25 @@
   verifiee_le: null
   statut: candidate
   repli: calcul par script
+
+- id: signaux-faibles
+  nom: Données financières détaillées des entreprises
+  editeur: Signaux Faibles (État français)
+  officielle: true
+  hotes:
+  - static.data.gouv.fr
+  url_documentation: https://www.data.gouv.fr/
+  usage:
+  - comptes
+  - pairs
+  authentification: aucune
+  conditions:
+    usage_commercial: 'oui'
+    licence: Licence Ouverte 2.0
+    appels_par_seconde: null
+  donnees_envoyees: 'rien : jeu téléchargé en entier'
+  donnees_personnelles: false
+  essai_reussi: false
+  verifiee_le: null
+  statut: candidate
+  repli: inpi

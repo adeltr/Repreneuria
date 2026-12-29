@@ -65,12 +65,12 @@ Le protocole de comparaison est dans `docs/etapes/E8-outils-complementaires.md`.
 
 | Source | Contenu | Accès | À vérifier en E2 |
 |---|---|---|---|
-| INPI | Comptes annuels déposés | Données ouvertes, compte gratuit | Format exact et conditions de réutilisation ; règles de confidentialité applicables aux entreprises de 100 à 250 salariés |
-| API Recherche d'entreprises | Fiche d'entreprise, quelques chiffres | Ouverte, sans clé | Limites de débit |
+| INPI | Comptes annuels déposés | **Compte obligatoire** (l'API répond 401 sans identifiants, constaté le 29 décembre 2026) | Repli à essayer en premier : « Données financières détaillées des entreprises » de Signaux Faibles, Licence Ouverte 2.0, sur data.gouv.fr |
+| API Recherche d'entreprises | Fiche d'entreprise, chiffre d'affaires et résultat du dernier exercice | Ouverte, sans clé. **Admise le 29 décembre 2026** : 7 appels par seconde au plus | — |
 | SIRENE (INSEE) | Établissements, effectifs par tranche, code d'activité | Ouverte, clé gratuite | — |
-| BODACC | Annonces légales, dont cessions | Données ouvertes | — |
+| BODACC | Annonces légales, dont cessions et procédures collectives | **Admise le 29 décembre 2026** : Licence Ouverte, 20 000 appels par jour | — |
 | ROME 4.0 (France Travail) | Métiers, compétences, activités | Données ouvertes | Licence de réutilisation |
-| O\*NET | Tâches détaillées par occupation | Téléchargement libre | Licence (CC BY 4.0 d'après mes informations) |
+| O\*NET | 18 838 tâches détaillées par occupation (version 31.1) | **Admise le 29 décembre 2026** : CC BY 4.0, mention obligatoire de l'USDOL/ETA | En anglais : à traduire avant usage dans un entretien |
 | APQC PCF | Classification des processus | Téléchargement après inscription | Conditions de réutilisation dans un produit commercial |
 
 Le registre des sources externes et son contrôle d'admission sont décrits dans `docs/references/intelligence-externe.md`.

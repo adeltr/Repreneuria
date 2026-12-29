@@ -2,9 +2,8 @@
 
 from alembic import context
 
+import repreneuria.tables  # noqa: F401
 from repreneuria.coeur.bdd import Base, creer_moteur
-from repreneuria.coeur.modeles import tables as tables_modeles  # noqa: F401
-from repreneuria.coeur.organisation import tables  # noqa: F401  (déclare les tables)
 
 url = context.config.get_main_option("sqlalchemy.url")
 moteur = creer_moteur(url)

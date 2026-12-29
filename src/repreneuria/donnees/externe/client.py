@@ -56,22 +56,38 @@ class ClientExterne:
         entetes: Mapping[str, str] | None = None,
     ) -> Any:
         """`objet` dit pourquoi on appelle. `entetes` n'entre ni au cache ni au journal."""
+        return self._lire(source_id, url, parametres, objet, entetes, "json", json.loads)
+
+    def lire_texte(self, source_id: str, url: str, *, objet: str) -> str:
+        """Pour un référentiel téléchargé en entier."""
+        return self._lire(source_id, url, None, objet, None, "txt", str)
+
+    def _lire[T](
+        self,
+        source_id: str,
+        url: str,
+        parametres: Mapping[str, str | int] | None,
+        objet: str,
+        entetes: Mapping[str, str] | None,
+        extension: str,
+        decoder: Callable[[str], T],
+    ) -> T:
         requete = httpx.URL(url)
         if parametres:
             requete = requete.copy_merge_params(dict(parametres))
         source = self._controler(source_id, requete)
         empreinte = hashlib.sha256(str(requete).encode()).hexdigest()
-        fichier = self._cache / source.id / f"{empreinte}.json"
+        fichier = self._cache / source.id / f"{empreinte}.{extension}"
         if fichier.exists():
             self._journaliser(source, objet, "cache")
-            return json.loads(fichier.read_text("utf-8"))
+            return decoder(fichier.read_text("utf-8"))
         reponse = self._appeler(source, requete, dict(entetes or {}), objet)
         try:
-            donnees = reponse.json()
+            donnees = decoder(reponse.text)
         except ValueError as erreur:
             raise ErreurSource(f"{source.id} : réponse illisible") from erreur
         fichier.parent.mkdir(parents=True, exist_ok=True)
-        fichier.write_text(json.dumps(donnees, ensure_ascii=False), "utf-8")
+        fichier.write_text(reponse.text, "utf-8")
         return donnees
 
     def _controler(self, source_id: str, url: httpx.URL) -> Source:

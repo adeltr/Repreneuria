@@ -21,7 +21,11 @@ from repreneuria.coeur.organisation.valorisation import donnees_de_valeur, metri
 from repreneuria.coeur.valeur.parametres import SCENARIOS, parametres_de_depart
 from repreneuria.coeur.valeur.valeur import valoriser
 from repreneuria.coeur.valeur.vers_leviers import leviers_des_taches
-from repreneuria.donnees.externe.registre import lire_registre
+from repreneuria.donnees.externe.client import ClientExterne, ErreurSource
+from repreneuria.donnees.externe.registre import SourceRefusee, lire_registre
+from repreneuria.donnees.reel.cessions import lister_annonces
+from repreneuria.donnees.reel.entreprises import lire_fiche, lister_pairs
+from repreneuria.donnees.reel.metiers import charger_onet
 
 app = typer.Typer(no_args_is_help=True, help="Reprise de PME et transformation par l'IA.")
 app_bdd = typer.Typer(no_args_is_help=True, help="Base de données.")
@@ -34,6 +38,10 @@ app_scenario = typer.Typer(no_args_is_help=True, help="Simulation du MOIC.")
 app.add_typer(app_scenario, name="scenario")
 app_externe = typer.Typer(no_args_is_help=True, help="Sources externes.")
 app.add_typer(app_externe, name="externe")
+app_donnees = typer.Typer(no_args_is_help=True, help="Données publiques.")
+app.add_typer(app_donnees, name="donnees")
+
+CACHE = Path("cache/externe")
 
 LIMITE_LEVIERS = "Limite : les leviers sur une même métrique s'ajoutent, sans interaction."
 
@@ -59,7 +67,14 @@ def _erreurs_lisibles() -> Iterator[None]:
     """Une erreur attendue s'affiche en clair, sans trace Python."""
     try:
         yield
-    except (bdd.ConfigurationManquante, ValueError, LookupError, OSError) as erreur:
+    except (
+        bdd.ConfigurationManquante,
+        ErreurSource,
+        SourceRefusee,
+        ValueError,
+        LookupError,
+        OSError,
+    ) as erreur:
         typer.echo(f"Erreur : {erreur}", err=True)
         raise typer.Exit(1) from erreur
     except SQLAlchemyError as erreur:
@@ -200,3 +215,43 @@ def externe_sources() -> None:
         typer.echo(f"{source.id:<24}{source.statut:<11}{verifiee!s:<17}{source.nom}")
         if source.statut == "candidate":
             typer.echo(f"{'':<24}manque : {', '.join(source.points_manquants())}")
+
+
+@app_donnees.command("entreprise")
+def donnees_entreprise(siren: str) -> None:
+    """Affiche la fiche publique d'une entreprise et ses annonces légales marquantes."""
+    with _erreurs_lisibles():
+        client = ClientExterne(lire_registre(), CACHE)
+        fiche = lire_fiche(client, siren)
+        annonces = lister_annonces(
+            client, siren, ["collective", "conciliation", "vente", "radiation"]
+        )
+    typer.echo(f"{fiche.nom} ({fiche.siren}) — {fiche.code_naf}, tranche {fiche.tranche_effectif}")
+    typer.echo(f"{fiche.commune} ({fiche.departement}), {fiche.etablissements_ouverts} site(s)")
+    for c in fiche.chiffres:
+        ca = "—" if c.chiffre_affaires is None else _euros(c.chiffre_affaires)
+        resultat = "—" if c.resultat_net is None else _euros(c.resultat_net)
+        typer.echo(f"{c.exercice} : chiffre d'affaires {ca} €, résultat net {resultat} €")
+    typer.echo(f"Annonces marquantes : {len(annonces)}")
+    for a in annonces[:10]:
+        typer.echo(f"- {a.parue_le} {a.libelle} {a.adresse or ''}")
+
+
+@app_donnees.command("pairs")
+def donnees_pairs(code_naf: str) -> None:
+    """Compte les entreprises actives de 100 à 249 salariés d'un code d'activité."""
+    with _erreurs_lisibles():
+        pairs = lister_pairs(ClientExterne(lire_registre(), CACHE), code_naf)
+    publies = sum(1 for p in pairs if p.chiffres)
+    typer.echo(f"{len(pairs)} entreprises, dont {publies} avec des chiffres publiés")
+
+
+@app_donnees.command("referentiels")
+def donnees_referentiels() -> None:
+    """Charge les tâches de référence O*NET."""
+    with _erreurs_lisibles():
+        moteur = bdd.creer_moteur()
+        with bdd.ouvrir_session(moteur) as session:
+            nombre = charger_onet(session, ClientExterne(lire_registre(), CACHE))
+        moteur.dispose()
+    typer.echo(f"{nombre} tâches O*NET chargées (USDOL/ETA, CC BY 4.0).")
