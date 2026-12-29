@@ -1,0 +1,20 @@
+# Base de développement locale. Identifiants sans valeur hors de ce poste.
+services:
+  base:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: repreneuria
+      POSTGRES_PASSWORD: repreneuria
+      POSTGRES_DB: repreneuria
+    ports:
+      - "127.0.0.1:${PORT_BASE:-5432}:5432"
+    volumes:
+      - donnees_base:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U repreneuria"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  donnees_base:
