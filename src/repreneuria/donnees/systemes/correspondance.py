@@ -92,6 +92,7 @@ SCHEMAS: Mapping[TypeExport, SchemaExport] = {
 class Export(Modele):
     fichier: TexteNonVide
     type: TypeExport
+    systeme: TexteNonVide | None = None  # logiciel d'où vient l'export
     feuille: str | None = None  # classeur Excel : la première par défaut
     colonnes: dict[str, TexteNonVide]
 

@@ -17,6 +17,7 @@ class ImportSysteme(DansEntreprise, Base):
     __tablename__ = "import_systeme"
 
     type: Mapped[str]
+    systeme: Mapped[str | None]  # logiciel d'où vient l'export
     fichier: Mapped[str]
     empreinte: Mapped[str]
     importe_par: Mapped[str]

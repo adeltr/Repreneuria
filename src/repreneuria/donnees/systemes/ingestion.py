@@ -5,15 +5,16 @@ import json
 from collections.abc import Callable, Iterable
 from datetime import date
 from pathlib import Path
+from typing import Any
 
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from repreneuria.coeur.organisation.depot import Depot
 from repreneuria.coeur.organisation.tables import Compte
 from repreneuria.donnees.systemes.correspondance import Export
 from repreneuria.donnees.systemes.lecture import Lecture, lire_export
-from repreneuria.donnees.systemes.tables import Document, ImportSysteme
+from repreneuria.donnees.systemes.tables import Document, Enregistrement, ImportSysteme
 
 # Exploitant, personnel, associés : leur libellé porte souvent un nom.
 COMPTES_DE_PERSONNES = ("108", "42", "455")
@@ -26,8 +27,12 @@ INSERTION = text("""
 """)
 
 
-def _empreinte(chemin: Path) -> str:
+def empreinte(chemin: Path) -> str:
     return hashlib.sha256(chemin.read_bytes()).hexdigest()
+
+
+def empreinte_texte(texte: str) -> str:
+    return hashlib.sha256(texte.encode()).hexdigest()
 
 
 def importer_export(
@@ -43,8 +48,9 @@ def importer_export(
     trace = ImportSysteme(
         entreprise_id=depot.entreprise_id,
         type=export.type,
+        systeme=export.systeme,
         fichier=export.fichier,
-        empreinte=_empreinte(dossier / export.fichier),
+        empreinte=empreinte(dossier / export.fichier),
         importe_par=auteur,
         lignes_lues=lecture.lues,
         lignes_importees=lecture.lues - len(lecture.rejets),
@@ -75,6 +81,18 @@ def importer_export(
     return lecture
 
 
+def lire_enregistrements(session: Session, depot: Depot, type_export: str) -> list[dict[str, Any]]:
+    """Lignes importées d'un type d'export. Les dates y sont au format ISO."""
+    requete = (
+        select(Enregistrement.donnees)
+        .where(
+            Enregistrement.entreprise_id == depot.entreprise_id, Enregistrement.type == type_export
+        )
+        .order_by(Enregistrement.rang)
+    )
+    return list(session.scalars(requete))
+
+
 def importer_documents(
     session: Session, depot: Depot, racine: Path, chemins: Iterable[Path]
 ) -> int:
@@ -88,7 +106,7 @@ def importer_documents(
                 entreprise_id=depot.entreprise_id,
                 nom=str(chemin.relative_to(racine)),
                 type=chemin.parent.name,
-                empreinte=_empreinte(chemin),
+                empreinte=empreinte(chemin),
                 texte=chemin.read_text("utf-8"),
             )
         )

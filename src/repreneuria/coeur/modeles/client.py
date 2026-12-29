@@ -52,7 +52,7 @@ class TransportHttp:
         self._url = f"{url.rstrip('/')}/chat/completions"
         self._modele = modele
         self._entetes = {"Authorization": f"Bearer {cle}"} if cle else {}
-        self._client = client or httpx.Client(timeout=120)
+        self._client = client or httpx.Client(timeout=600)
 
     def envoyer(self, etape: str, messages: list[Message]) -> Reponse:
         corps = {
@@ -89,6 +89,27 @@ class TransportFactice:
         return Reponse(texte=self._reponses[etape].pop(0))
 
 
+class TransportEnregistreur:
+    """Garde chaque réponse dans un fichier que `factice://` sait rejouer.
+
+    Pour une entreprise de test seulement : les réponses citent ses documents.
+    """
+
+    def __init__(self, transport: Transport, fichier: Path) -> None:
+        self._transport = transport
+        self._fichier = fichier
+        self._reponses: dict[str, list[str]] = (
+            json.loads(fichier.read_text("utf-8")) if fichier.exists() else {}
+        )
+
+    def envoyer(self, etape: str, messages: list[Message]) -> Reponse:
+        reponse = self._transport.envoyer(etape, messages)
+        self._reponses.setdefault(etape, []).append(reponse.texte)
+        contenu = json.dumps(self._reponses, ensure_ascii=False, indent=1)
+        self._fichier.write_text(contenu + "\n", "utf-8")
+        return reponse
+
+
 class ClientModele:
     def __init__(self, transport: Transport, modele: str, journal: Callable[[Appel], None]) -> None:
         self._transport = transport
@@ -106,6 +127,9 @@ class ClientModele:
         if not url or not modele:
             raise ConfigurationManquante("LLM_BASE_URL et LLM_MODEL sont obligatoires.")
         return cls(TransportHttp(url, modele, os.environ.get("LLM_API_KEY", "")), modele, journal)
+
+    def enregistrer_dans(self, fichier: Path) -> None:
+        self._transport = TransportEnregistreur(self._transport, fichier)
 
     def appel_type[T: BaseModel](
         self, schema: type[T], consigne: str, contenu: str, *, etape: str

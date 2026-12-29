@@ -1,5 +1,6 @@
 """Déclare toutes les tables du projet : à importer avant de lire `Base.metadata`."""
 
+import repreneuria.apres_rachat.tables  # noqa: F401
 from repreneuria.coeur.modeles import tables as modeles
 from repreneuria.coeur.organisation import tables as organisation
 from repreneuria.donnees.pilote import tables as pilote

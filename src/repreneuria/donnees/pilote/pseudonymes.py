@@ -39,6 +39,10 @@ class Pseudonymes:
             except InvalidToken as erreur:
                 raise ClePiloteInvalide("PILOTE_CLE ne correspond pas à ce pilote") from erreur
 
+    @property
+    def connus(self) -> tuple[str, ...]:
+        return tuple(self._noms)
+
     def pour(self, nom: str) -> str:
         """Casse, accents, espaces et ordre des mots ne comptent pas."""
         lettres = unicodedata.normalize("NFKD", nom)
