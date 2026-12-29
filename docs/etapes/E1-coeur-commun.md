@@ -115,19 +115,19 @@ Cible : `coeur/modeles/`, `coeur/copilote/`, `coeur/catalogue/`.
 
 ## Critères d'acceptation
 
-- [ ] Les 47 tests d'origine ont leur équivalent `pytest` et passent tous.
-- [ ] Les cas de bout en bout d'origine (SaaS, aéronautique) donnent le même MOIC qu'en TypeScript, à 1e-9 près.
-- [ ] Un scénario qui référence un levier `hypothese` lève une erreur explicite.
-- [ ] Une proposition du copilote contenant un terme hors vocabulaire actif ou un champ de résultat chiffré est rejetée.
-- [ ] L'évaluateur de formules refuse tout appel de fonction, tout attribut et tout nom inconnu ; un test le prouve.
-- [ ] Un jeu de test écrit à la main (une entreprise de 12 rôles, 40 tâches, comptes 641 et 645) se charge en base.
-- [ ] `repreneuria valeur calculer <entreprise_id>` affiche la valeur nette par tâche en 3 scénarios, puis les leviers produits.
-- [ ] `repreneuria scenario simuler <entreprise_id>` calcule le MOIC à partir des leviers validés, par le moteur.
-- [ ] Une tâche sans voie de capture confirmée ne produit aucun levier `valide`.
-- [ ] Un test prouve qu'une requête sur l'entreprise A ne renvoie aucune ligne de l'entreprise B.
-- [ ] Le moteur n'importe ni le vocabulaire, ni le copilote, ni la base ; `coeur/` n'importe ni LangGraph ni un SDK Microsoft.
-- [ ] Ajouter l'extension `distribution` n'a modifié aucun fichier de `coeur/moteur/`.
-- [ ] `mypy` strict passe sur `coeur/`.
+- [x] Les 47 tests d'origine ont leur équivalent `pytest` et passent tous.
+- [x] Les cas de bout en bout d'origine (SaaS, aéronautique) donnent le même MOIC qu'en TypeScript, à 1e-9 près.
+- [x] Un scénario qui référence un levier `hypothese` lève une erreur explicite.
+- [x] Une proposition du copilote contenant un terme hors vocabulaire actif ou un champ de résultat chiffré est rejetée (comme dans l'original, les sections `resultats_scenario` et `hypotheses` sont retirées ; tout autre champ inconnu fait rejeter la proposition).
+- [x] L'évaluateur de formules refuse tout appel de fonction, tout attribut et tout nom inconnu ; un test le prouve.
+- [x] Un jeu de test écrit à la main (une entreprise de 12 rôles, 40 tâches, comptes 641 et 645) se charge en base.
+- [x] `repreneuria valeur calculer <entreprise_id>` affiche la valeur nette par tâche en 3 scénarios, puis les leviers produits.
+- [x] `repreneuria scenario simuler <entreprise_id>` calcule le MOIC à partir des leviers validés, par le moteur.
+- [x] Une tâche sans voie de capture confirmée ne produit aucun levier `valide`.
+- [x] Un test prouve qu'une requête sur l'entreprise A ne renvoie aucune ligne de l'entreprise B.
+- [x] Le moteur n'importe ni le vocabulaire, ni le copilote, ni la base ; `coeur/` n'importe ni LangGraph ni un SDK Microsoft.
+- [x] Ajouter l'extension `distribution` n'a modifié aucun fichier de `coeur/moteur/`.
+- [x] `mypy` strict passe sur `coeur/`.
 
 ## Hors périmètre
 

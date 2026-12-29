@@ -38,11 +38,11 @@ Mettre en place l'outillage pour que toutes les étapes suivantes partent d'un d
 
 ## Critères d'acceptation
 
-- [ ] `uv sync` installe le projet sans erreur sur une machine vierge.
-- [ ] `docker compose up -d` puis `uv run repreneuria bdd migrer` réussit.
-- [ ] `uv run ruff check . && uv run ruff format --check . && uv run mypy src/repreneuria/coeur && uv run pytest` passe.
-- [ ] L'intégration continue passe sur la branche.
-- [ ] Aucun secret dans le dépôt ; `.env` et `pilotes/` sont ignorés.
+- [x] `uv sync` installe le projet sans erreur sur une machine vierge.
+- [x] `docker compose up -d` puis `uv run repreneuria bdd migrer` réussit.
+- [x] `uv run ruff check . && uv run ruff format --check . && uv run mypy src/repreneuria/coeur && uv run pytest` passe.
+- [x] L'intégration continue passe sur la branche.
+- [x] Aucun secret dans le dépôt ; `.env` et `pilotes/` sont ignorés.
 
 ## Hors périmètre
 

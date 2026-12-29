@@ -122,8 +122,8 @@ git push origin e<n>-termine
 
 | Étape | État |
 |---|---|
-| E0 | À faire |
-| E1 | À faire |
+| E0 | Terminée |
+| E1 | Terminée |
 | E2 | À faire |
 | E3 | À faire |
 | E4 | À faire |
