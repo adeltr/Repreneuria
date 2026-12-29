@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% from "champs.html" import champ %}
+{% block titre %}{{ titre }}{% endblock %}
+{% block corps %}
+<h1>{{ titre }}</h1>
+{% if fait %}<p class="doux">{{ nom_type }}, {{ {"propose": "proposé", "valide": "validé", "rejete": "rejeté"}[fait.statut] }}. Confiance de {{ (fait.confiance * 100)|round|int }} %. Source principale : {{ fait.source|nature }}.</p>{% endif %}
+{% for c in contradictions %}<p class="alerte">Contredit : {{ c.objet }}. <a href="{{ base }}/contradictions">Voir les versions</a></p>{% endfor %}
+<form method="post">
+<div class="champs">
+{% for nom, libelle, nature in champs %}{{ champ(nom, libelle, nature, fait[nom] if fait else none, choix, nom in obligatoires) }}{% endfor %}
+{% if est_tache %}<label>Part du temps du rôle (%)<input name="part_temps" inputmode="decimal" value="{{ part|saisie }}"></label>{% endif %}
+<label>Votre nom<input name="auteur" required value="{{ auteur }}"></label>
+</div>
+<div class="actions">
+{% if fait %}<button class="principal" name="action" value="valider">Valider tel quel</button><button name="action" value="corriger">Enregistrer mes corrections</button><button name="action" value="rejeter">Rejeter</button>
+{% else %}<button class="principal" name="action" value="ajouter">Ajouter</button>{% endif %}
+</div>
+</form>
+{% if outils %}<p>Outils : {{ outils|join(", ") }}</p>{% endif %}
+{% if fait %}<h2>Ce que disent les sources</h2>
+{% for o in appuis %}<p>{% if o.lien %}<a href="{{ base }}/source/{{ o.id }}">{{ o.source|nature }}</a>{% else %}{{ o.source|nature }}{% endif %} <span class="doux">confiance de {{ (o.confiance * 100)|round|int }} %</span></p><blockquote>{{ o.citation }}</blockquote>
+{% else %}<p class="doux">Lu directement dans : {{ fait.source }}</p>{% endfor %}{% endif %}
+{% endblock %}

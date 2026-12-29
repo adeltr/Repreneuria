@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titre %}Contradictions{% endblock %}
+{% block corps %}
+<h1>{{ ouvertes|length }} contradictions à trancher</h1>
+{% for c in ouvertes %}
+<section><h2>{{ c.objet }}</h2>
+<div class="large"><table><thead><tr><th>Version</th><th>Source</th></tr></thead><tbody>
+{% for v in c.versions %}<tr><td>{{ v.valeur }}</td><td>{% if v.lien %}<a href="{{ base }}/passage/{{ v.lien }}">{{ v.source|nature }}</a>{% else %}{{ v.source|nature }}{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+<form class="ligne" method="post" action="{{ base }}/contradictions/{{ c.id }}">
+<label>Votre décision<input name="decision" required size="40"></label><label>Votre nom<input name="auteur" required value="{{ auteur }}"></label><button>Trancher</button>
+{% if c.fait_id %}<a href="{{ base }}/fait/{{ c.entite|lower }}/{{ c.fait_id }}">Corriger le fait</a>{% endif %}
+</form></section>
+{% else %}<p>Aucune contradiction ouverte.</p>{% endfor %}
+{% if tranchees %}<h2>Déjà tranchées</h2><ul>{% for c in tranchees %}<li>{{ c.objet }} : {{ c.decision }} <span class="doux">({{ c.auteur }})</span></li>{% endfor %}</ul>{% endif %}
+{% endblock %}

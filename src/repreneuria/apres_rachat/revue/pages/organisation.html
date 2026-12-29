@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block titre %}Organisation{% endblock %}
+{% macro branche(role) %}<li><a href="{{ base }}/role/{{ role.id }}">{{ role.intitule }}</a> <span class="doux">{{ "%g"|format(role.effectif) }}{{ ", à valider" if role.statut == "propose" }}</span>{% if enfants[role.id] %}<ul>{% for r in enfants[role.id] %}{{ branche(r) }}{% endfor %}</ul>{% endif %}</li>{% endmacro %}
+{% block corps %}
+<h1>Organigramme</h1><ul class="arbre">{% for r in racines %}{{ branche(r) }}{% endfor %}</ul>
+<h2>Outils</h2><ul>{% for o in outils %}<li><a href="{{ base }}/fait/outil/{{ o.id }}">{{ o.nom }}</a></li>{% endfor %}</ul>
+{% endblock %}

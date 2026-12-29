@@ -20,7 +20,7 @@ from repreneuria.coeur.organisation.tables import Compte
 from repreneuria.donnees.pilote.importation import proposer_colonnes
 from repreneuria.donnees.pilote.pseudonymes import ClePiloteInvalide, Pseudonymes
 from repreneuria.donnees.pilote.tables import DossierPilote
-from repreneuria.donnees.systemes.tables import Enregistrement, ImportSysteme
+from repreneuria.donnees.systemes.tables import Document, Enregistrement, ImportSysteme
 
 DEPOT = Path(__file__).parents[2]
 CORRESPONDANCE: dict[str, Any] = {
@@ -265,3 +265,41 @@ def test_git_ne_suit_aucun_fichier_de_pilote() -> None:
 
     assert git("check-ignore", "pilotes/essai/paie.csv").returncode == 0
     assert git("ls-files", "pilotes").stdout == ""
+
+
+def test_documents_ranges_noms_masques(pilote: Pilote, moteur: Engine) -> None:
+    """Aucun nom n'atteint la base, ni par le texte, ni par le nom du fichier."""
+    assert pilote.importer().exit_code == 0
+    dossier = pilote.dossier / "documents"
+    (dossier / "entretiens").mkdir(parents=True)
+    (dossier / "fiches_de_poste").mkdir()
+    (dossier / "entretiens/Mathilde_Orvanne.txt").write_text(
+        "# Entretien — Comptable\n\n**R :** Je suis Mathilde Orvanne, comptable.", "utf-8"
+    )
+    (dossier / "fiches_de_poste/comptable.txt").write_text("Voir avec Mathilde.", "utf-8")
+    (dossier / "scan.tiff").write_bytes(b"x")
+    (pilote.dossier / "questionnaire.csv").write_text(
+        "Emploi;Répondant;Tâche;Part du temps (%)\nComptable;Mathilde Orvanne;Saisir;100\n", "utf-8"
+    )
+    commande = ["pilote", "documents", pilote.code]
+    resultat = CliRunner().invoke(app, commande)
+    assert resultat.exit_code == 0, resultat.output
+    assert "2 documents rangés" in resultat.output
+    assert "scan.tiff" in resultat.output
+    with Session(moteur) as session:
+        identifiant = session.scalars(
+            select(DossierPilote.entreprise_id).where(DossierPilote.code == pilote.code)
+        ).one()
+        documents = session.scalars(
+            select(Document).where(Document.entreprise_id == identifiant)
+        ).all()
+    assert len(documents) == 3
+    tout = " ".join(f"{d.nom} {d.texte}" for d in documents).casefold()
+    assert "mathilde" not in tout
+    assert "orvanne" not in tout
+    assert {d.type for d in documents} == {"entretiens", "fiches_de_poste", "questionnaire"}
+    # Une seconde fois : rien n'est doublé.
+    encore = CliRunner().invoke(app, commande)
+    assert encore.exit_code == 0
+    assert "0 documents rangés" in encore.output
+    assert pilote.supprimer().exit_code == 0

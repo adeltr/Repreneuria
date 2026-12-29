@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block titre %}Source{% endblock %}
+{% block corps %}
+<h1>{{ document.nom }}</h1><p class="doux">{{ passage.repere }}</p>
+<pre>{{ avant }}{% if cite %}<mark>{{ cite }}</mark>{% endif %}{{ apres }}</pre>
+{% endblock %}

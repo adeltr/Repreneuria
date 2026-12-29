@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block titre %}{{ role.intitule }}{% endblock %}
+{% block corps %}
+<h1>{{ role.intitule }}</h1><p><a href="{{ base }}/fait/role/{{ role.id }}">Voir ou corriger ce rôle</a></p>
+<div class="large"><table><thead><tr><th>Tâche</th><th class="n">Part du temps</th><th class="n">Fois par an</th><th>Outils</th><th>Statut</th></tr></thead><tbody>
+{% for t in taches %}<tr><td><a href="{{ base }}/fait/tache/{{ t.fait.id }}">{{ t.fait.libelle }}</a></td><td class="n">{{ "%.0f %%"|format(t.part * 100) if t.part else "—" }}</td><td class="n">{{ t.fait.frequence_an|entier }}</td><td>{{ t.outils|join(", ") }}</td><td>{{ {"propose": "à revoir", "valide": "validé"}[t.fait.statut] }}</td></tr>{% endfor %}
+</tbody><tfoot><tr><th>Total</th><th class="n">{{ "%.0f %%"|format(total * 100) }}</th><th colspan="3"></th></tr></tfoot></table></div>
+{% endblock %}

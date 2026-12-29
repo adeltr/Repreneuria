@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block titre %}Journal{% endblock %}
+{% block corps %}
+<h1>Journal des décisions</h1>
+<div class="large"><table><thead><tr><th>Quand</th><th>Qui</th><th>Action</th><th>Objet</th><th>Détail</th></tr></thead><tbody>
+{% for j in journal %}<tr><td>{{ j.cree_le.strftime("%d/%m/%Y %H:%M") }}</td><td>{{ j.auteur }}</td><td>{{ j.action }}</td><td>{{ j.entite }}</td><td>{{ j.detail or "" }}</td></tr>{% else %}<tr><td colspan="5">Aucune décision.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

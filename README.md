@@ -102,11 +102,48 @@ Il faut l'accord écrit de l'entreprise. Ses fichiers restent dans `pilotes/<cod
 uv run repreneuria pilote importer <code> --auteur "<qui>"
 ```
 
+5. Déposer les documents dans `pilotes/<code>/documents/`, un sous-dossier par nature : `entretiens`, `procedures`, `fiches_de_poste`, `organisation`, et ce que l'on veut pour le reste. Placer le questionnaire rempli dans `pilotes/<code>/questionnaire.csv`. Puis :
+
+```bash
+uv run repreneuria pilote documents <code>
+```
+
+Les noms de personnes sont remplacés avant d'entrer en base. Aucun masquage automatique n'est sûr à 100 % : relire quelques documents avant d'appeler un modèle.
+
 Pour tout effacer, définitivement et après confirmation :
 
 ```bash
 uv run repreneuria pilote supprimer <code>
 ```
+
+## Remplir et revoir l'ontologie
+
+`<cible>` est le code d'un pilote, ou `negoce`. Un modèle doit être configuré (voir plus haut).
+
+```bash
+uv run repreneuria ontologie remplir <cible>
+```
+
+La commande reprend où elle s'est arrêtée. Pour l'essayer sur `negoce` sans modèle, avec des réponses déjà enregistrées :
+
+```bash
+LLM_BASE_URL=factice://donnees_test/negoce/reponses_modele.json uv run repreneuria ontologie remplir negoce
+```
+
+Ouvrir la revue, sur cette machine seulement :
+
+```bash
+uv run repreneuria ontologie revoir <cible>
+```
+
+| Commande | Rôle |
+|---|---|
+| `ontologie plan` | Qui interroger : la direction et chaque rôle, 20 à 40 entretiens |
+| `ontologie entretien --role "<rôle>"` | Mène un entretien à l'écran, une question à la fois |
+| `ontologie questionnaire --sortie <dossier>` | Un formulaire de répartition du temps par rôle |
+| `ontologie dependance` | Score de dépendance, avec les données de l'entreprise |
+| `ontologie moat-donnees` | Note du MOAT de données |
+| `ontologie evaluer negoce` | Rappel et précision face à la vérité terrain |
 
 ## Lancer une étape
 

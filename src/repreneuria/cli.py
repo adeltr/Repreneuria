@@ -10,16 +10,18 @@ from uuid import UUID
 import typer
 import yaml
 from cryptography.fernet import Fernet
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy import select
 
-from repreneuria import __version__
+from repreneuria import __version__, cli_ontologie
+from repreneuria.apres_rachat.ingestion.lecture import QUESTIONNAIRE, ingerer
+from repreneuria.apres_rachat.remplissage import ranger_questionnaire
 from repreneuria.avant_rachat import screening as module_screening
 from repreneuria.avant_rachat.dependance import mesurer_ventes
 from repreneuria.avant_rachat.finance import ebitda_normatif as normatif
 from repreneuria.avant_rachat.rapport import rediger_synthese, rendre
 from repreneuria.coeur import bdd
 from repreneuria.coeur.domaine.modeles import Hypothese, Levier, LevierDeScenario, Scenario
-from repreneuria.coeur.modeles.client import ClientModele, ErreurModele
+from repreneuria.coeur.modeles.client import ClientModele
 from repreneuria.coeur.moteur.scenario import simuler
 from repreneuria.coeur.organisation.chargement import charger, lire_fichier
 from repreneuria.coeur.organisation.depot import Depot
@@ -29,9 +31,16 @@ from repreneuria.coeur.organisation.valorisation import donnees_de_valeur, metri
 from repreneuria.coeur.valeur.parametres import SCENARIOS, parametres_de_depart
 from repreneuria.coeur.valeur.valeur import valoriser
 from repreneuria.coeur.valeur.vers_leviers import leviers_des_taches
-from repreneuria.donnees.externe.client import ClientExterne, ErreurSource
-from repreneuria.donnees.externe.registre import SourceRefusee, lire_registre
-from repreneuria.donnees.pilote.importation import importer, proposer_colonnes, supprimer
+from repreneuria.donnees.externe.client import ClientExterne
+from repreneuria.donnees.externe.registre import lire_registre
+from repreneuria.donnees.pilote.importation import (
+    dossier_du_pilote,
+    importer,
+    proposer_colonnes,
+    supprimer,
+)
+from repreneuria.donnees.pilote.pseudonymes import Pseudonymes
+from repreneuria.donnees.pilote.tables import DossierPilote
 from repreneuria.donnees.reel.cessions import lister_annonces
 from repreneuria.donnees.reel.comptes import lire_comptes
 from repreneuria.donnees.reel.entreprises import lire_fiche, lister_pairs
@@ -46,12 +55,14 @@ from repreneuria.donnees.synthetique.generation import (
 from repreneuria.donnees.synthetique.profil import lire_profil
 from repreneuria.donnees.systemes.correspondance import TypeExport
 from repreneuria.donnees.systemes.lecture import Lecture
+from repreneuria.erreurs_cli import erreurs_lisibles
 
 app = typer.Typer(no_args_is_help=True, help="Reprise de PME et transformation par l'IA.")
 app_bdd = typer.Typer(no_args_is_help=True, help="Base de données.")
 app.add_typer(app_bdd, name="bdd")
 app_organisation = typer.Typer(no_args_is_help=True, help="Ontologie d'une entreprise.")
 app.add_typer(app_organisation, name="organisation")
+app.add_typer(cli_ontologie.app, name="ontologie")
 app_valeur = typer.Typer(no_args_is_help=True, help="Valeur des tâches.")
 app.add_typer(app_valeur, name="valeur")
 app_scenario = typer.Typer(no_args_is_help=True, help="Simulation du MOIC.")
@@ -90,32 +101,10 @@ def principal(
 
 
 @contextmanager
-def _erreurs_lisibles() -> Iterator[None]:
-    """Une erreur attendue s'affiche en clair, sans trace Python."""
-    try:
-        yield
-    except (
-        bdd.ConfigurationManquante,
-        ErreurModele,
-        ErreurSource,
-        module_screening.LeviersNonValides,
-        SourceRefusee,
-        ValueError,
-        LookupError,
-        OSError,
-    ) as erreur:
-        typer.echo(f"Erreur : {erreur}", err=True)
-        raise typer.Exit(1) from erreur
-    except SQLAlchemyError as erreur:
-        typer.echo(f"Erreur de base de données : {str(erreur).splitlines()[0]}", err=True)
-        raise typer.Exit(1) from erreur
-
-
-@contextmanager
 def _depot(entreprise_id: UUID) -> Iterator[Depot]:
     moteur = bdd.creer_moteur()
     try:
-        with _erreurs_lisibles(), bdd.ouvrir_session(moteur) as session:
+        with erreurs_lisibles(), bdd.ouvrir_session(moteur) as session:
             depot = Depot(session, entreprise_id)
             depot.entreprise()
             yield depot
@@ -140,7 +129,7 @@ def _euros(montant: float) -> str:
 @app_bdd.command("migrer")
 def bdd_migrer() -> None:
     """Applique les migrations à la base désignée par DATABASE_URL."""
-    with _erreurs_lisibles():
+    with erreurs_lisibles():
         bdd.migrer()
     typer.echo("Migrations appliquées.")
 
@@ -148,7 +137,7 @@ def bdd_migrer() -> None:
 @app_organisation.command("charger")
 def organisation_charger(fichier: Path) -> None:
     """Charge une entreprise décrite en YAML et affiche son identifiant."""
-    with _erreurs_lisibles():
+    with erreurs_lisibles():
         moteur = bdd.creer_moteur()
         with bdd.ouvrir_session(moteur) as session:
             identifiant = charger(session, lire_fichier(fichier))
@@ -259,7 +248,7 @@ def externe_sources() -> None:
 @app_donnees.command("entreprise")
 def donnees_entreprise(siren: str) -> None:
     """Affiche la fiche publique d'une entreprise et ses annonces légales marquantes."""
-    with _erreurs_lisibles():
+    with erreurs_lisibles():
         client = ClientExterne(lire_registre(), CACHE)
         fiche = lire_fiche(client, siren)
         annonces = lister_annonces(
@@ -279,7 +268,7 @@ def donnees_entreprise(siren: str) -> None:
 @app_donnees.command("comptes")
 def donnees_comptes(siren: str) -> None:
     """Affiche les 3 derniers comptes annuels publics d'une entreprise."""
-    with _erreurs_lisibles():
+    with erreurs_lisibles():
         exercices = lire_comptes(ClientExterne(lire_registre(), CACHE), siren)
     typer.echo(f"{'':<50}" + "".join(f"{c.cloture!s:>16}" for c in exercices))
     libelles = {x.numero_pcg: x.libelle for c in reversed(exercices) for x in c.lignes}
@@ -291,7 +280,7 @@ def donnees_comptes(siren: str) -> None:
 @app_donnees.command("pairs")
 def donnees_pairs(code_naf: str) -> None:
     """Situe les entreprises actives de 100 à 249 salariés d'un code d'activité."""
-    with _erreurs_lisibles():
+    with erreurs_lisibles():
         client = ClientExterne(lire_registre(), CACHE)
         pairs = lister_pairs(client, code_naf)
         depuis = date(date.today().year - 3, 1, 1)
@@ -308,7 +297,7 @@ def donnees_pairs(code_naf: str) -> None:
 @app_donnees.command("referentiels")
 def donnees_referentiels() -> None:
     """Charge les tâches de référence O*NET."""
-    with _erreurs_lisibles():
+    with erreurs_lisibles():
         moteur = bdd.creer_moteur()
         with bdd.ouvrir_session(moteur) as session:
             nombre = charger_onet(session, ClientExterne(lire_registre(), CACHE))
@@ -326,7 +315,7 @@ def _dossier_de_test(nom: str) -> Path:
 @app_donnees.command("generer")
 def donnees_generer(nom: str) -> None:
     """Régénère les données synthétiques d'une entreprise de test, à graine fixe."""
-    with _erreurs_lisibles():
+    with erreurs_lisibles():
         nombre = generer(_dossier_de_test(nom))
     typer.echo(f"{nombre} fichiers écrits dans {DONNEES_TEST / nom}")
 
@@ -334,7 +323,7 @@ def donnees_generer(nom: str) -> None:
 @app_donnees.command("charger")
 def donnees_charger(nom: str) -> None:
     """Charge en base les comptes, exports et documents d'une entreprise de test."""
-    with _erreurs_lisibles():
+    with erreurs_lisibles():
         moteur = bdd.creer_moteur()
         with bdd.ouvrir_session(moteur) as session:
             identifiant, lectures, documents = charger_entreprise_de_test(
@@ -355,7 +344,7 @@ def pilote_nouvelle_cle() -> None:
 @app_pilote.command("proposer")
 def pilote_proposer(code: str, fichier: str, type_export: TypeExport) -> None:
     """Fait proposer par le modèle la correspondance d'un export, à relire et à valider."""
-    with _erreurs_lisibles():
+    with erreurs_lisibles():
         client = ClientModele.depuis_environnement(lambda _: None)
         colonnes = proposer_colonnes(client, RACINE_PILOTES, code, fichier, type_export)
     export = {"fichier": fichier, "type": type_export, "colonnes": colonnes}
@@ -368,7 +357,7 @@ def pilote_importer(
     code: str, auteur: Annotated[str, typer.Option(help="Qui réalise l'import.")]
 ) -> None:
     """Importe les exports décrits dans pilotes/<code>/correspondance.yaml."""
-    with _erreurs_lisibles():
+    with erreurs_lisibles():
         moteur = bdd.creer_moteur()
         with bdd.ouvrir_session(moteur) as session:
             rapport = importer(session, RACINE_PILOTES, code, auteur)
@@ -379,6 +368,31 @@ def pilote_importer(
         typer.echo(f"À vérifier — {ecart}")
 
 
+@app_pilote.command("documents")
+def pilote_documents(code: str) -> None:
+    """Range les documents, entretiens et questionnaire du pilote, noms masqués."""
+    with erreurs_lisibles():
+        dossier = dossier_du_pilote(RACINE_PILOTES, code)
+        moteur = bdd.creer_moteur()
+        with bdd.ouvrir_session(moteur) as session:
+            pilote = session.scalars(select(DossierPilote).where(DossierPilote.code == code)).one()
+            depot = Depot(session, pilote.entreprise_id)
+            noms = Pseudonymes(dossier)
+            nombre, refus = ingerer(session, depot, dossier / "documents", noms)
+            if (dossier / QUESTIONNAIRE).is_file():
+                roles = ranger_questionnaire(session, depot, dossier / QUESTIONNAIRE)
+                typer.echo(f"Questionnaire : {roles} rôles")
+            noms.enregistrer()
+        moteur.dispose()
+    typer.echo(f"{nombre} documents rangés, noms masqués")
+    for x in refus:
+        typer.echo(f"Refusé : {x}")
+    typer.echo(
+        "Relire quelques documents masqués avant de lancer un modèle : aucun masquage "
+        "automatique n'est sûr à 100 %."
+    )
+
+
 @app_pilote.command("supprimer")
 def pilote_supprimer(code: str) -> None:
     """Efface définitivement un pilote, en base et sur disque, après confirmation."""
@@ -386,7 +400,7 @@ def pilote_supprimer(code: str) -> None:
     if typer.prompt("Retaper le code du pilote pour confirmer") != code:
         typer.echo("Rien n'a été effacé.")
         raise typer.Exit(1)
-    with _erreurs_lisibles():
+    with erreurs_lisibles():
         moteur = bdd.creer_moteur()
         with bdd.ouvrir_session(moteur) as session:
             supprimer(session, RACINE_PILOTES, code)
@@ -430,7 +444,7 @@ def screening(
         )
         if valeur is not None
     }
-    with _erreurs_lisibles():
+    with erreurs_lisibles():
         client = ClientExterne(lire_registre(), CACHE, confidentiel=confidentiel)
         fiche, mesures = None, None
         if cible.replace(" ", "").isdigit():

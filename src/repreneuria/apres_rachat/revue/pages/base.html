@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titre %}Revue{% endblock %} — {{ entreprise.nom }}</title>
+<style>
+:root { color-scheme: light dark; --fond:#fff; --texte:#1d2433; --doux:#5b6577; --trait:#d9dee7; --accent:#1f5fbf; --alerte:#a33a00; --bande:#f4f6fa; }
+@media (prefers-color-scheme: dark) { :root { --fond:#151922; --texte:#e6e9f0; --doux:#a3adbf; --trait:#333b4b; --accent:#8ab4ff; --alerte:#ffb086; --bande:#1d2330; } }
+* { box-sizing: border-box; }
+body { margin:0; font:16px/1.5 system-ui, sans-serif; background:var(--fond); color:var(--texte); }
+header { border-bottom:1px solid var(--trait); padding:.75rem 1.25rem; display:flex; flex-wrap:wrap; gap:.5rem 1.25rem; align-items:baseline; }
+header strong { margin-right:auto; }
+main { max-width:72rem; margin:0 auto; padding:1.25rem; }
+a { color:var(--accent); }
+h1 { font-size:1.5rem; margin:.25rem 0 1rem; } h2 { font-size:1.125rem; margin:2rem 0 .5rem; }
+table { border-collapse:collapse; width:100%; } .large { overflow-x:auto; }
+th, td { text-align:left; padding:.5rem .6rem; border-bottom:1px solid var(--trait); vertical-align:top; }
+th { font-weight:600; color:var(--doux); font-size:.875rem; } .n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+form.ligne { display:flex; flex-wrap:wrap; gap:.6rem; align-items:end; background:var(--bande); padding:.75rem; border-radius:6px; margin:0 0 1rem; }
+label { display:grid; gap:.2rem; font-size:.875rem; color:var(--doux); }
+input, select, textarea, button { font:inherit; color:var(--texte); background:var(--fond); border:1px solid var(--trait); border-radius:5px; padding:.4rem .55rem; min-height:2.5rem; }
+button { cursor:pointer; } button.principal { background:var(--accent); color:var(--fond); border-color:var(--accent); }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.champs { display:grid; grid-template-columns:repeat(auto-fit,minmax(15rem,1fr)); gap:.75rem; margin-bottom:1rem; }
+.actions { display:flex; gap:.6rem; flex-wrap:wrap; } .doux { color:var(--doux); } .alerte { color:var(--alerte); }
+blockquote { margin:.35rem 0; padding-left:.75rem; border-left:3px solid var(--trait); }
+pre { white-space:pre-wrap; font:inherit; background:var(--bande); padding:1rem; border-radius:6px; } mark { background:#ffe08a; color:#1d2433; }
+ul.arbre, ul.arbre ul { list-style:none; padding-left:1.25rem; } ul.arbre { padding-left:0; }
+</style>
+</head>
+<body>
+<header>
+<strong>{{ entreprise.nom }}</strong>
+<a href="{{ base }}/">À revoir</a>
+<a href="{{ base }}/contradictions">Contradictions</a>
+<a href="{{ base }}/organisation">Organisation</a>
+<a href="{{ base }}/controle">Contrôle</a>
+<a href="{{ base }}/journal">Journal</a>
+</header>
+<main>
+{% if message %}<p role="status"><strong>{{ message }}</strong></p>{% endif %}
+{% block corps %}{% endblock %}
+</main>
+</body>
+</html>

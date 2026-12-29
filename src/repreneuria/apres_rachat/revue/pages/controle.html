@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block titre %}Contrôle{% endblock %}
+{% block corps %}
+<h1>Contrôle de cohérence</h1>
+{% for nom, ecarts in controles %}<h2>{{ nom }}</h2>{% if ecarts %}<ul>{% for e in ecarts %}<li class="alerte">{{ e }}</li>{% endfor %}</ul>{% else %}<p>Le temps fait 100 % par rôle et les coûts retombent sur les comptes.</p>{% endif %}{% endfor %}
+{% for nom, liste in manques.items() %}<h2>{{ nom }} ({{ liste|length }})</h2><p>{{ liste|join(" ; ") }}</p>{% endfor %}
+{% endblock %}

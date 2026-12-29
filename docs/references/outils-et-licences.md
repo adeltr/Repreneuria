@@ -21,6 +21,9 @@ Le système se construit sans les outils complémentaires. Chacun est évalué e
 | pg8000 | `tlocke/pg8000` | BSD 3 clauses | Pilote PostgreSQL. Remplace `psycopg`, sous LGPL | E0 |
 | pyarrow | `apache/arrow` | Apache 2.0 | Lecture partielle du fichier des comptes annuels | E2 |
 | openpyxl | `openpyxl/openpyxl` | MIT | Lecture des exports Excel | E2 |
+| pypdf | `py-pdf/pypdf` | BSD 3 clauses | Texte des documents PDF | E4 |
+| python-docx | `python-openxml/python-docx` | MIT | Texte des documents Word | E4 |
+| Jinja2 | `pallets/jinja` | BSD 3 clauses | Pages de la revue humaine | E4 |
 | cryptography | `pyca/cryptography` | Apache 2.0 ou BSD | Chiffrement de la table des noms d'un pilote | E2 |
 | Keycloak | `keycloak/keycloak` | Apache 2.0 d'après mes informations, à relire | Service d'identité | E9 |
 
