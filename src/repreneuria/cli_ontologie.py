@@ -22,6 +22,7 @@ from repreneuria.apres_rachat.ingestion.lecture import ENTRETIENS
 from repreneuria.apres_rachat.ingestion.masque import AnnuaireEphemere, Masque
 from repreneuria.apres_rachat.questionnaire import modele_vierge
 from repreneuria.apres_rachat.revue.app import creer_app
+from repreneuria.apres_rachat.revue.essai import relire
 from repreneuria.apres_rachat.systemes import grille_donnees, mesures_de_dependance
 from repreneuria.apres_rachat.tables import Observation
 from repreneuria.avant_rachat import dependance
@@ -47,12 +48,12 @@ RACINE_PILOTES = Path("pilotes")
 Cible = Annotated[str, typer.Argument(help="Code d'un pilote, ou nom d'une entreprise de test.")]
 
 
-def _est_de_test(cible: str) -> bool:
+def est_de_test(cible: str) -> bool:
     return cible.isidentifier() and (DONNEES_TEST / cible / "profil.yaml").is_file()
 
 
 def _trouver(session: Session, cible: str) -> UUID | None:
-    if _est_de_test(cible):
+    if est_de_test(cible):
         fiche = lire_profil(DONNEES_TEST / cible / "profil.yaml").entreprise
         # Une entreprise de test peut être chargée plusieurs fois : la dernière remplie compte.
         requete = (
@@ -68,7 +69,7 @@ def _trouver(session: Session, cible: str) -> UUID | None:
 
 
 @contextmanager
-def _ouvrir(cible: str) -> Iterator[tuple[Session, Depot]]:
+def ouvrir_entreprise(cible: str) -> Iterator[tuple[Session, Depot]]:
     with erreurs_lisibles():
         moteur = bdd.creer_moteur()
         try:
@@ -91,13 +92,13 @@ def remplir(
     ] = None,
 ) -> None:
     """Propose les faits de l'ontologie. Peut être relancé après un arrêt."""
-    if enregistrer_reponses and not _est_de_test(cible):
+    if enregistrer_reponses and not est_de_test(cible):
         raise typer.BadParameter("Réservé à une entreprise de test : les réponses la citent.")
     with erreurs_lisibles():
         moteur = bdd.creer_moteur()
         with Session(moteur) as session:
             identifiant = _trouver(session, cible)
-            if _est_de_test(cible) and (
+            if est_de_test(cible) and (
                 identifiant is None or Depot(session, identifiant).lister(Tache)
             ):
                 identifiant, _, _ = charger_entreprise_de_test(session, DONNEES_TEST / cible)
@@ -107,7 +108,7 @@ def remplir(
             depot = Depot(session, identifiant)
             annuaire = (
                 AnnuaireEphemere()
-                if _est_de_test(cible)
+                if est_de_test(cible)
                 else Pseudonymes(dossier_du_pilote(RACINE_PILOTES, cible))
             )
             client = ClientModele.depuis_environnement(JournalAppels(session, depot))
@@ -136,7 +137,7 @@ def _compter(faits: dict[str, int]) -> str:
 @app.command("revoir")
 def revoir(cible: Cible, port: Annotated[int, typer.Option(min=1024, max=65535)] = 8000) -> None:
     """Ouvre la revue humaine sur cette machine seulement."""
-    with _ouvrir(cible) as (_, depot):
+    with ouvrir_entreprise(cible) as (_, depot):
         identifiant = depot.entreprise_id
     typer.echo(f"Revue ouverte : http://localhost:{port} (Ctrl+C pour arrêter)")
     uvicorn.run(
@@ -147,7 +148,7 @@ def revoir(cible: Cible, port: Annotated[int, typer.Option(min=1024, max=65535)]
 @app.command("plan")
 def plan(cible: Cible) -> None:
     """Propose qui interroger. À valider par le responsable côté entreprise."""
-    with _ouvrir(cible) as (_, depot):
+    with ouvrir_entreprise(cible) as (_, depot):
         roles = depot.lister(Role, ["propose", "valide"])
         if not roles:
             raise LookupError("Aucun rôle : lancer d'abord `ontologie remplir`")
@@ -185,12 +186,12 @@ def _taches_connues(depot: Depot, role: str) -> tuple[str, ...]:
 @app.command("entretien")
 def entretien(cible: Cible, role: Annotated[str, typer.Option(help="Intitulé exact.")]) -> None:
     """Mène un entretien à l'écran, une question à la fois, et le range avec les documents."""
-    with _ouvrir(cible) as (session, depot):
+    with ouvrir_entreprise(cible) as (session, depot):
         outils = vocabulaire_actif(depot.entreprise().secteur).extension.outils
         guide = Guide(role=role, taches_connues=_taches_connues(depot, role), outils=outils)
         annuaire = (
             AnnuaireEphemere()
-            if _est_de_test(cible)
+            if est_de_test(cible)
             else Pseudonymes(dossier_du_pilote(RACINE_PILOTES, cible))
         )
         texte = transcrire(role, mener(guide, lambda question: str(typer.prompt(question))))
@@ -218,7 +219,7 @@ def entretien(cible: Cible, role: Annotated[str, typer.Option(help="Intitulé ex
 @app.command("questionnaire")
 def questionnaire(cible: Cible, sortie: Annotated[Path, typer.Option()]) -> None:
     """Écrit un formulaire de répartition du temps par rôle, avec les tâches connues."""
-    with _ouvrir(cible) as (_, depot):
+    with ouvrir_entreprise(cible) as (_, depot):
         sortie.mkdir(parents=True, exist_ok=True)
         roles = depot.lister(Role, ["propose", "valide"])
         for r in roles:
@@ -231,7 +232,7 @@ def questionnaire(cible: Cible, sortie: Annotated[Path, typer.Option()]) -> None
 @app.command("dependance")
 def score_de_dependance(cible: Cible) -> None:
     """Refait le score de dépendance avec les données de l'entreprise."""
-    with _ouvrir(cible) as (session, depot):
+    with ouvrir_entreprise(cible) as (session, depot):
         resultat = dependance.evaluer(
             mesures_de_dependance(session, depot), 0, 0, parametres_screening()
         )
@@ -244,12 +245,23 @@ def score_de_dependance(cible: Cible) -> None:
 NoteSur3 = Annotated[int, typer.Option(min=0, max=3)]
 
 
+@app.command("relire-essai")
+def relire_essai(cible: Cible) -> None:
+    """Simule la relecture humaine d'une entreprise de test, d'après sa vérité terrain."""
+    if not est_de_test(cible):
+        raise typer.BadParameter("Réservé à une entreprise de test : un pilote se relit vraiment.")
+    with ouvrir_entreprise(cible) as (session, depot):
+        verite = json.loads((DONNEES_TEST / cible / "verite.json").read_text("utf-8"))
+        nombre = relire(session, depot, verite)
+    typer.echo(f"{nombre} tâches validées par une relecture simulée")
+
+
 @app.command("moat-donnees")
 def moat_donnees(
     cible: Cible, exclusivite: NoteSur3, utilite_ia: NoteSur3, droits: NoteSur3
 ) -> None:
     """Note le MOAT de données. Trois critères se lisent dans les exports, trois se jugent."""
-    with _ouvrir(cible) as (session, depot):
+    with ouvrir_entreprise(cible) as (session, depot):
         grille = grille_donnees(session, depot, exclusivite, utilite_ia, droits)
     if grille is None:
         typer.echo("Aucune vente exportée : rien à noter")
@@ -308,10 +320,10 @@ def rendre_evaluation(e: Evaluation) -> str:
 @app.command("evaluer")
 def noter(cible: Cible) -> None:
     """Note l'ontologie proposée face à la vérité terrain d'une entreprise de test."""
-    if not _est_de_test(cible):
+    if not est_de_test(cible):
         raise typer.BadParameter("Seule une entreprise de test a une vérité terrain.")
     dossier = DONNEES_TEST / cible
-    with _ouvrir(cible) as (_, depot):
+    with ouvrir_entreprise(cible) as (_, depot):
         verite = json.loads((dossier / "verite.json").read_text("utf-8"))
         texte = rendre_evaluation(evaluer(depot, verite))
     (dossier / "rapports").mkdir(exist_ok=True)

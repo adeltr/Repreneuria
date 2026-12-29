@@ -1,0 +1,16 @@
+# Notes de MOAT que l'analyste poserait après la data room de `negoce`. Hypothèses de test.
+- type: couts_de_changement
+  note: 2
+  justification: 98 % du chiffre d'affaires vient de clients qui commandent au moins six mois par an
+- type: donnees
+  note: 2
+  justification: onze ans de prix et de commandes par client, dans une base alimentée chaque jour
+- type: emplacement
+  note: 2
+  justification: deux dépôts, dont un seul avec sa propre flotte de livraison
+- type: savoir_faire
+  note: 1
+  justification: calcul des prix maîtrisé par une seule personne, sans règle écrite
+- type: echelle
+  note: 0
+  justification: marge d'EBITDA sous la médiane des pairs

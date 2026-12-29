@@ -19,6 +19,10 @@ def fois(valeur: float) -> str:
     return f"{valeur:.2f}".replace(".", ",") + "x"
 
 
+def etp(valeur: float) -> str:
+    return f"{valeur:.1f}".replace(".", ",").removesuffix(",0")
+
+
 def _nombres(objet: Any) -> Iterator[float]:
     if isinstance(objet, bool):
         return

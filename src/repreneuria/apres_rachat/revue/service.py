@@ -3,20 +3,23 @@
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any, Literal, cast
+from typing import Any, Literal, cast, get_args
 from uuid import UUID
 
 from sqlalchemy.orm import Session
 
 from repreneuria.apres_rachat.tables import Contradiction, Observation
+from repreneuria.avant_rachat.moats import TypeMoat
 from repreneuria.coeur.organisation.depot import Depot, RegleOntologie
 from repreneuria.coeur.organisation.tables import (
     Affectation,
+    Capacite,
     Compte,
     Fait,
     Indicateur,
     JeuDeDonnees,
     JournalValidation,
+    Moat,
     Outil,
     Personne,
     Processus,
@@ -25,21 +28,34 @@ from repreneuria.coeur.organisation.tables import (
     TacheOutil,
     Unite,
 )
+from repreneuria.coeur.organisation.valeurs import VoieCapture
 from repreneuria.coeur.organisation.valorisation import donnees_de_valeur
 from repreneuria.coeur.valeur.controle import ecarts_de_comptes, ecarts_de_temps
 from repreneuria.coeur.valeur.cout import DonneesIncompletes, couts_des_taches
 from repreneuria.coeur.valeur.parametres import parametres_de_depart
+from repreneuria.design_orga.tables import NotationTache, Service, TypeAgent
+from repreneuria.design_orga.taches import appliquer
 
-TypeFait = Literal[
-    "role", "tache", "personne", "unite", "processus", "outil", "jeu_de_donnees", "indicateur",
-    "compte",
-]  # fmt: skip
 TABLES: Mapping[str, type[Fait]] = {
     t.__tablename__: t
-    for t in (Role, Tache, Personne, Unite, Processus, Outil, JeuDeDonnees, Indicateur, Compte)
+    for t in (
+        Role,
+        Tache,
+        NotationTache,
+        Capacite,
+        Moat,
+        Personne,
+        Unite,
+        Processus,
+        Outil,
+        JeuDeDonnees,
+        Indicateur,
+        Compte,
+    )
 }
 NOMS: Mapping[str, str] = {
-    "role": "Rôle", "tache": "Tâche", "personne": "Personne", "unite": "Unité",
+    "role": "Rôle", "tache": "Tâche", "notation_tache": "Notation d'une tâche",
+    "capacite": "Capacité", "moat": "MOAT", "personne": "Personne", "unite": "Unité",
     "processus": "Processus", "outil": "Outil", "jeu_de_donnees": "Jeu de données",
     "indicateur": "Indicateur", "compte": "Compte",
 }  # fmt: skip
@@ -61,6 +77,27 @@ CHAMPS: Mapping[str, tuple[tuple[str, str, str], ...]] = {
         ("compte_id", "Compte", "compte"),
         ("frequence_an", "Fois par an, pour tout le rôle", "nombre"),
         ("duree_min", "Durée d'une fois (minutes)", "nombre"),
+    ),
+    "notation_tache": (
+        ("entrees", "Entrées", "choix:structurees,semi_structurees,non_structurees"),
+        ("regles", "Règles", "choix:explicites,implicites,jugement"),
+        ("nature", "Nature", "choix:information,relation,physique"),
+        ("tolerance_erreur", "Tolérance à l'erreur", "choix:forte,moyenne,nulle"),
+        ("donnees_disponibles", "Données disponibles", "choix:oui,partiellement,non"),
+        ("type_agent", "Type d'agent", "choix:" + ",".join(get_args(TypeAgent))),
+        ("service", "Service", "choix:" + ",".join(get_args(Service))),
+        ("voie_capture", "Voie de capture", "choix:" + ",".join(get_args(VoieCapture))),
+        ("capture_confirmee", "Je confirme cette voie", "oui_non"),
+    ),
+    "capacite": (
+        ("nom", "Nom", "texte"),
+        ("classe", "Classe", "choix:differenciante,necessaire,support"),
+        ("moat_id", "MOAT qui la fonde", "moat"),
+    ),
+    "moat": (
+        ("type", "Type", "choix:" + ",".join(get_args(TypeMoat))),
+        ("note", "Note, de 0 à 3", "entier"),
+        ("justification", "Justification", "texte"),
     ),
     "personne": (
         ("pseudonyme", "Pseudonyme", "texte"),
@@ -103,11 +140,14 @@ CHAMPS: Mapping[str, tuple[tuple[str, str, str], ...]] = {
 }  # fmt: skip
 OBLIGATOIRES = {
     "intitule", "effectif", "libelle", "pseudonyme", "nom", "valeur", "unite", "periode",
-    "numero_pcg", "montant", "exercice",
+    "numero_pcg", "montant", "exercice", "entrees", "regles", "nature", "tolerance_erreur",
+    "donnees_disponibles", "voie_capture", "note", "justification",
 }  # fmt: skip
 
 
 def titre(fait: Fait) -> str:
+    if isinstance(fait, Moat):
+        return f"{fait.type.replace('_', ' ').capitalize()}, noté {fait.note}"
     for champ in ("intitule", "libelle", "nom", "pseudonyme"):
         if valeur := getattr(fait, champ, None):
             numero = f"{fait.numero_pcg} " if isinstance(fait, Compte) else ""
@@ -122,10 +162,11 @@ class Element:
     fait: Fait
     impact: float  # euros par an que ce fait engage
     unite_id: UUID | None
+    nom: str | None = None
 
     @property
     def titre(self) -> str:
-        return titre(self.fait)
+        return self.nom or titre(self.fait)
 
 
 class Revue:
@@ -145,6 +186,7 @@ class Revue:
         roles = {r.id: r for r in self.depot.lister(Role)}
         cout = {i: r.effectif * (r.cout_charge_moyen_an or 0) for i, r in roles.items()}
         personnes = {p.id: p for p in self.depot.lister(Personne)}
+        taches = {t.id: t for t in self.depot.lister(Tache)}
         par_tache: dict[UUID, float] = defaultdict(float)
         for a in self.depot.lister(Affectation, ["propose", "valide"]):
             if a.role_id in roles and a.role_id is not None:
@@ -156,12 +198,17 @@ class Revue:
                 )
 
         def decrire(nom: str, fait: Fait) -> Element:
-            impact, unite = 0.0, None
+            impact, unite, nom_tache = 0.0, None, None
             if isinstance(fait, Role):
                 impact, unite = cout[fait.id], fait.unite_id
             elif isinstance(fait, Tache):
                 impact = par_tache[fait.id]
                 unite = roles[fait.role_id].unite_id if fait.role_id in roles else None
+            elif isinstance(fait, NotationTache):
+                impact, tache = par_tache[fait.tache_id], taches.get(fait.tache_id)
+                nom_tache = tache.libelle if tache else None
+                if tache and tache.role_id in roles:
+                    unite = roles[tache.role_id].unite_id
             elif isinstance(fait, Personne):
                 impact = fait.cout_charge_an or 0
                 unite = roles[fait.role_id].unite_id if fait.role_id in roles else None
@@ -170,7 +217,7 @@ class Revue:
                 unite = fait.id
             elif isinstance(fait, Compte):
                 impact = abs(fait.montant)
-            return Element(type=nom, fait=fait, impact=impact, unite_id=unite)
+            return Element(type=nom, fait=fait, impact=impact, unite_id=unite, nom=nom_tache)
 
         elements = [
             decrire(nom, fait)
@@ -216,6 +263,11 @@ class Revue:
     def valider(self, fait: Fait, auteur: str) -> None:
         for x in (fait, *self._lies(fait)):
             self.depot.valider(x, auteur)
+        self._appliquer(fait, auteur)
+
+    def _appliquer(self, fait: Fait, auteur: str) -> None:
+        if isinstance(fait, NotationTache):
+            appliquer(self.depot, fait, auteur)
 
     def rejeter(self, fait: Fait, auteur: str) -> None:
         lies: Sequence[Fait] = (
@@ -233,6 +285,7 @@ class Revue:
             self.depot.valider(fait, auteur)
         for x in self._lies(fait):
             self.depot.valider(x, auteur)
+        self._appliquer(fait, auteur)
 
     def corriger_temps(self, tache: Tache, part: float, auteur: str) -> None:
         """Part du temps du rôle, de 0 à 1. Zéro retire la tâche du temps du rôle."""
@@ -272,7 +325,7 @@ class Revue:
             auteur,
         )
 
-    def ajouter(self, fait: Fait, auteur: str) -> Fait:
+    def ajouter[T: Fait](self, fait: T, auteur: str) -> T:
         """Saisie humaine : elle naît validée, au nom de son auteur."""
         fait.source, fait.statut = "saisie", "propose"
         self.depot.ajouter(fait)

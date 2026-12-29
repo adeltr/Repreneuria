@@ -107,6 +107,8 @@ def lire_champs(
         if valeur is None and nom in sv.OBLIGATOIRES:
             raise ValueError(f"« {libelle} » est obligatoire")
         champs[nom] = valeur
+    if champs.get("capture_confirmee", False) is None:
+        champs["capture_confirmee"] = False
     if type_fait == "personne" and champs.get("est_personne_cle", False) is None:
         champs["est_personne_cle"] = False
     return champs

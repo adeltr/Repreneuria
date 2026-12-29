@@ -57,6 +57,9 @@ def test_rien_d_oublie_ni_de_trop_gros() -> None:
     a_la_main |= {"rapports/screening.json", "rapports/screening.md"}
     # Réponses d'un vrai modèle et notes d'E4, contrôlées dans tests/apres_rachat.
     a_la_main |= {"reponses_modele.json", "rapports/ontologie.md"}
+    # E5 : notes de MOAT de l'analyste, réponses du modèle et dossier de design.
+    a_la_main |= {"moats.yaml", "reponses_design.json"} & fichiers
+    a_la_main |= {f for f in fichiers if f.startswith("rapports/design/")}
     assert fichiers == a_la_main | set(fabriquer(NEGOCE))
     assert max(p.stat().st_size for p in NEGOCE.rglob("*") if p.is_file()) < 5_000_000
     assert 40 <= sum(f.startswith("documents/") for f in fichiers) <= 60

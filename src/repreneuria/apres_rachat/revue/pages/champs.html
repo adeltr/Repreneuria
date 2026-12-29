@@ -1,6 +1,7 @@
 {% macro champ(nom, libelle, nature, valeur, choix, obligatoire) %}
 <label>{{ libelle }}
 {% if nature == "oui_non" %}<select name="{{ nom }}"><option value="">Inconnu</option><option value="oui" {{ "selected" if valeur is true }}>Oui</option><option value="non" {{ "selected" if valeur is false }}>Non</option></select>
+{% elif nature.startswith("choix:") %}<select name="{{ nom }}" {{ "required" if obligatoire }}><option value="">—</option>{% for x in nature[6:].split(",") %}<option value="{{ x }}" {{ "selected" if x == valeur }}>{{ x|replace("_", " ") }}</option>{% endfor %}</select>
 {% elif nature in choix %}<select name="{{ nom }}" {{ "required" if obligatoire }}><option value="">—</option>{% for id, texte in choix[nature] %}<option value="{{ id }}" {{ "selected" if id == valeur }}>{{ texte }}</option>{% endfor %}</select>
 {% elif nature in ("nombre", "entier") %}<input name="{{ nom }}" inputmode="decimal" value="{{ valeur|saisie }}" {{ "required" if obligatoire }}>
 {% else %}<input name="{{ nom }}" value="{{ valeur if valeur is not none else '' }}" {{ "required" if obligatoire }}>{% endif %}
