@@ -113,7 +113,7 @@ def estimer(
             )
         )
         for s in SCENARIOS:
-            libere = moyenne * parametres.part_liberee[mode][s] * p.taux_capture_prudent
+            libere = moyenne * parametres.part_liberee[mode][s] * p.taux_capture_prudent[s]
             brut[s] += masse_salariale * part * libere
     return PotentielIA(
         masse_salariale=masse_salariale,

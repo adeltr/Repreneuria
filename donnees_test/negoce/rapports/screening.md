@@ -6,8 +6,8 @@ Chaque chiffre est **calculé** (tiré des données), **estimé** (issu d'une hy
 
 ## 1. Synthèse
 
-- MOIC central de 2,28x, au-dessus de l'objectif de 2,00x ; de 1,90x à 2,78x selon les scénarios.
-- Sans aucun gain IA, le MOIC central est de 1,82x : l'IA en apporte 0,46x, à titre d'hypothèse.
+- MOIC central de 1,73x, en dessous de l'objectif de 2,00x ; de 1,39x à 2,39x selon les scénarios.
+- Sans aucun gain IA, le MOIC central est de 1,53x : l'IA en apporte 0,20x, à titre d'hypothèse.
 - 60 % du score de dépendance repose sur des valeurs par défaut : la data room peut changer ce résultat.
 
 **Forces**
@@ -114,8 +114,8 @@ Marge exposée par an : 306 k€ dans le scénario central, de 102 k€ à 510 k
 
 | Par an (estimé) | bas | central | haut |
 |---|---|---|---|
-| Gain capté, avant coûts | 389 k€ | 505 k€ | 621 k€ |
-| Gain net | 234 k€ | 354 k€ | 497 k€ |
+| Gain capté, avant coûts | 97 k€ | 253 k€ | 621 k€ |
+| Gain net | 58 k€ | 177 k€ | 497 k€ |
 
 | Métier | Part de la masse salariale | Note moyenne | Mode |
 |---|---|---|---|
@@ -137,30 +137,30 @@ Calculé par le moteur de scénarios. Leviers validés pour simulation par essai
 
 |  | bas | central | haut |
 |---|---|---|---|
-| **MOIC** | **1,90x** | **2,28x** | **2,78x** |
-| EBITDA à la sortie | 1 169 k€ | 1 621 k€ | 2 178 k€ |
+| **MOIC** | **1,39x** | **1,73x** | **2,39x** |
+| EBITDA à la sortie | 1 008 k€ | 1 442 k€ | 2 178 k€ |
 | Croissance annuelle | -1,7 % | 0,3 % | 2,3 % |
 
-Hypothèses de l'analyste : entrée à 5,00x l'EBITDA, sortie à 5,00x, dette de 3 872 k€ à 5,0 %, détention de 5 ans. Prix des titres : 6 722 k€, dette nette publiée déduite. Fonds propres investis : 3 872 k€. Flux annuel estimé : 928 k€.
+Hypothèses de l'analyste : entrée à 6,00x l'EBITDA, sortie à 6,00x, dette de 3 872 k€ à 5,0 %, détention de 5 ans. Prix des titres : 8 271 k€, dette nette publiée déduite. Fonds propres investis : 5 422 k€. Flux annuel estimé : 928 k€.
 
 **D'où vient le MOIC central**
 
 | Source | Apport |
 |---|---|
 | Mise de départ | 1,00x |
-| Désendettement | 1,20x |
+| Désendettement | 0,86x |
 | Croissance | 0,00x |
 | Variation du multiple | 0,00x |
-| Gain IA | 0,46x |
-| Perte liée à la dépendance | -0,38x |
+| Gain IA | 0,20x |
+| Perte liée à la dépendance | -0,33x |
 
 **Sensibilité** : MOIC selon le prix payé et la part du potentiel IA réellement captée.
 
 | Multiple d'entrée | IA captée à 0 % | IA captée à 50 % | IA captée à 100 % |
 |---|---|---|---|
-| 4,00x | 3,03x | 3,42x | 3,80x |
-| 5,00x | 1,82x | 2,05x | 2,28x |
-| 6,00x | 1,30x | 1,46x | 1,63x |
+| 5,00x | 2,14x | 2,28x | 2,42x |
+| 6,00x | 1,53x | 1,63x | 1,73x |
+| 7,00x | 1,19x | 1,27x | 1,35x |
 
 ## 9. À confirmer en data room
 

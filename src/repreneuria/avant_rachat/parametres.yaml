@@ -1,7 +1,9 @@
 # Paramètres du screening. Valeurs de départ, sans validation sur un cas réel.
 
 # Potentiel IA (modèle de valeur, section 4)
-taux_capture_prudent: 0.40
+# Bas : ordre de grandeur des économistes prudents (Acemoglu, 2024 : 0,7 % de productivité en
+# dix ans). Haut : ancienne valeur unique, proche des études de potentiel technique.
+taux_capture_prudent: {bas: 0.10, central: 0.20, haut: 0.40}
 # Part du gain brut absorbée par les modèles, la supervision et les outils
 part_cout_fonctionnement: {bas: 0.40, central: 0.30, haut: 0.20}
 
@@ -14,9 +16,14 @@ concentration_maximale: 0.50
 taux_de_perte: 0.30
 # Part de la marge brute exposée au départ d'une personne clé. Paramètre le moins fondé.
 part_exposee: {bas: 0.25, central: 0.15, haut: 0.05}
+# Perte maximale, en part de l'EBITDA : décote la plus forte citée par des évaluateurs de PME
+perte_maximale_sur_ebitda: 0.40
 
 # Hypothèses financières par défaut, à poser par l'analyste
-multiple: 5.0
+# Entrée des LBO de moins de 50 M€ : 6,2x (France Invest / EY, 65 opérations, 2019-2024)
+multiple: 6.0
+# En dessous de cette marge d'EBITDA, un multiple ne dit plus rien de la valeur
+marge_minimale: 0.02
 dette_sur_ebitda: 2.5
 duree: 5
 taux_interet: 0.05

@@ -6,6 +6,7 @@ from uuid import UUID
 
 from repreneuria.avant_rachat.dependance import Dependance
 from repreneuria.avant_rachat.finance import AnalyseFinanciere
+from repreneuria.avant_rachat.format import taux
 from repreneuria.avant_rachat.parametres import ParametresScreening
 from repreneuria.avant_rachat.potentiel import PotentielIA
 from repreneuria.coeur.domaine.modeles import (
@@ -186,6 +187,13 @@ def calculer(
     dernier = finance.dernier
     if finance.ebitda_retraite <= 0:
         raise SimulationImpossible("EBITDA nul ou négatif : un multiple d'EBITDA n'a pas de sens")
+    if finance.ebitda_retraite < p.marge_minimale * dernier.chiffre_affaires:
+        raise SimulationImpossible(
+            f"EBITDA inférieur à {taux(p.marge_minimale, 0)} du chiffre d'affaires : "
+            "un multiple n'en dit pas la valeur"
+        )
+    if finance.ebitda_retraite * h.multiple_entree <= dernier.dette_nette:
+        raise SimulationImpossible("La dette nette dépasse le prix : les titres ne valent rien")
     if h.dette >= finance.ebitda_retraite * h.multiple_entree:
         raise SimulationImpossible("La dette couvre tout le prix : aucun fonds propre investi")
     flux = flux_annuel(finance, h, p)
@@ -209,9 +217,9 @@ def calculer(
         },
     )
 
-    def croissance(taux: float) -> dict[str, float]:
+    def croissance(rythme: float) -> dict[str, float]:
         # Même rythme pour les charges : aucun gain de marge supposé par la croissance.
-        return {"REVENUE_GROWTH": taux, "OPEX_GROWTH": taux}
+        return {"REVENUE_GROWTH": rythme, "OPEX_GROWTH": rythme}
 
     par_scenario = {
         s: _jouer(metriques, leviers[s], croissance(h.croissance[s])) for s in SCENARIOS

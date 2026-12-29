@@ -56,7 +56,9 @@ class Dependance(Modele):
     perte: dict[NomScenario, float]  # marge perdue par an
 
 
-def evaluer(mesures: MesuresDependance, marge_exposee: float, p: ParametresScreening) -> Dependance:
+def evaluer(
+    mesures: MesuresDependance, marge_exposee: float, ebitda: float, p: ParametresScreening
+) -> Dependance:
     m = mesures
     degres: dict[Critere, float | None] = {
         "concentration": None
@@ -90,7 +92,10 @@ def evaluer(mesures: MesuresDependance, marge_exposee: float, p: ParametresScree
         lignes=tuple(lignes),
         part_par_defaut=sum(x.poids for x in lignes if x.etat == "a_confirmer") / 100,
         perte={
-            s: max(0.0, marge_exposee) * p.part_exposee[s] * score / 100 * p.taux_de_perte
+            s: min(
+                max(0.0, marge_exposee) * p.part_exposee[s] * score / 100 * p.taux_de_perte,
+                max(0.0, ebitda) * p.perte_maximale_sur_ebitda,
+            )
             for s in SCENARIOS
         },
     )

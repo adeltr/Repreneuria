@@ -103,6 +103,18 @@ def test_comptes_confidentiels_simplifies_ou_absents(tmp_path: Path) -> None:
             lire_comptes(depot.client, siren)
 
 
+def test_depot_sans_compte_de_resultat(tmp_path: Path) -> None:
+    bilan_seul = {"DL": 300, "EE": 900}
+    depot = Depot(
+        tmp_path,
+        [
+            ("000000001", date(2024, 12, 31), "C", "Public", bilan_seul),
+            ("000000001", date(2023, 12, 31), "C", "Public", LIASSE),
+        ],
+    )
+    assert [c.cloture.year for c in lire_comptes(depot.client, "000000001")] == [2023]
+
+
 def test_un_total_qui_ne_correspond_pas_est_refuse(tmp_path: Path) -> None:
     with pytest.raises(ErreurSource, match="GF vaut 2000"):
         lire_comptes(Depot(tmp_path, lignes(GF=2000)).client, "000000001")

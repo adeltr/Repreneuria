@@ -8,7 +8,7 @@ import yaml
 from pydantic import Field, model_validator
 
 from repreneuria.coeur.domaine.modeles import Modele
-from repreneuria.coeur.valeur.parametres import CoutScenarios, Part
+from repreneuria.coeur.valeur.parametres import CoutScenarios, Part, PartScenarios
 
 
 class PoidsDependance(Modele):
@@ -27,14 +27,16 @@ class PoidsDependance(Modele):
 
 
 class ParametresScreening(Modele):
-    taux_capture_prudent: Part
+    taux_capture_prudent: PartScenarios
     part_cout_fonctionnement: CoutScenarios
     poids_dependance: PoidsDependance
     degre_par_defaut: Part
     concentration_maximale: float = Field(gt=0, le=1)
     taux_de_perte: Part
     part_exposee: CoutScenarios
+    perte_maximale_sur_ebitda: Part
     multiple: float = Field(gt=0)
+    marge_minimale: Part
     dette_sur_ebitda: float = Field(ge=0)
     duree: int = Field(ge=1)
     taux_interet: Part

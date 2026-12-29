@@ -34,6 +34,7 @@ class Exercice(Modele):
     capitaux_propres: float | None
     dette_nette: float
     liquidites: float
+    participations: float
     stocks: float
     clients: float
     fournisseurs: float
@@ -116,6 +117,7 @@ def lire_exercice(comptes: ComptesAnnuels) -> Exercice:
         capitaux_propres=m("10") if comptes.present("10") else None,
         dette_nette=somme(DETTES) - somme(LIQUIDITES),
         liquidites=somme(LIQUIDITES),
+        participations=m("26") + m("267"),
         stocks=somme(STOCKS),
         clients=m("411"),
         fournisseurs=m("401"),
@@ -160,6 +162,12 @@ def _alertes(exercices: Sequence[Exercice], source: str, lu_le: date, mois: int)
             "Dette nette supérieure à 4 fois l'EBITDA",
             dernier.dette_nette / dernier.ebitda,
             "ratio",
+        )
+    if dernier.participations > 0.2 * max(dernier.capitaux_propres or 0, 1):
+        ajouter(
+            "Filiales importantes : ces comptes ne montrent pas le groupe. Participations",
+            dernier.participations,
+            "euros",
         )
     charges_par_mois = (dernier.consommations + dernier.charges_exploitation) / 12
     if dernier.liquidites < 0.25 * charges_par_mois:
@@ -217,6 +225,17 @@ def analyser(
         croissance_annuelle=_croissance(exercices),
         alertes=tuple(_alertes(exercices, source, lu_le, anciennete_maximale_mois)),
         source=source,
+    )
+
+
+def ebitda_normatif(montant: float, comptes: Sequence[ComptesAnnuels]) -> Retraitement:
+    """Remplace l'EBITDA publié par celui d'une année normale, posé par l'analyste."""
+    publie = lire_exercice(max(comptes, key=lambda c: c.cloture)).ebitda
+    return Retraitement(
+        libelle="Passage à l'EBITDA normatif",
+        montant=montant - publie,
+        justification="Posé par l'analyste : année normale, hors creux ou pic d'activité",
+        etat="estime",
     )
 
 

@@ -20,6 +20,7 @@ Le code avance étape par étape ; l'avancement est suivi dans `docs/GIT.md`.
 | [`docs/references/reprise-valuecreation.md`](docs/references/reprise-valuecreation.md) | Ce qui est repris de `Valuecreation` et porté en Python, les quatre invariants, socle et extensions par secteur |
 | [`docs/references/design-organisationnel.md`](docs/references/design-organisationnel.md) | Méthode de design organisationnel |
 | [`docs/references/modele-de-valeur.md`](docs/references/modele-de-valeur.md) | Formules : automatisabilité, valeur des tâches, leviers, dépendance aux personnes clés, MOATs |
+| [`docs/references/validation-experts.md`](docs/references/validation-experts.md) | Le screening confronté à des rachats réels, à un rapport d'expert et à des études : ce qui tient, ce qui a été corrigé |
 | [`docs/references/agents.md`](docs/references/agents.md) | Les huit types d'agents, où ils agissent, quel type pour quel service, comment ils créent de la valeur |
 | [`docs/references/intelligence-externe.md`](docs/references/intelligence-externe.md) | API publiques : registre des sources, analyses avant rachat, usage par les agents |
 | [`docs/references/outils-et-licences.md`](docs/references/outils-et-licences.md) | Outils retenus et écartés, licences vérifiées, sources de données |
@@ -86,7 +87,7 @@ La commande affiche un identifiant, à passer à `valeur calculer` puis à `scen
 uv run repreneuria screening <siren> --valide-par "<qui>"
 ```
 
-Le rapport est écrit dans `rapports/<siren>/`, ignoré par git. Sans `--valide-par`, la commande montre les leviers et refuse de simuler. `--multiple-entree`, `--dette` et `--duree` posent les hypothèses ; `--confidentiel` n'interroge que des sources officielles.
+Le rapport est écrit dans `rapports/<siren>/`, ignoré par git. Sans `--valide-par`, la commande montre les leviers et refuse de simuler. `--multiple-entree`, `--dette`, `--duree` et `--ebitda-normatif` posent les hypothèses ; `--confidentiel` n'interroge que des sources officielles.
 
 ## Importer une PME pilote
 

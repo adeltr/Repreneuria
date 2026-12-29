@@ -186,13 +186,18 @@ def _valeur(constat: Constat) -> str:
 
 
 def _verdict(
-    moic: simulation.ResultatMoic | None, impossible: str | None, vise: float, defaut: float
+    moic: simulation.ResultatMoic | None,
+    impossible: str | None,
+    vise: float,
+    defaut: float,
+    capitaux: float | None,
 ) -> list[str]:
     if moic is None:
         return [
             f"MOIC non calculable. {impossible}.",
-            "Ce dossier relève du redressement, pas d'un rachat à un multiple d'EBITDA.",
-            "Les autres sections restent valables.",
+            "Un expert partirait de l'actif net et d'un EBITDA normatif, celui d'une année normale"
+            + (f". Capitaux propres publiés : {k_euros(capitaux)}." if capitaux else "."),
+            "Relancer avec --ebitda-normatif pour simuler ce cas. Le reste est valable.",
         ]
     central = moic.moic["central"]
     place = "au-dessus" if central >= vise else "en dessous"
@@ -253,7 +258,9 @@ def evaluer(
     # marge brute surestimerait ce que l'entreprise perd avec un client.
     dernier = finance.dernier
     exposee = dernier.marge_brute if cible.secteur == "distribution" else dernier.valeur_ajoutee
-    dependance = dep.evaluer(mesures or dep.MesuresDependance(), exposee, p)
+    dependance = dep.evaluer(
+        mesures or dep.MesuresDependance(), exposee, finance.ebitda_retraite, p
+    )
     ia = potentiel.estimer(finance.dernier.personnel, cible.secteur, parametres, p)
 
     h = simulation.hypotheses_par_defaut(finance, pairs.croissance_mediane if pairs else None, p)
@@ -283,7 +290,11 @@ def evaluer(
     return Screening(
         cible=cible,
         etabli_le=lu_le,
-        verdict=tuple(_verdict(moic, impossible, p.moic_vise, dependance.part_par_defaut)),
+        verdict=tuple(
+            _verdict(
+                moic, impossible, p.moic_vise, dependance.part_par_defaut, dernier.capitaux_propres
+            )
+        ),
         forces=tuple(forces[:5]),
         risques=tuple(risques[:5]),
         chiffres_cles=tuple(_chiffres_cles(finance)),

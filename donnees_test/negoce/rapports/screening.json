@@ -7,8 +7,8 @@
  },
  "etabli_le": "2026-12-29",
  "verdict": [
-  "MOIC central de 2,28x, au-dessus de l'objectif de 2,00x ; de 1,90x à 2,78x selon les scénarios.",
-  "Sans aucun gain IA, le MOIC central est de 1,82x : l'IA en apporte 0,46x, à titre d'hypothèse.",
+  "MOIC central de 1,73x, en dessous de l'objectif de 2,00x ; de 1,39x à 2,39x selon les scénarios.",
+  "Sans aucun gain IA, le MOIC central est de 1,53x : l'IA en apporte 0,20x, à titre d'hypothèse.",
   "60 % du score de dépendance repose sur des valeurs par défaut : la data room peut changer ce résultat."
  ],
  "forces": [
@@ -200,6 +200,7 @@
     "capitaux_propres": 5984000.0,
     "dette_nette": 1023000.0,
     "liquidites": 3000.0,
+    "participations": 0.0,
     "stocks": 2628000.0,
     "clients": 11575000.0,
     "fournisseurs": 6544000.0
@@ -219,6 +220,7 @@
     "capitaux_propres": 5504000.0,
     "dette_nette": 2860000.0,
     "liquidites": 2000.0,
+    "participations": 0.0,
     "stocks": 2840000.0,
     "clients": 11755000.0,
     "fournisseurs": 6153000.0
@@ -238,6 +240,7 @@
     "capitaux_propres": 5615000.0,
     "dette_nette": 1040000.0,
     "liquidites": 4000.0,
+    "participations": 0.0,
     "stocks": 2792000.0,
     "clients": 10409000.0,
     "fournisseurs": 5625000.0
@@ -539,13 +542,13 @@
    }
   ],
   "gain_brut": {
-   "bas": 389376.69481969014,
-   "central": 505168.0143274373,
+   "bas": 97344.17370492253,
+   "central": 252584.00716371866,
    "haut": 620959.3338351845
   },
   "gain_net": {
-   "bas": 233626.01689181407,
-   "central": 353617.6100292061,
+   "bas": 58406.50422295352,
+   "central": 176808.80501460304,
    "haut": 496767.4670681476
   },
   "notes_relues": false,
@@ -553,8 +556,8 @@
  },
  "moic": {
   "hypotheses": {
-   "multiple_entree": 5.0,
-   "multiple_sortie": 5.0,
+   "multiple_entree": 6.0,
+   "multiple_sortie": 6.0,
    "dette": 3872500.0,
    "duree": 5,
    "taux_interet": 0.05,
@@ -565,19 +568,19 @@
    }
   },
   "flux_annuel": 928031.25,
-  "prix_des_titres": 6722000.0,
-  "fonds_propres": 3872500.0,
+  "prix_des_titres": 8271000.0,
+  "fonds_propres": 5421500.0,
   "ebitda_sortie": {
-   "bas": 1168535.7484518904,
-   "central": 1621147.6033662073,
+   "bas": 1007686.9949885625,
+   "central": 1441643.307065107,
    "haut": 2178218.053634258
   },
   "moic": {
-   "bas": 1.8998132950032967,
-   "central": 2.2815458426070454,
-   "haut": 2.7796402999036744
+   "bas": 1.3945347620717863,
+   "central": 1.7300393066596675,
+   "haut": 2.3872314147396914
   },
-  "moic_sans_ia": 1.818009893475731,
+  "moic_sans_ia": 1.531381042746246,
   "decomposition": [
    {
     "libelle": "Mise de départ",
@@ -585,11 +588,11 @@
    },
    {
     "libelle": "Désendettement",
-    "moic": 1.1982327307940608
+    "moic": 0.8558805219957577
    },
    {
     "libelle": "Croissance",
-    "moic": 0.000338564226915139
+    "moic": 0.004597612217683622
    },
    {
     "libelle": "Variation du multiple",
@@ -597,58 +600,58 @@
    },
    {
     "libelle": "Gain IA",
-    "moic": 0.4635359491313138
+    "moic": 0.19865826391342134
    },
    {
     "libelle": "Perte liée à la dépendance",
-    "moic": -0.3805614015452443
+    "moic": -0.3290970914671951
    }
   ],
   "sensibilite": [
    {
-    "multiple_entree": 4.0,
-    "part_du_potentiel_ia": 0.0,
-    "moic": 3.0300164891262185
-   },
-   {
-    "multiple_entree": 4.0,
-    "part_du_potentiel_ia": 0.5,
-    "moic": 3.4162964467356485
-   },
-   {
-    "multiple_entree": 4.0,
-    "part_du_potentiel_ia": 1.0,
-    "moic": 3.8025764043450754
-   },
-   {
     "multiple_entree": 5.0,
     "part_du_potentiel_ia": 0.0,
-    "moic": 1.818009893475731
+    "moic": 2.1439334598447446
    },
    {
     "multiple_entree": 5.0,
     "part_du_potentiel_ia": 0.5,
-    "moic": 2.049777868041389
+    "moic": 2.2829942445841382
    },
    {
     "multiple_entree": 5.0,
     "part_du_potentiel_ia": 1.0,
-    "moic": 2.2815458426070454
+    "moic": 2.4220550293235346
    },
    {
     "multiple_entree": 6.0,
     "part_du_potentiel_ia": 0.0,
-    "moic": 1.2985784953398078
+    "moic": 1.531381042746246
    },
    {
     "multiple_entree": 6.0,
     "part_du_potentiel_ia": 0.5,
-    "moic": 1.4641270486009923
+    "moic": 1.6307101747029558
    },
    {
     "multiple_entree": 6.0,
     "part_du_potentiel_ia": 1.0,
-    "moic": 1.6296756018621752
+    "moic": 1.7300393066596675
+   },
+   {
+    "multiple_entree": 7.0,
+    "part_du_potentiel_ia": 0.0,
+    "moic": 1.1910741443581914
+   },
+   {
+    "multiple_entree": 7.0,
+    "part_du_potentiel_ia": 0.5,
+    "moic": 1.2683301358800767
+   },
+   {
+    "multiple_entree": 7.0,
+    "part_du_potentiel_ia": 1.0,
+    "moic": 1.3455861274019636
    }
   ],
   "leviers": [
@@ -659,7 +662,7 @@
     "mecanisme": "Temps libéré par des agents dans les fonctions de l'entreprise",
     "categorie": "COST_OPS",
     "code_metrique": "OPEX",
-    "delta_attendu": -353617.6100292061,
+    "delta_attendu": -176808.80501460304,
     "type_delta": "absolute",
     "delai_impact_jours": 365,
     "effort": "eleve",

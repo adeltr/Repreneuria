@@ -15,6 +15,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from repreneuria import __version__
 from repreneuria.avant_rachat import screening as module_screening
 from repreneuria.avant_rachat.dependance import mesurer_ventes
+from repreneuria.avant_rachat.finance import ebitda_normatif as normatif
 from repreneuria.avant_rachat.rapport import rediger_synthese, rendre
 from repreneuria.coeur import bdd
 from repreneuria.coeur.domaine.modeles import Hypothese, Levier, LevierDeScenario, Scenario
@@ -404,6 +405,9 @@ def screening(
     multiple_sortie: Annotated[float | None, typer.Option(min=0.1)] = None,
     dette: Annotated[float | None, typer.Option(min=0, help="Dette de rachat, en euros.")] = None,
     duree: Annotated[int | None, typer.Option(min=1, max=15)] = None,
+    ebitda_normatif: Annotated[
+        float | None, typer.Option(help="EBITDA d'une année normale, en euros.")
+    ] = None,
     confidentiel: Annotated[
         bool, typer.Option(help="Cible en négociation : sources officielles seulement.")
     ] = False,
@@ -457,6 +461,7 @@ def screening(
             fiche=fiche,
             mesures=mesures,
             ajustements=ajustements,
+            retraitements=[normatif(ebitda_normatif, exercices)] if ebitda_normatif else [],
         )
         if redaction_modele:
             modele = ClientModele.depuis_environnement(lambda _: None)

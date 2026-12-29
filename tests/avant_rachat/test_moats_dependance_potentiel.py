@@ -94,13 +94,15 @@ def test_indices_releves_par_le_modele_et_verifies() -> None:
 
 
 def test_dependance_par_defaut() -> None:
-    d = dep.evaluer(dep.MesuresDependance(), 1_000_000, P)
+    d = dep.evaluer(dep.MesuresDependance(), 1_000_000, 200_000, P)
     assert d.score == pytest.approx(70)
     assert d.part_par_defaut == 1
     # 1 000 000 x 0,15 x 0,70 x 0,30
     assert d.perte["central"] == pytest.approx(31_500)
     assert d.perte["bas"] > d.perte["central"] > d.perte["haut"]
     assert len(dep.questions(d)) == 6
+    # Jamais plus de 40 % de l'EBITDA
+    assert dep.evaluer(dep.MesuresDependance(), 1_000_000, 50_000, P).perte["bas"] == 20_000
 
 
 def test_dependance_mesuree() -> None:
@@ -112,7 +114,7 @@ def test_dependance_mesuree() -> None:
         part_taches_a_personne_unique=0.3,
         part_fonctions_avec_second=1,
     )
-    d = dep.evaluer(mesures, 1_000_000, P)
+    d = dep.evaluer(mesures, 1_000_000, 200_000, P)
     # 25 x 0,25/0,50 + 25 x 0,2 + 15 x 0,2 + 15 x 0,6 + 10 x 0,3 + 10 x 0
     assert d.score == pytest.approx(32.5)
     assert (d.part_par_defaut, dep.questions(d)) == (0, [])
@@ -141,9 +143,9 @@ def test_potentiel_calcule_a_la_main() -> None:
         }
     )
     ia = estimer(1_000_000, "inconnu", parametres_de_depart(), P, ref)
-    # Comptabilité : 250 000 x 1 x 0,725 x 0,40. Dépôt : métier physique, rien.
-    assert ia.gain_brut["central"] == pytest.approx(72_500)
-    assert ia.gain_net["central"] == pytest.approx(50_750)  # 30 % de coûts
+    # Comptabilité : 250 000 x 1 x 0,725 x 0,20. Dépôt : métier physique, rien.
+    assert ia.gain_brut["central"] == pytest.approx(36_250)
+    assert ia.gain_net["central"] == pytest.approx(25_375)  # 30 % de coûts
     assert [m.mode for m in ia.metiers] == ["automatise", "humain"]
 
 

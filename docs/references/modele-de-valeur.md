@@ -104,7 +104,7 @@ potentiel(secteur) = Σ_metier part_masse_salariale(metier) × a_moyen(metier) �
 
 - La répartition de la masse salariale par métier vient d'un profil de secteur (ROME, O\*NET), ajusté avec ce que la data room donne.
 - `a_moyen(metier)` est la moyenne des notes des tâches de référence du métier.
-- `taux_capture_prudent` : 40 % par défaut avant rachat.
+- `taux_capture_prudent` : 10 %, 20 % ou 40 % avant rachat, selon le scénario. Ancienne valeur unique : 40 %, trop optimiste (voir `docs/references/validation-experts.md`).
 - Un métier dont la moitié des tâches ou plus sont physiques ne libère rien.
 - Le gain net retire 20 % à 40 % pour les modèles, la supervision et les outils.
 - Les notes des tâches et la répartition par métier sont dans `src/repreneuria/avant_rachat/metiers.yaml`, au statut `propose` tant que le porteur du projet ne les a pas relues.
@@ -171,6 +171,8 @@ Hors distribution, la valeur ajoutée remplace la marge brute : matières et sou
 `part_exposee` : 15 % par défaut dans le scénario central, 25 % dans le bas et 5 % dans le haut. Un critère sans donnée compte pour 70 % de ses points.
 
 `taux_de_perte` : 30 % par défaut. C'est le paramètre le moins fondé du modèle ; il doit être ajusté par le repreneur dossier par dossier.
+
+La perte ne dépasse jamais 40 % de l'EBITDA.
 
 ## 7. MOATs
 

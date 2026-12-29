@@ -11,6 +11,8 @@ from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
 from repreneuria.avant_rachat import screening as sc
+from repreneuria.avant_rachat.dependance import MesuresDependance
+from repreneuria.avant_rachat.finance import ebitda_normatif
 from repreneuria.avant_rachat.format import nombres_inconnus
 from repreneuria.avant_rachat.intelligence import Intelligence
 from repreneuria.avant_rachat.rapport import rediger_synthese, rendre
@@ -31,6 +33,12 @@ VIDE = Intelligence(situation=(), marche_local=(), signaux=(), conjoncture=(), p
 
 def evaluer(analyste: str | None = "analyste", **champs: Any) -> sc.Screening:
     exercices = champs.pop("exercices", TROIS_ANS)
+    # Multiple de 5, pour des calculs à la main plus simples
+    champs["ajustements"] = {
+        "multiple_entree": 5,
+        "multiple_sortie": 5,
+        **champs.get("ajustements", {}),
+    }
     return sc.evaluer(CIBLE, exercices, "essai", VIDE, JOUR, analyste, **champs)
 
 
@@ -101,15 +109,46 @@ def test_ebitda_negatif() -> None:
     assert "Non calculable" in rendre(s)
 
 
+def test_marge_trop_faible_pour_un_multiple() -> None:
+    """Cas Ober : un EBITDA presque nul donnait un MOIC flatteur, porté par la seule IA."""
+    faible = comptes(n641=205_000, n10=900_000)  # EBITDA de 15 000, soit 1,5 %
+    s = evaluer(exercices=[faible])
+    assert s.moic is None
+    assert "inférieur à 2 % du chiffre d'affaires" in s.verdict[0]
+    assert "Capitaux propres publiés : 900\u202fk€" in s.verdict[1].replace(" k€", "\u202fk€")
+    normal = evaluer(exercices=[faible], retraitements=[ebitda_normatif(90_000, [faible])])
+    assert normal.finance.ebitda_retraite == pytest.approx(90_000)
+    assert normal.moic is not None
+
+
+def test_dette_superieure_au_prix() -> None:
+    s = evaluer(exercices=[comptes(n164=700_000)])
+    assert s.moic is None
+    assert "les titres ne valent rien" in s.verdict[0]
+
+
+def test_filiales_signalees() -> None:
+    s = evaluer(exercices=[comptes(n26=150_000)])
+    assert any("ne montrent pas le groupe" in r for r in s.risques)
+
+
 def test_prix_peu_credible() -> None:
     s = evaluer(exercices=[comptes(n10=900_000)])
-    assert "Prix peu crédible" in s.risques[0]
+    assert any("Prix peu crédible" in r for r in s.risques)
 
 
 def test_these_qui_ne_tient_que_par_l_ia() -> None:
     # EBITDA de 50 000, entièrement absorbé par les investissements : aucun désendettement
-    faible = comptes(n61=50_000, n641=240_000, n6811=50_000)
-    s = evaluer(exercices=[faible], ajustements={"dette": 0})
+    faible = comptes(n607=380_000, n61=50_000, n641=440_000, n6811=50_000)
+    mesures = MesuresDependance(
+        part_trois_premiers_clients=0.1,
+        part_suivie_par_une_personne=0.2,
+        part_recurrente=0.8,
+        part_processus_ecrits=0.8,
+        part_taches_a_personne_unique=0.2,
+        part_fonctions_avec_second=0.8,
+    )
+    s = evaluer(exercices=[faible], mesures=mesures, ajustements={"dette": 0})
     assert s.moic is not None
     assert s.moic.moic_sans_ia < 1 <= s.moic.moic["central"]
     assert any("Sans gain IA, le capital est perdu" in x for x in s.risques)

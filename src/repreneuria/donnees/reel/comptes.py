@@ -56,6 +56,8 @@ AUTRES = {
     "HN": ("12", "Résultat net"),
 }
 BILAN = {
+    "CU": ("26", "Participations"),
+    "BB": ("267", "Créances rattachées à des participations"),
     "DL": ("10", "Capitaux propres"),
     "DS": ("161", "Emprunts obligataires convertibles"),
     "DT": ("163", "Autres emprunts obligataires"),
@@ -146,7 +148,10 @@ def lire_comptes(client: ClientExterne, siren: str, exercices: int = 3) -> list[
     publics = {
         x["date_cloture_exercice"]: x
         for x in lignes
-        if x["type_bilan"] == "C" and x["confidentiality"] == "Public"
+        if x["type_bilan"] == "C"
+        and x["confidentiality"] == "Public"
+        # Quelques dépôts n'ont que le bilan : sans compte de résultat, rien à analyser.
+        and {"FL", "GF"} <= {case for case, _ in x["liasse"]}
     }
     if not publics:
         raise ErreurSource(f"Aucun compte complet et public pour le SIREN {siren}")
