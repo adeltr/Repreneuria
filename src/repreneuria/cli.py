@@ -1,15 +1,38 @@
 """Ligne de commande `repreneuria`."""
 
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
 from typing import Annotated
+from uuid import UUID
 
 import typer
+from sqlalchemy.exc import SQLAlchemyError
 
 from repreneuria import __version__
 from repreneuria.coeur import bdd
+from repreneuria.coeur.domaine.modeles import Hypothese, Levier, LevierDeScenario, Scenario
+from repreneuria.coeur.moteur.scenario import simuler
+from repreneuria.coeur.organisation.chargement import charger, lire_fichier
+from repreneuria.coeur.organisation.depot import Depot
+from repreneuria.coeur.organisation.tables import Tache
+from repreneuria.coeur.organisation.valeurs import VoieCapture
+from repreneuria.coeur.organisation.valorisation import donnees_de_valeur, metriques_du_gabarit
+from repreneuria.coeur.valeur.parametres import SCENARIOS, parametres_de_depart
+from repreneuria.coeur.valeur.valeur import valoriser
+from repreneuria.coeur.valeur.vers_leviers import leviers_des_taches
 
 app = typer.Typer(no_args_is_help=True, help="Reprise de PME et transformation par l'IA.")
 app_bdd = typer.Typer(no_args_is_help=True, help="Base de données.")
 app.add_typer(app_bdd, name="bdd")
+app_organisation = typer.Typer(no_args_is_help=True, help="Ontologie d'une entreprise.")
+app.add_typer(app_organisation, name="organisation")
+app_valeur = typer.Typer(no_args_is_help=True, help="Valeur des tâches.")
+app.add_typer(app_valeur, name="valeur")
+app_scenario = typer.Typer(no_args_is_help=True, help="Simulation du MOIC.")
+app.add_typer(app_scenario, name="scenario")
+
+LIMITE_LEVIERS = "Limite : les leviers sur une même métrique s'ajoutent, sans interaction."
 
 
 def _afficher_version(valeur: bool) -> None:
@@ -28,12 +51,139 @@ def principal(
     """Point d'entrée commun à toutes les commandes."""
 
 
+@contextmanager
+def _erreurs_lisibles() -> Iterator[None]:
+    """Une erreur attendue s'affiche en clair, sans trace Python."""
+    try:
+        yield
+    except (bdd.ConfigurationManquante, ValueError, LookupError, OSError) as erreur:
+        typer.echo(f"Erreur : {erreur}", err=True)
+        raise typer.Exit(1) from erreur
+    except SQLAlchemyError as erreur:
+        typer.echo(f"Erreur de base de données : {str(erreur).splitlines()[0]}", err=True)
+        raise typer.Exit(1) from erreur
+
+
+@contextmanager
+def _depot(entreprise_id: UUID) -> Iterator[Depot]:
+    moteur = bdd.creer_moteur()
+    try:
+        with _erreurs_lisibles(), bdd.ouvrir_session(moteur) as session:
+            depot = Depot(session, entreprise_id)
+            depot.entreprise()
+            yield depot
+    finally:
+        moteur.dispose()
+
+
+def _euros(montant: float) -> str:
+    return f"{montant:,.0f}".replace(",", " ")
+
+
 @app_bdd.command("migrer")
 def bdd_migrer() -> None:
     """Applique les migrations à la base désignée par DATABASE_URL."""
-    try:
+    with _erreurs_lisibles():
         bdd.migrer()
-    except bdd.ConfigurationManquante as erreur:
-        typer.echo(str(erreur), err=True)
-        raise typer.Exit(1) from erreur
     typer.echo("Migrations appliquées.")
+
+
+@app_organisation.command("charger")
+def organisation_charger(fichier: Path) -> None:
+    """Charge une entreprise décrite en YAML et affiche son identifiant."""
+    with _erreurs_lisibles():
+        moteur = bdd.creer_moteur()
+        with bdd.ouvrir_session(moteur) as session:
+            identifiant = charger(session, lire_fichier(fichier))
+        moteur.dispose()
+    typer.echo(identifiant)
+
+
+@app_organisation.command("confirmer-capture")
+def organisation_confirmer_capture(
+    entreprise_id: UUID,
+    tache_id: UUID,
+    voie: VoieCapture,
+    auteur: Annotated[str, typer.Option(help="Qui prend la décision.")],
+) -> None:
+    """Dit comment le temps libéré par une tâche devient du résultat."""
+    with _depot(entreprise_id) as depot:
+        depot.confirmer_capture(depot.obtenir(Tache, tache_id), voie, auteur)
+    typer.echo("Voie de capture confirmée.")
+
+
+@app_valeur.command("calculer")
+def valeur_calculer(
+    entreprise_id: UUID,
+    inclure_proposes: Annotated[
+        bool, typer.Option(help="Ajoute les faits non validés (estimation).")
+    ] = False,
+) -> None:
+    """Affiche la valeur nette par tâche en trois scénarios, puis les leviers produits."""
+    parametres = parametres_de_depart()
+    with _depot(entreprise_id) as depot:
+        valorisation = valoriser(donnees_de_valeur(depot, inclure_proposes), parametres)
+        duree = _duree(depot)
+        if valorisation.contient_non_valides:
+            typer.echo("ATTENTION : contient des faits non validés.\n")
+        colonnes = "".join(f"{s:>12}" for s in SCENARIOS)
+        typer.echo(f"{'Tâche':<38}{'Coût/an':>12}{'Note':>6} {'Mode':<11}{colonnes}")
+        for v in valorisation.taches:
+            note = "—" if v.note is None else f"{v.note:.2f}"
+            valeurs = "".join(f"{_euros(v.montants(s).valeur_nette):>12}" for s in SCENARIOS)
+            typer.echo(
+                f"{v.tache.libelle[:37]:<38}{_euros(v.cout_an):>12}{note:>6} "
+                f"{v.mode or 'à noter':<11}{valeurs}"
+            )
+        totaux = "".join(f"{_euros(valorisation.total(s)):>12}" for s in SCENARIOS)
+        typer.echo(f"{'Total (€/an)':<68}{totaux}")
+        typer.echo("\nLeviers du scénario central")
+        for levier in leviers_des_taches(valorisation, "central", duree, parametres):
+            typer.echo(
+                f"- [{levier.statut}] {levier.libelle} : "
+                f"{levier.code_metrique} {_euros(levier.delta_attendu)} €"
+            )
+
+
+def _duree(depot: Depot) -> float:
+    return next(
+        (m.valeur for m in metriques_du_gabarit(depot) if m.code == "HOLD_YEARS" and m.valeur), 0.0
+    )
+
+
+@app_scenario.command("simuler")
+def scenario_simuler(
+    entreprise_id: UUID,
+    multiple_sortie: Annotated[float | None, typer.Option(help="Hypothèse d'analyste.")] = None,
+    duree: Annotated[float | None, typer.Option(help="Durée de détention, en années.")] = None,
+) -> None:
+    """Calcule le MOIC par le moteur, sans levier puis avec les leviers validés."""
+    parametres = parametres_de_depart()
+    with _depot(entreprise_id) as depot:
+        metriques = metriques_du_gabarit(depot)
+        horizon = _duree(depot) if duree is None else duree
+        valorisation = valoriser(donnees_de_valeur(depot), parametres)
+        hypotheses = [Hypothese(code_metrique="HOLD_YEARS", valeur=horizon)]
+        if multiple_sortie is not None:
+            hypotheses.append(Hypothese(code_metrique="EXIT_MULTIPLE", valeur=multiple_sortie))
+
+        def moic(nom: str, leviers: list[Levier]) -> float:
+            scenario = Scenario(
+                id=nom,
+                leviers=tuple(
+                    LevierDeScenario(levier_id=x.id, delta=x.delta_attendu, type_delta=x.type_delta)
+                    for x in leviers
+                ),
+                hypotheses=tuple(hypotheses),
+            )
+            resultats = simuler(scenario, metriques, leviers)
+            return next(r.valeur for r in resultats if r.code_metrique == "MOIC")
+
+        typer.echo(f"{'sans levier':<14}MOIC {moic('sans levier', []):.3f}")
+        ecartes = 0
+        for nom in SCENARIOS:
+            tous = leviers_des_taches(valorisation, nom, horizon, parametres)
+            valides = [x for x in tous if x.statut == "valide"]
+            ecartes = len(tous) - len(valides)
+            typer.echo(f"{nom:<14}MOIC {moic(nom, valides):.3f} ({len(valides)} levier(s))")
+        typer.echo(f"{ecartes} levier(s) en hypothèse, non comptés. {LIMITE_LEVIERS}")

@@ -1,0 +1,40 @@
+# Valeurs de départ du modèle de valeur. Aucune n'est validée sur un cas réel :
+# elles se recalibrent par la mesure (E7.4). Source : docs/references/modele-de-valeur.md.
+tolerance_comptes: 0.02
+tolerance_temps: 0.001
+
+# Le coût des tâches internes se rapproche de la somme de ces comptes.
+comptes_personnel: ["641", "645"]
+metrique_par_prefixe: {"60": COGS, "61": OPEX, "62": OPEX, "64": OPEX}
+
+poids_automatisabilite:
+  structure_entrees: 0.20
+  regles: 0.20
+  donnees_disponibles: 0.20
+  tolerance_erreur: 0.15
+  part_relation: 0.15
+  part_physique: 0.10
+plafond_tache_physique: 0.2
+seuil_augmente: 0.35
+seuil_automatise: 0.70
+
+part_liberee:
+  humain: {bas: 0, central: 0, haut: 0}
+  augmente: {bas: 0.20, central: 0.30, haut: 0.40}
+  automatise: {bas: 0.60, central: 0.725, haut: 0.85}
+
+# Mêmes valeurs dans les trois scénarios : aucune mesure ne fonde encore une fourchette.
+taux_capture:
+  sous_traitance_evitee: {bas: 0.90, central: 0.90, haut: 0.90}
+  embauche_evitee: {bas: 0.70, central: 0.70, haut: 0.70}
+  depart_non_remplace: {bas: 0.70, central: 0.70, haut: 0.70}
+  reaffectation_vente: {bas: 0.30, central: 0.30, haut: 0.30}
+  confort: {bas: 0, central: 0, haut: 0}
+
+# Euros par exécution, si la tâche n'indique rien. Le scénario bas prend le coût le plus élevé.
+cout_modele_execution: {bas: 0.10, central: 0.05, haut: 0.02}
+
+# Part du gain annuel atteinte à la fin de l'année 1, 2, puis 3 et suivantes.
+montee_en_charge: [0.30, 0.70, 1.0]
+delai_impact_jours: 365
+effort_jours: {faible: 20, moyen: 60}

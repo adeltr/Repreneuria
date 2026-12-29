@@ -1,0 +1,400 @@
+# Entreprise d'essai, inventée et écrite à la main pour les tests du cœur (E1).
+# Masse salariale : 3 500 000 €, soit les comptes 641 et 645.
+entreprise: {nom: Entreprise d'essai, secteur: distribution, effectif: 82}
+
+moat:
+- {cle: prix, type: echelle_locale, note: 2, justification: Marge au-dessus de ses pairs}
+
+capacite:
+- {cle: prix, nom: Tenir un prix compétitif, niveau: 1, classe: differenciante, moat: prix}
+- {cle: servir, nom: Traiter les commandes sans erreur, niveau: 1, classe: necessaire}
+
+processus:
+- {cle: direction, nom: Diriger}
+- {cle: ventes, nom: Vendre}
+- {cle: prix, nom: Fixer les prix, capacite: prix}
+- {cle: commandes, nom: Traiter les commandes, capacite: servir}
+- {cle: achats, nom: Acheter}
+- {cle: logistique, nom: Stocker et livrer}
+- {cle: finances, nom: Gérer les finances}
+- {cle: personnel, nom: Gérer les personnes}
+- {cle: systemes, nom: Gérer les systèmes}
+- {cle: service, nom: Servir le client}
+
+compte:
+- {cle: "641", numero_pcg: "641", libelle: Rémunérations, montant: 2500000, exercice: 2025}
+- {cle: "645", numero_pcg: "645", libelle: Charges sociales, montant: 1000000, exercice: 2025}
+- {cle: "641-2024", numero_pcg: "641", libelle: Rémunérations, montant: 2400000, exercice: 2024}
+
+role:
+- {cle: direction, intitule: Direction générale, effectif: 1, cout_charge_moyen_an: 150000, heures_an: 1600}
+- {cle: commercial, intitule: Commercial itinérant, effectif: 10, cout_charge_moyen_an: 60000, heures_an: 1600}
+- {cle: assistanat, intitule: Assistanat commercial, effectif: 8, cout_charge_moyen_an: 38000, heures_an: 1600}
+- {cle: achats, intitule: Achats, effectif: 4, cout_charge_moyen_an: 50000, heures_an: 1600}
+- {cle: logistique, intitule: Préparation de commandes, effectif: 30, cout_charge_moyen_an: 34000, heures_an: 1600}
+- {cle: livraison, intitule: Livraison, effectif: 12, cout_charge_moyen_an: 35000, heures_an: 1600}
+- {cle: comptabilite, intitule: Comptabilité, effectif: 4, cout_charge_moyen_an: 45000, heures_an: 1600}
+- {cle: finance, intitule: Direction financière, effectif: 1, cout_charge_moyen_an: 110000, heures_an: 1600}
+- {cle: rh, intitule: Ressources humaines, effectif: 2, cout_charge_moyen_an: 44000, heures_an: 1600}
+- {cle: informatique, intitule: Informatique, effectif: 2, cout_charge_moyen_an: 55000, heures_an: 1600}
+- {cle: sav, intitule: Service client, effectif: 6, cout_charge_moyen_an: 37000, heures_an: 1600}
+- {cle: marketing, intitule: Marketing, effectif: 2, cout_charge_moyen_an: 48000, heures_an: 1600}
+
+personne:
+- {cle: direction, pseudonyme: P-1, role: direction, cout_charge_an: 150000, heures_an: 1600, est_personne_cle: true}
+- {cle: finance, pseudonyme: P-2, role: finance, cout_charge_an: 110000, heures_an: 1600, est_personne_cle: true}
+
+tache:
+- cle: "Piloter l'entreprise"
+  libelle: "Piloter l'entreprise"
+  processus: direction
+  role: direction
+  compte: "641"
+  frequence_an: 250
+  notes_automatisabilite: &jugement {structure_entrees: 0.5, regles: 0, donnees_disponibles: 0.5, tolerance_erreur: 0, part_relation: 0.5, part_physique: 1}
+- cle: "Suivre les grands comptes"
+  libelle: "Suivre les grands comptes"
+  processus: ventes
+  role: direction
+  compte: "641"
+  frequence_an: 300
+  notes_automatisabilite: &relation {structure_entrees: 0, regles: 0, donnees_disponibles: 0.5, tolerance_erreur: 0.5, part_relation: 0, part_physique: 1}
+- cle: "Arbitrer les achats"
+  libelle: "Arbitrer les achats"
+  processus: achats
+  role: direction
+  compte: "641"
+  frequence_an: 100
+  notes_automatisabilite: *jugement
+- cle: "Visiter les clients"
+  libelle: "Visiter les clients"
+  processus: ventes
+  role: commercial
+  compte: "641"
+  frequence_an: 6000
+  notes_automatisabilite: *relation
+- cle: "Négocier les prix"
+  libelle: "Négocier les prix"
+  processus: prix
+  role: commercial
+  compte: "641"
+  frequence_an: 4000
+  notes_automatisabilite: &facile {structure_entrees: 1, regles: 1, donnees_disponibles: 1, tolerance_erreur: 1, part_relation: 1, part_physique: 1}
+  voie_capture: embauche_evitee
+  capture_confirmee: true
+- cle: "Rédiger les devis"
+  libelle: "Rédiger les devis"
+  processus: ventes
+  role: commercial
+  compte: "641"
+  frequence_an: 9000
+  notes_automatisabilite: &courant {structure_entrees: 0.5, regles: 0.5, donnees_disponibles: 0.5, tolerance_erreur: 0.5, part_relation: 0.5, part_physique: 1}
+  voie_capture: reaffectation_vente
+  capture_confirmee: true
+- cle: "Rendre compte des visites"
+  libelle: "Rendre compte des visites"
+  processus: ventes
+  role: commercial
+  compte: "641"
+  frequence_an: 6000
+  notes_automatisabilite: *courant
+- cle: "Saisir les commandes"
+  libelle: "Saisir les commandes"
+  processus: commandes
+  role: assistanat
+  compte: "641"
+  frequence_an: 20000
+  notes_automatisabilite: &saisie {structure_entrees: 0.5, regles: 1, donnees_disponibles: 1, tolerance_erreur: 1, part_relation: 1, part_physique: 1}
+  voie_capture: depart_non_remplace
+  capture_confirmee: true
+  cout_outils_an: 2000
+  risque: 0.2
+  effort_jours: 20
+- cle: "Confirmer les délais"
+  libelle: "Confirmer les délais"
+  processus: commandes
+  role: assistanat
+  compte: "641"
+  frequence_an: 20000
+  notes_automatisabilite: *courant
+  voie_capture: depart_non_remplace
+- cle: "Relancer les devis"
+  libelle: "Relancer les devis"
+  processus: ventes
+  role: assistanat
+  compte: "641"
+  frequence_an: 9000
+  notes_automatisabilite: *courant
+- cle: "Mettre à jour les fiches clients"
+  libelle: "Mettre à jour les fiches clients"
+  processus: commandes
+  role: assistanat
+  compte: "641"
+  frequence_an: 3000
+  notes_automatisabilite: *saisie
+- cle: "Calculer les réapprovisionnements"
+  libelle: "Calculer les réapprovisionnements"
+  processus: achats
+  role: achats
+  compte: "641"
+  frequence_an: 5000
+  notes_automatisabilite: *saisie
+  voie_capture: embauche_evitee
+  capture_confirmee: true
+  cout_modele_execution: 0.1
+  supervision_min_execution: 1
+  risque: 0.5
+  effort_jours: 30
+- cle: "Négocier avec les fournisseurs"
+  libelle: "Négocier avec les fournisseurs"
+  processus: achats
+  role: achats
+  compte: "641"
+  frequence_an: 200
+  notes_automatisabilite: *relation
+- cle: "Relancer les fournisseurs"
+  libelle: "Relancer les fournisseurs"
+  processus: achats
+  role: achats
+  compte: "641"
+  frequence_an: 4000
+  notes_automatisabilite: *courant
+- cle: "Suivre les litiges fournisseurs"
+  libelle: "Suivre les litiges fournisseurs"
+  processus: achats
+  role: achats
+  compte: "641"
+  frequence_an: 150
+  notes_automatisabilite: *jugement
+- cle: "Préparer les commandes"
+  libelle: "Préparer les commandes"
+  processus: logistique
+  role: logistique
+  compte: "641"
+  frequence_an: 60000
+  notes_automatisabilite: &physique {structure_entrees: 0.5, regles: 1, donnees_disponibles: 0.5, tolerance_erreur: 0.5, part_relation: 1, part_physique: 0}
+- cle: "Ranger les réceptions"
+  libelle: "Ranger les réceptions"
+  processus: logistique
+  role: logistique
+  compte: "641"
+  frequence_an: 8000
+  notes_automatisabilite: *physique
+- cle: "Inventorier"
+  libelle: "Inventorier"
+  processus: logistique
+  role: logistique
+  compte: "641"
+  frequence_an: 500
+  notes_automatisabilite: *physique
+- cle: "Éditer les bons"
+  libelle: "Éditer les bons"
+  processus: logistique
+  role: logistique
+  compte: "641"
+  frequence_an: 60000
+  notes_automatisabilite: *saisie
+- cle: "Livrer"
+  libelle: "Livrer"
+  processus: logistique
+  role: livraison
+  compte: "641"
+  frequence_an: 15000
+  notes_automatisabilite: *physique
+- cle: "Planifier les tournées"
+  libelle: "Planifier les tournées"
+  processus: logistique
+  role: livraison
+  compte: "641"
+  frequence_an: 250
+  notes_automatisabilite: *courant
+- cle: "Traiter les retours"
+  libelle: "Traiter les retours"
+  processus: logistique
+  role: livraison
+  compte: "641"
+  frequence_an: 1500
+  notes_automatisabilite: *physique
+- cle: "Saisir les factures fournisseurs"
+  libelle: "Saisir les factures fournisseurs"
+  processus: finances
+  role: comptabilite
+  compte: "641"
+  frequence_an: 15000
+  notes_automatisabilite: *saisie
+- cle: "Relancer les impayés"
+  libelle: "Relancer les impayés"
+  processus: finances
+  role: comptabilite
+  compte: "641"
+  frequence_an: 3000
+  notes_automatisabilite: *courant
+- cle: "Lettrer les règlements"
+  libelle: "Lettrer les règlements"
+  processus: finances
+  role: comptabilite
+  compte: "641"
+  frequence_an: 20000
+  notes_automatisabilite: *saisie
+- cle: "Clôturer les mois"
+  libelle: "Clôturer les mois"
+  processus: finances
+  role: comptabilite
+  compte: "641"
+  frequence_an: 12
+  notes_automatisabilite: *jugement
+- cle: "Suivre la trésorerie"
+  libelle: "Suivre la trésorerie"
+  processus: finances
+  role: finance
+  compte: "641"
+  frequence_an: 250
+  notes_automatisabilite: *courant
+- cle: "Préparer le budget"
+  libelle: "Préparer le budget"
+  processus: finances
+  role: finance
+  compte: "641"
+  frequence_an: 4
+  notes_automatisabilite: *jugement
+- cle: "Dialoguer avec les banques"
+  libelle: "Dialoguer avec les banques"
+  processus: finances
+  role: finance
+  compte: "641"
+  frequence_an: 50
+  notes_automatisabilite: *relation
+- cle: "Gérer la paie"
+  libelle: "Gérer la paie"
+  processus: personnel
+  role: rh
+  compte: "641"
+  frequence_an: 984
+  notes_automatisabilite: *saisie
+- cle: "Recruter"
+  libelle: "Recruter"
+  processus: personnel
+  role: rh
+  compte: "641"
+  frequence_an: 20
+  notes_automatisabilite: *relation
+- cle: "Administrer les absences"
+  libelle: "Administrer les absences"
+  processus: personnel
+  role: rh
+  compte: "641"
+  frequence_an: 1500
+  notes_automatisabilite: *saisie
+- cle: "Dépanner les utilisateurs"
+  libelle: "Dépanner les utilisateurs"
+  processus: systemes
+  role: informatique
+  compte: "641"
+  frequence_an: 2000
+  notes_automatisabilite: *courant
+- cle: "Administrer l'ERP"
+  libelle: "Administrer l'ERP"
+  processus: systemes
+  role: informatique
+  compte: "641"
+  frequence_an: 250
+  notes_automatisabilite: *jugement
+- cle: "Suivre les prestataires"
+  libelle: "Suivre les prestataires"
+  processus: systemes
+  role: informatique
+  compte: "641"
+  frequence_an: 50
+  notes_automatisabilite: *relation
+- cle: "Répondre aux clients"
+  libelle: "Répondre aux clients"
+  processus: service
+  role: sav
+  compte: "641"
+  frequence_an: 18000
+  notes_automatisabilite: *courant
+- cle: "Traiter les réclamations"
+  libelle: "Traiter les réclamations"
+  processus: service
+  role: sav
+  compte: "641"
+  frequence_an: 2500
+  notes_automatisabilite: *relation
+- cle: "Suivre les livraisons"
+  libelle: "Suivre les livraisons"
+  processus: service
+  role: sav
+  compte: "641"
+  frequence_an: 9000
+  notes_automatisabilite: *saisie
+- cle: "Mettre à jour le catalogue"
+  libelle: "Mettre à jour le catalogue"
+  processus: ventes
+  role: marketing
+  compte: "641"
+  frequence_an: 3000
+  notes_automatisabilite: *saisie
+- cle: "Préparer les campagnes"
+  libelle: "Préparer les campagnes"
+  processus: ventes
+  role: marketing
+  compte: "641"
+  frequence_an: 24
+  notes_automatisabilite: *courant
+
+affectation:
+- {tache: "Piloter l'entreprise", personne: direction, part_temps: 0.5}
+- {tache: "Suivre les grands comptes", personne: direction, part_temps: 0.3}
+- {tache: "Arbitrer les achats", personne: direction, part_temps: 0.2}
+- {tache: "Visiter les clients", role: commercial, effectif_concerne: 10, part_temps: 0.5}
+- {tache: "Négocier les prix", role: commercial, effectif_concerne: 10, part_temps: 0.2}
+- {tache: "Rédiger les devis", role: commercial, effectif_concerne: 10, part_temps: 0.2}
+- {tache: "Rendre compte des visites", role: commercial, effectif_concerne: 10, part_temps: 0.1}
+- {tache: "Saisir les commandes", role: assistanat, effectif_concerne: 8, part_temps: 0.5}
+- {tache: "Confirmer les délais", role: assistanat, effectif_concerne: 8, part_temps: 0.2}
+- {tache: "Relancer les devis", role: assistanat, effectif_concerne: 8, part_temps: 0.2}
+- {tache: "Mettre à jour les fiches clients", role: assistanat, effectif_concerne: 8, part_temps: 0.1}
+- {tache: "Calculer les réapprovisionnements", role: achats, effectif_concerne: 4, part_temps: 0.4}
+- {tache: "Négocier avec les fournisseurs", role: achats, effectif_concerne: 4, part_temps: 0.3}
+- {tache: "Relancer les fournisseurs", role: achats, effectif_concerne: 4, part_temps: 0.2}
+- {tache: "Suivre les litiges fournisseurs", role: achats, effectif_concerne: 4, part_temps: 0.1}
+- {tache: "Préparer les commandes", role: logistique, effectif_concerne: 30, part_temps: 0.7}
+- {tache: "Ranger les réceptions", role: logistique, effectif_concerne: 30, part_temps: 0.2}
+- {tache: "Inventorier", role: logistique, effectif_concerne: 30, part_temps: 0.05}
+- {tache: "Éditer les bons", role: logistique, effectif_concerne: 30, part_temps: 0.05}
+- {tache: "Livrer", role: livraison, effectif_concerne: 12, part_temps: 0.85}
+- {tache: "Planifier les tournées", role: livraison, effectif_concerne: 12, part_temps: 0.1}
+- {tache: "Traiter les retours", role: livraison, effectif_concerne: 12, part_temps: 0.05}
+- {tache: "Saisir les factures fournisseurs", role: comptabilite, effectif_concerne: 4, part_temps: 0.4}
+- {tache: "Relancer les impayés", role: comptabilite, effectif_concerne: 4, part_temps: 0.2}
+- {tache: "Lettrer les règlements", role: comptabilite, effectif_concerne: 4, part_temps: 0.2}
+- {tache: "Clôturer les mois", role: comptabilite, effectif_concerne: 4, part_temps: 0.2}
+- {tache: "Suivre la trésorerie", personne: finance, part_temps: 0.4}
+- {tache: "Préparer le budget", personne: finance, part_temps: 0.3}
+- {tache: "Dialoguer avec les banques", personne: finance, part_temps: 0.3}
+- {tache: "Gérer la paie", role: rh, effectif_concerne: 2, part_temps: 0.4}
+- {tache: "Recruter", role: rh, effectif_concerne: 2, part_temps: 0.3}
+- {tache: "Administrer les absences", role: rh, effectif_concerne: 2, part_temps: 0.3}
+- {tache: "Dépanner les utilisateurs", role: informatique, effectif_concerne: 2, part_temps: 0.5}
+- {tache: "Administrer l'ERP", role: informatique, effectif_concerne: 2, part_temps: 0.3}
+- {tache: "Suivre les prestataires", role: informatique, effectif_concerne: 2, part_temps: 0.2}
+- {tache: "Répondre aux clients", role: sav, effectif_concerne: 6, part_temps: 0.6}
+- {tache: "Traiter les réclamations", role: sav, effectif_concerne: 6, part_temps: 0.25}
+- {tache: "Suivre les livraisons", role: sav, effectif_concerne: 6, part_temps: 0.15}
+- {tache: "Mettre à jour le catalogue", role: marketing, effectif_concerne: 2, part_temps: 0.6}
+- {tache: "Préparer les campagnes", role: marketing, effectif_concerne: 2, part_temps: 0.4}
+
+metrique_entree:
+- {code: REVENUE, valeur: 36500000}
+- {code: COGS, valeur: 27000000}
+- {code: OPEX, valeur: 7500000}
+- {code: REVENUE_GROWTH, valeur: 0.02}
+- {code: OPEX_GROWTH, valeur: 0.02}
+- {code: DSO, valeur: 60}
+- {code: DIO, valeur: 50}
+- {code: DPO, valeur: 40}
+- {code: ENTRY_MULTIPLE, valeur: 5}
+- {code: EXIT_MULTIPLE, valeur: 5}
+- {code: HOLD_YEARS, valeur: 5}
+- {code: NET_DEBT_ENTRY, valeur: 4000000}
+- {code: FCF_ANNUAL, valeur: 700000}

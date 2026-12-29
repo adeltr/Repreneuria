@@ -73,6 +73,8 @@ Un gain de temps ne devient pas automatiquement du résultat. Le **taux de captu
 
 Une tâche n'a qu'une voie de capture. Par défaut, c'est « confort » : la valeur est nulle tant qu'un humain n'a pas choisi une voie. Cette règle évite de promettre des économies qui ne se réaliseront pas.
 
+Un gain par « temps réaffecté à la vente » est affiché, mais son levier reste une `hypothese`, comme tout levier de chiffre d'affaires (section 9), jusqu'à sa mesure.
+
 ```
 gain_brut(t)   = cout_an(t) × part_liberee(t) × taux_capture(t)
 cout_run(t)    = cout_modeles(t) + cout_supervision(t) + cout_outils(t)
