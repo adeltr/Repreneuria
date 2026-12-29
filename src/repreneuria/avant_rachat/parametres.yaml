@@ -1,0 +1,31 @@
+# Paramètres du screening. Valeurs de départ, sans validation sur un cas réel.
+
+# Potentiel IA (modèle de valeur, section 4)
+taux_capture_prudent: 0.40
+# Part du gain brut absorbée par les modèles, la supervision et les outils
+part_cout_fonctionnement: {bas: 0.40, central: 0.30, haut: 0.20}
+
+# Dépendance aux personnes clés (section 6)
+poids_dependance: {concentration: 25, relation: 25, recurrence: 15, savoir: 15, unique: 10, equipe: 10}
+# Degré retenu quand rien n'est connu : dépendance forte, sans aller au maximum
+degre_par_defaut: 0.70
+# Part du chiffre d'affaires des trois premiers clients qui vaut une dépendance totale
+concentration_maximale: 0.50
+taux_de_perte: 0.30
+# Part de la marge brute exposée au départ d'une personne clé. Paramètre le moins fondé.
+part_exposee: {bas: 0.25, central: 0.15, haut: 0.05}
+
+# Hypothèses financières par défaut, à poser par l'analyste
+multiple: 5.0
+dette_sur_ebitda: 2.5
+duree: 5
+taux_interet: 0.05
+taux_impot: 0.25
+# Croissance centrale : médiane des pairs, ramenée dans ces bornes
+croissance_bornes: [-0.02, 0.03]
+croissance_ecart_scenarios: 0.02
+moic_vise: 2.0
+
+# Comparaison aux pairs
+pairs_minimum: 15
+anciennete_maximale_mois: 24

@@ -6,17 +6,11 @@ from repreneuria.coeur.vocabulaire.contrat import (
     ProcessusType,
     RoleType,
 )
+from repreneuria.coeur.vocabulaire.secteurs.generique import METRIQUES_EXPLOITATION
 
 EXTENSION = ExtensionSecteur(
     metriques={
-        # Entrées reliées au pont de valeur
-        "REVENUE_GROWTH": MetaMetrique("percent"),
-        "OPEX_GROWTH": MetaMetrique("percent"),
-        "WORKING_CAPITAL_ENTRY": MetaMetrique("currency"),
-        # Calculées
-        "REVENUE_EXIT": MetaMetrique("currency"),
-        "COGS_EXIT": MetaMetrique("currency"),
-        "OPEX_EXIT": MetaMetrique("currency"),
+        **METRIQUES_EXPLOITATION,
         # Diagnostic, sans formule
         "SERVICE_LEVEL": MetaMetrique("percent"),
         "STOCK_TURN": MetaMetrique("ratio"),

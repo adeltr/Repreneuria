@@ -44,14 +44,31 @@ CHARGES = {
     "GD": ("6815", "Provisions pour risques et charges"),
     "GE": ("65", "Autres charges de gestion courante"),
 }
+# Hors des deux totaux contrôlés ci-dessus.
+AUTRES = {
+    "FM": ("713", "Production stockée"),
+    "FN": ("72", "Production immobilisée"),
+    "FO": ("74", "Subventions d'exploitation"),
+    "GR": ("661", "Intérêts et charges assimilées"),
+    "HD": ("77", "Produits exceptionnels"),
+    "HH": ("67", "Charges exceptionnelles"),
+    "HK": ("695", "Impôt sur les bénéfices"),
+    "HN": ("12", "Résultat net"),
+}
 BILAN = {
     "DL": ("10", "Capitaux propres"),
+    "DS": ("161", "Emprunts obligataires convertibles"),
+    "DT": ("163", "Autres emprunts obligataires"),
     "DU": ("164", "Emprunts auprès des établissements de crédit"),
     "DV": ("168", "Emprunts et dettes financières divers"),
     "BT": ("37", "Stocks de marchandises, brut"),
     "BL": ("31", "Stocks de matières premières, brut"),
+    "BN": ("33", "En-cours de production de biens, brut"),
+    "BP": ("34", "En-cours de production de services, brut"),
+    "BR": ("35", "Stocks de produits finis, brut"),
     "BX": ("411", "Clients, brut"),
     "DX": ("401", "Fournisseurs"),
+    "CD": ("503", "Valeurs mobilières de placement"),
     "CF": ("512", "Disponibilités"),
 }
 
@@ -67,6 +84,9 @@ class ComptesAnnuels(Modele):
     cloture: date
     chiffre_affaires: float
     lignes: tuple[LigneDeCompte, ...]
+
+    def present(self, numero_pcg: str) -> bool:
+        return any(x.numero_pcg == numero_pcg for x in self.lignes)
 
     def montant(self, numero_pcg: str) -> float:
         return next((x.montant for x in self.lignes if x.numero_pcg == numero_pcg), 0.0)
@@ -89,7 +109,7 @@ def _comptes(ligne: dict[str, Any]) -> ComptesAnnuels:
         chiffre_affaires=liasse["FL"],
         lignes=tuple(
             LigneDeCompte(numero_pcg=numero, libelle=libelle, montant=liasse[case])
-            for case, (numero, libelle) in {**PRODUITS, **CHARGES, **BILAN}.items()
+            for case, (numero, libelle) in {**PRODUITS, **CHARGES, **AUTRES, **BILAN}.items()
             if liasse.get(case)
         ),
     )

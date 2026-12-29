@@ -9,12 +9,10 @@ from typing import Any
 from repreneuria.coeur.domaine.modeles import CauseProposee, LevierPropose
 from repreneuria.coeur.vocabulaire import socle
 from repreneuria.coeur.vocabulaire.contrat import ExtensionSecteur, MetaMetrique
-from repreneuria.coeur.vocabulaire.secteurs import aero, distribution, saas
-
-VIDE = ExtensionSecteur(metriques={}, categories_leviers=())
+from repreneuria.coeur.vocabulaire.secteurs import aero, distribution, generique, saas
 
 EXTENSIONS: Mapping[str, ExtensionSecteur] = {
-    "generic": VIDE,
+    "generic": generique.EXTENSION,
     "saas": saas.EXTENSION,
     "aero": aero.EXTENSION,
     "distribution": distribution.EXTENSION,
