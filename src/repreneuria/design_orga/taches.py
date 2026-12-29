@@ -1,0 +1,222 @@
+"""E5.3 et première moitié d'E5.5 : attributs, notes d'automatisabilité et voie de capture.
+
+Le modèle range chaque tâche dans des catégories, avec une phrase de justification. Les six
+notes se déduisent de ces catégories par une table fixe : aucun chiffre ne vient du modèle.
+"""
+
+import json
+from collections import defaultdict
+from collections.abc import Mapping, Sequence
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy.orm import Session
+
+from repreneuria.coeur.modeles.client import ClientModele
+from repreneuria.coeur.organisation import valeurs as v
+from repreneuria.coeur.organisation.depot import Depot
+from repreneuria.coeur.organisation.tables import Outil, Processus, Role, Tache, TacheOutil
+from repreneuria.coeur.valeur.automatisabilite import note
+from repreneuria.coeur.valeur.parametres import Notes, Parametres, parametres_de_depart
+from repreneuria.design_orga.parametres import parametres_design
+from repreneuria.design_orga.tables import NotationTache, Service, TypeAgent
+
+ETAPE = "attributs_tache"
+CONFIANCE_MODELE = 0.50
+
+_ENTREES: Mapping[str, float] = {
+    "structurees": 1,
+    "semi_structurees": 0.5,
+    "non_structurees": 0,
+}
+_REGLES: Mapping[str, float] = {"explicites": 1, "implicites": 0.5, "jugement": 0}
+_DONNEES: Mapping[str, float] = {"oui": 1, "partiellement": 0.5, "non": 0}
+_TOLERANCE: Mapping[str, float] = {"forte": 1, "moyenne": 0.5, "nulle": 0}
+
+
+class AttributsDits(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    numero: int
+    entrees: v.Entrees
+    regles: v.Regles
+    nature: v.Nature
+    tolerance_erreur: v.ToleranceErreur
+    donnees_disponibles: v.DonneesDisponibles
+    type_agent: TypeAgent
+    service: Service
+    justification: str = Field(max_length=300, description="une phrase courte")
+
+
+class AttributsDuRole(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    taches: list[AttributsDits]
+
+
+CONSIGNE = """Tu classes les tâches d'un rôle dans une entreprise. Une entrée par tâche, avec son
+numéro. Choisis parmi les valeurs permises :
+- entrees : structurees (base, formulaire), semi_structurees (courriel type, facture, tableur),
+  non_structurees (conversation, visite, texte libre).
+- regles : explicites (écrites ou évidentes), implicites (connues par l'habitude), jugement.
+- nature : physique (manipuler, conduire, ranger des objets), relation (négocier, encadrer,
+  rencontrer des personnes), information (tout le reste).
+- tolerance_erreur : forte (sans gravité), moyenne (se corrige), nulle (engage l'entreprise).
+- donnees_disponibles : oui (dans un logiciel), partiellement, non.
+- type_agent, l'aide la plus utile : extracteur (lire un document), classeur (trier),
+  rapprocheur (comparer deux sources), redacteur (écrire), analyste (calculer, synthétiser),
+  veilleur (surveiller l'extérieur), coordinateur (suivre et relancer), verificateur (contrôler).
+- service : le service qui correspond le mieux.
+- justification : une phrase courte, sans aucun chiffre."""
+
+
+def notes_depuis(
+    entrees: v.Entrees,
+    regles: v.Regles,
+    nature: v.Nature,
+    tolerance_erreur: v.ToleranceErreur,
+    donnees_disponibles: v.DonneesDisponibles,
+) -> Notes:
+    """Table fixe, celle de la grille du modèle de valeur (section 1)."""
+    return Notes(
+        structure_entrees=_ENTREES[entrees],
+        regles=_REGLES[regles],
+        donnees_disponibles=_DONNEES[donnees_disponibles],
+        tolerance_erreur=_TOLERANCE[tolerance_erreur],
+        part_relation=0 if nature == "relation" else 1,
+        part_physique=0 if nature == "physique" else 1,
+    )
+
+
+def note_de(notation: NotationTache, parametres: Parametres) -> float:
+    return note(
+        notes_depuis(
+            notation.entrees,
+            notation.regles,
+            notation.nature,
+            notation.tolerance_erreur,
+            notation.donnees_disponibles,
+        ),
+        parametres,
+    )
+
+
+def voie_proposee(
+    nature: v.Nature, service: str | None, effectif: float, part_du_role: float
+) -> v.VoieCapture:
+    """Comment le temps libéré pourrait devenir du résultat. Un humain confirme toujours.
+
+    Dans un rôle d'une ou deux personnes, quelques heures gagnées ne suppriment aucun poste.
+    """
+    if nature != "information":
+        return "confort"
+    if service in ("prospection", "devis", "comptes_clients"):
+        return "reaffectation_vente"
+    if effectif >= 5:
+        return "depart_non_remplace"
+    if effectif >= 3 and part_du_role >= 0.25:
+        return "embauche_evitee"
+    return "confort"
+
+
+def noter_taches(
+    session: Session, depot: Depot, client: ClientModele, parts: Mapping[UUID, float]
+) -> int:
+    """Un appel par rôle. Reprend où il s'est arrêté : une tâche déjà notée est laissée."""
+    deja = {n.tache_id for n in depot.lister(NotationTache)}
+    roles = {r.id: r for r in depot.lister(Role, ["valide", "propose"])}
+    outils = {o.id: o.nom for o in depot.lister(Outil, ["valide", "propose"])}
+    processus = {p.id: p.nom for p in depot.lister(Processus, ["valide", "propose"])}
+    par_tache: dict[UUID, list[str]] = defaultdict(list)
+    for lien in depot.lister(TacheOutil, ["valide", "propose"]):
+        if lien.outil_id in outils:
+            par_tache[lien.tache_id].append(outils[lien.outil_id])
+    par_role: dict[UUID, list[Tache]] = defaultdict(list)
+    for t in depot.lister(Tache, ["valide", "propose"]):
+        if t.id not in deja and t.role_id in roles and t.role_id is not None:
+            par_role[t.role_id].append(t)
+    nombre = 0
+    for role in sorted(roles.values(), key=lambda r: r.intitule):
+        taches = sorted(par_role[role.id], key=lambda t: t.libelle)
+        if not taches:
+            continue
+        contenu = json.dumps(
+            {
+                "role": role.intitule,
+                "taches": [
+                    {
+                        "numero": i,
+                        "tache": t.libelle,
+                        "processus": processus.get(t.processus_id) if t.processus_id else None,
+                        "logiciels": sorted(par_tache[t.id]),
+                    }
+                    for i, t in enumerate(taches, start=1)
+                ],
+            },
+            ensure_ascii=False,
+        )
+        dits = client.appel_type(AttributsDuRole, CONSIGNE, contenu, etape=ETAPE)
+        nombre += _enregistrer(depot, role, taches, dits.taches, parts)
+        session.commit()
+    return nombre
+
+
+def _enregistrer(
+    depot: Depot,
+    role: Role,
+    taches: Sequence[Tache],
+    dits: Sequence[AttributsDits],
+    parts: Mapping[UUID, float],
+) -> int:
+    par_numero = {d.numero: d for d in dits if 1 <= d.numero <= len(taches)}
+    for numero, d in par_numero.items():
+        tache = taches[numero - 1]
+        depot.ajouter(
+            NotationTache(
+                tache_id=tache.id,
+                entrees=d.entrees,
+                regles=d.regles,
+                nature=d.nature,
+                tolerance_erreur=d.tolerance_erreur,
+                donnees_disponibles=d.donnees_disponibles,
+                type_agent=None if d.nature == "physique" else d.type_agent,
+                service=d.service,
+                voie_capture=voie_proposee(
+                    d.nature, d.service, role.effectif, parts.get(tache.id, 0)
+                ),
+                justification=d.justification.strip() or "Sans justification",
+                source=f"modele:{ETAPE}",
+                confiance=CONFIANCE_MODELE,
+            )
+        )
+    return len(par_numero)
+
+
+def appliquer(depot: Depot, notation: NotationTache, auteur: str) -> None:
+    """Recopie une notation validée sur sa tâche. La capture n'est confirmée que si un humain
+    l'a cochée."""
+    if notation.statut != "valide":
+        raise ValueError("Une notation s'applique après validation")
+    tache = depot.obtenir(Tache, notation.tache_id)
+    p, v_p = parametres_design(), parametres_de_depart()
+    seuil = v_p.seuil_automatise
+    notes = notes_depuis(
+        notation.entrees,
+        notation.regles,
+        notation.nature,
+        notation.tolerance_erreur,
+        notation.donnees_disponibles,
+    )
+    champs = {
+        "entrees": notation.entrees,
+        "regles": notation.regles,
+        "nature": notation.nature,
+        "tolerance_erreur": notation.tolerance_erreur,
+        "donnees_disponibles": notation.donnees_disponibles,
+        "notes_automatisabilite": notes.model_dump(),
+        "risque": p.risque[notation.tolerance_erreur],
+        "effort_jours": p.effort_jours["automatise" if note(notes, v_p) > seuil else "augmente"],
+    }
+    depot.modifier(tache, auteur, **champs)
+    if notation.capture_confirmee:
+        depot.confirmer_capture(tache, notation.voie_capture, auteur)
