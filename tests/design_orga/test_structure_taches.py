@@ -8,7 +8,7 @@ from repreneuria.design_orga import structure as struc
 from repreneuria.design_orga.diagnostic import diagnostiquer
 from repreneuria.design_orga.parametres import parametres_design
 from repreneuria.design_orga.scoring import sops_candidates
-from repreneuria.design_orga.taches import notes_depuis, voie_proposee
+from repreneuria.design_orga.taches import AttributsDits, _ou_prudent, notes_depuis, voie_proposee
 from tests.design_orga.outils import ligne, vue
 
 P = parametres_design()
@@ -117,3 +117,21 @@ def test_sop_candidate_par_processus() -> None:
     )
     assert seconde.taches == ("Rédiger les devis", "Saisir les commandes")  # sans la tâche humaine
     assert seconde.valeur["central"] == 0
+
+
+def test_categorie_hors_liste_remplacee_par_la_plus_prudente() -> None:
+    dits = AttributsDits(
+        numero=1,
+        entrees="information",  # le modèle confond deux champs
+        regles="explicites",
+        nature="information",
+        tolerance_erreur="forte",
+        donnees_disponibles="oui",
+        type_agent="magicien",
+        service="achats",
+        justification="x",
+    )
+    valeurs, refusees = _ou_prudent(dits)
+    assert refusees == ["entrees", "type_agent"]
+    assert (valeurs["entrees"], valeurs["type_agent"]) == ("non_structurees", None)
+    assert (valeurs["regles"], valeurs["service"]) == ("explicites", "achats")

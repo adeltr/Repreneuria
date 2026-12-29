@@ -7,6 +7,7 @@ notes se déduisent de ces catégories par une table fixe : aucun chiffre ne vie
 import json
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
+from typing import Any, get_args
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -23,6 +24,7 @@ from repreneuria.design_orga.tables import NotationTache, Service, TypeAgent
 
 ETAPE = "attributs_tache"
 CONFIANCE_MODELE = 0.50
+CONFIANCE_DOUTEUSE = 0.20
 
 _ENTREES: Mapping[str, float] = {
     "structurees": 1,
@@ -35,17 +37,45 @@ _TOLERANCE: Mapping[str, float] = {"forte": 1, "moyenne": 0.5, "nulle": 0}
 
 
 class AttributsDits(BaseModel):
+    """Des textes libres : le code contrôle chaque valeur (`_ou_prudent`)."""
+
     model_config = ConfigDict(extra="ignore")
 
     numero: int
-    entrees: v.Entrees
-    regles: v.Regles
-    nature: v.Nature
-    tolerance_erreur: v.ToleranceErreur
-    donnees_disponibles: v.DonneesDisponibles
-    type_agent: TypeAgent
-    service: Service
-    justification: str = Field(max_length=300, description="une phrase courte")
+    entrees: str = Field(description="|".join(get_args(v.Entrees)))
+    regles: str = Field(description="|".join(get_args(v.Regles)))
+    nature: str = Field(description="|".join(get_args(v.Nature)))
+    tolerance_erreur: str = Field(description="|".join(get_args(v.ToleranceErreur)))
+    donnees_disponibles: str = Field(description="|".join(get_args(v.DonneesDisponibles)))
+    type_agent: str = Field(description="|".join(get_args(TypeAgent)))
+    service: str = Field(description="|".join(get_args(Service)))
+    justification: str = Field(description="une phrase courte")
+
+
+# Valeur retenue quand le modèle sort de la liste : celle qui automatise le moins.
+PRUDENTES: Mapping[str, tuple[object, str | None]] = {
+    "entrees": (v.Entrees, "non_structurees"),
+    "regles": (v.Regles, "jugement"),
+    "nature": (v.Nature, "relation"),
+    "tolerance_erreur": (v.ToleranceErreur, "nulle"),
+    "donnees_disponibles": (v.DonneesDisponibles, "non"),
+    "type_agent": (TypeAgent, None),
+    "service": (Service, None),
+}
+
+
+def _ou_prudent(dits: AttributsDits) -> tuple[dict[str, Any], list[str]]:
+    """Les catégories, et les champs où le modèle est sorti de la liste."""
+    valeurs: dict[str, Any] = {}
+    refusees = []
+    for champ, (admis, prudente) in PRUDENTES.items():
+        dite = getattr(dits, champ)
+        if dite in get_args(admis):
+            valeurs[champ] = dite
+        else:
+            valeurs[champ] = prudente
+            refusees.append(champ)
+    return valeurs, refusees
 
 
 class AttributsDuRole(BaseModel):
@@ -171,22 +201,22 @@ def _enregistrer(
     par_numero = {d.numero: d for d in dits if 1 <= d.numero <= len(taches)}
     for numero, d in par_numero.items():
         tache = taches[numero - 1]
+        valeurs, refusees = _ou_prudent(d)
+        if valeurs["nature"] == "physique":
+            valeurs["type_agent"] = None
+        justification = d.justification.strip()[:300] or "Sans justification"
+        if refusees:
+            justification += f" [À revoir, réponse hors liste : {', '.join(refusees)}]"
         depot.ajouter(
             NotationTache(
                 tache_id=tache.id,
-                entrees=d.entrees,
-                regles=d.regles,
-                nature=d.nature,
-                tolerance_erreur=d.tolerance_erreur,
-                donnees_disponibles=d.donnees_disponibles,
-                type_agent=None if d.nature == "physique" else d.type_agent,
-                service=d.service,
+                **valeurs,
                 voie_capture=voie_proposee(
-                    d.nature, d.service, role.effectif, parts.get(tache.id, 0)
+                    valeurs["nature"], valeurs["service"], role.effectif, parts.get(tache.id, 0)
                 ),
-                justification=d.justification.strip() or "Sans justification",
+                justification=justification,
                 source=f"modele:{ETAPE}",
-                confiance=CONFIANCE_MODELE,
+                confiance=CONFIANCE_DOUTEUSE if refusees else CONFIANCE_MODELE,
             )
         )
     return len(par_numero)
