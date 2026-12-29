@@ -1,0 +1,306 @@
+Emploi;Répondant;Tâche;Part du temps (%)
+Directeur général;1;Suivre les trois premiers clients;32
+Directeur général;1;Valider les remises exceptionnelles;15
+Directeur général;1;Animer le comité de direction;25
+Directeur général;1;Arbitrer les investissements;28
+Assistanat de direction;1;Organiser les réunions et déplacements;40
+Assistanat de direction;1;Rédiger les comptes rendus;34
+Assistanat de direction;1;Classer les contrats;26
+Direction commerciale;1;Animer l'équipe commerciale;45
+Direction commerciale;1;Négocier les contrats cadres;34
+Direction commerciale;1;Compiler le tableau de bord des ventes;21
+Direction des achats;1;Négocier les accords annuels;39
+Direction des achats;1;Choisir les nouveaux fournisseurs;35
+Direction des achats;1;Suivre les remises de fin d'année;26
+Direction logistique;1;Organiser les deux dépôts;46
+Direction logistique;1;Négocier avec les transporteurs;24
+Direction logistique;1;Suivre les taux de service;30
+Direction financière;1;Prévoir la trésorerie;27
+Direction financière;1;Dialoguer avec les banques;24
+Direction financière;1;Superviser la clôture;49
+Direction des ressources humaines;1;Conduire les recrutements;33
+Direction des ressources humaines;1;Suivre le dialogue social;41
+Direction des ressources humaines;1;Préparer le plan de formation;26
+Responsable informatique;1;Administrer l'ERP;53
+Responsable informatique;1;Extraire les données pour les services;30
+Responsable informatique;1;Suivre les prestataires;17
+Responsable des tarifs;1;Calculer les prix de vente;61
+Responsable des tarifs;1;Mettre à jour les conditions des clients;39
+Chef des ventes;1;Accompagner les commerciaux;58
+Chef des ventes;1;Répartir les secteurs et les objectifs;16
+Chef des ventes;1;Consolider les prévisions de vente;26
+Chef des ventes;2;Accompagner les commerciaux;64
+Chef des ventes;2;Répartir les secteurs et les objectifs;13
+Chef des ventes;2;Consolider les prévisions de vente;23
+Commercial itinérant;1;Visiter les clients;36
+Commercial itinérant;1;Prospecter de nouveaux clients;14
+Commercial itinérant;1;Transmettre les demandes de prix;26
+Commercial itinérant;1;Saisir les comptes rendus de visite;24
+Commercial itinérant;2;Visiter les clients;38
+Commercial itinérant;2;Prospecter de nouveaux clients;15
+Commercial itinérant;2;Transmettre les demandes de prix;19
+Commercial itinérant;2;Saisir les comptes rendus de visite;28
+Commercial itinérant;3;Visiter les clients;53
+Commercial itinérant;3;Prospecter de nouveaux clients;14
+Commercial itinérant;3;Transmettre les demandes de prix;31
+Commercial itinérant;3;Saisir les comptes rendus de visite;2
+Commercial itinérant;4;Visiter les clients;30
+Commercial itinérant;4;Prospecter de nouveaux clients;28
+Commercial itinérant;4;Transmettre les demandes de prix;14
+Commercial itinérant;4;Saisir les comptes rendus de visite;28
+Commercial itinérant;5;Visiter les clients;60
+Commercial itinérant;5;Prospecter de nouveaux clients;2
+Commercial itinérant;5;Transmettre les demandes de prix;26
+Commercial itinérant;5;Saisir les comptes rendus de visite;12
+Commercial itinérant;6;Visiter les clients;58
+Commercial itinérant;6;Prospecter de nouveaux clients;4
+Commercial itinérant;6;Transmettre les demandes de prix;24
+Commercial itinérant;6;Saisir les comptes rendus de visite;14
+Commercial itinérant;7;Visiter les clients;49
+Commercial itinérant;7;Prospecter de nouveaux clients;4
+Commercial itinérant;7;Transmettre les demandes de prix;1
+Commercial itinérant;7;Saisir les comptes rendus de visite;46
+Commercial itinérant;8;Visiter les clients;32
+Commercial itinérant;8;Prospecter de nouveaux clients;12
+Commercial itinérant;8;Transmettre les demandes de prix;13
+Commercial itinérant;8;Saisir les comptes rendus de visite;43
+Commercial itinérant;9;Visiter les clients;67
+Commercial itinérant;9;Prospecter de nouveaux clients;13
+Commercial itinérant;9;Transmettre les demandes de prix;12
+Commercial itinérant;9;Saisir les comptes rendus de visite;8
+Commercial itinérant;10;Visiter les clients;46
+Commercial itinérant;10;Prospecter de nouveaux clients;5
+Commercial itinérant;10;Transmettre les demandes de prix;15
+Commercial itinérant;10;Saisir les comptes rendus de visite;34
+Commercial itinérant;11;Visiter les clients;56
+Commercial itinérant;11;Prospecter de nouveaux clients;27
+Commercial itinérant;11;Transmettre les demandes de prix;7
+Commercial itinérant;11;Saisir les comptes rendus de visite;10
+Commercial itinérant;12;Visiter les clients;82
+Commercial itinérant;12;Prospecter de nouveaux clients;9
+Commercial itinérant;12;Transmettre les demandes de prix;4
+Commercial itinérant;12;Saisir les comptes rendus de visite;5
+Commercial itinérant;13;Visiter les clients;28
+Commercial itinérant;13;Prospecter de nouveaux clients;36
+Commercial itinérant;13;Transmettre les demandes de prix;17
+Commercial itinérant;13;Saisir les comptes rendus de visite;19
+Commercial sédentaire;1;Chiffrer et rédiger les devis;61
+Commercial sédentaire;1;Relancer les devis;11
+Commercial sédentaire;1;Conseiller les clients au téléphone;28
+Commercial sédentaire;2;Chiffrer et rédiger les devis;65
+Commercial sédentaire;2;Relancer les devis;10
+Commercial sédentaire;2;Conseiller les clients au téléphone;25
+Commercial sédentaire;3;Chiffrer et rédiger les devis;57
+Commercial sédentaire;3;Relancer les devis;9
+Commercial sédentaire;3;Conseiller les clients au téléphone;34
+Commercial sédentaire;4;Chiffrer et rédiger les devis;53
+Commercial sédentaire;4;Relancer les devis;10
+Commercial sédentaire;4;Conseiller les clients au téléphone;37
+Commercial sédentaire;5;Chiffrer et rédiger les devis;58
+Commercial sédentaire;5;Relancer les devis;11
+Commercial sédentaire;5;Conseiller les clients au téléphone;31
+Commercial sédentaire;6;Chiffrer et rédiger les devis;53
+Commercial sédentaire;6;Relancer les devis;12
+Commercial sédentaire;6;Conseiller les clients au téléphone;35
+Marketing et catalogue;1;Mettre à jour les fiches produits;63
+Marketing et catalogue;1;Préparer les campagnes;37
+Marketing et catalogue;2;Mettre à jour les fiches produits;56
+Marketing et catalogue;2;Préparer les campagnes;44
+Responsable de l'administration des ventes;1;Répartir le travail de l'équipe;43
+Responsable de l'administration des ventes;1;Débloquer les commandes en litige;33
+Responsable de l'administration des ventes;1;Former les nouveaux arrivants;24
+Administration des ventes;1;Saisir les commandes dans l'ERP;39
+Administration des ventes;1;Contrôler les prix et les remises;13
+Administration des ventes;1;Confirmer les délais aux clients;22
+Administration des ventes;1;Émettre les factures;15
+Administration des ventes;1;Corriger les factures contestées;11
+Administration des ventes;2;Saisir les commandes dans l'ERP;35
+Administration des ventes;2;Contrôler les prix et les remises;18
+Administration des ventes;2;Confirmer les délais aux clients;22
+Administration des ventes;2;Émettre les factures;16
+Administration des ventes;2;Corriger les factures contestées;9
+Administration des ventes;3;Saisir les commandes dans l'ERP;36
+Administration des ventes;3;Contrôler les prix et les remises;15
+Administration des ventes;3;Confirmer les délais aux clients;24
+Administration des ventes;3;Émettre les factures;14
+Administration des ventes;3;Corriger les factures contestées;11
+Administration des ventes;4;Saisir les commandes dans l'ERP;44
+Administration des ventes;4;Contrôler les prix et les remises;13
+Administration des ventes;4;Confirmer les délais aux clients;19
+Administration des ventes;4;Émettre les factures;14
+Administration des ventes;4;Corriger les factures contestées;10
+Administration des ventes;5;Saisir les commandes dans l'ERP;46
+Administration des ventes;5;Contrôler les prix et les remises;14
+Administration des ventes;5;Confirmer les délais aux clients;17
+Administration des ventes;5;Émettre les factures;13
+Administration des ventes;5;Corriger les factures contestées;10
+Administration des ventes;6;Saisir les commandes dans l'ERP;42
+Administration des ventes;6;Contrôler les prix et les remises;15
+Administration des ventes;6;Confirmer les délais aux clients;18
+Administration des ventes;6;Émettre les factures;16
+Administration des ventes;6;Corriger les factures contestées;9
+Administration des ventes;7;Saisir les commandes dans l'ERP;41
+Administration des ventes;7;Contrôler les prix et les remises;18
+Administration des ventes;7;Confirmer les délais aux clients;18
+Administration des ventes;7;Émettre les factures;13
+Administration des ventes;7;Corriger les factures contestées;10
+Accueil et standard;1;Orienter les appels;68
+Accueil et standard;1;Ouvrir et distribuer le courrier;32
+Accueil et standard;2;Orienter les appels;69
+Accueil et standard;2;Ouvrir et distribuer le courrier;31
+Acheteur;1;Consulter les fournisseurs;39
+Acheteur;1;Négocier les prix d'achat;34
+Acheteur;1;Mettre à jour les tarifs d'achat;27
+Acheteur;2;Consulter les fournisseurs;40
+Acheteur;2;Négocier les prix d'achat;33
+Acheteur;2;Mettre à jour les tarifs d'achat;27
+Acheteur;3;Consulter les fournisseurs;40
+Acheteur;3;Négocier les prix d'achat;37
+Acheteur;3;Mettre à jour les tarifs d'achat;23
+Approvisionneur;1;Calculer les réapprovisionnements;53
+Approvisionneur;1;Passer les commandes fournisseurs;27
+Approvisionneur;1;Relancer les fournisseurs en retard;20
+Approvisionneur;2;Calculer les réapprovisionnements;40
+Approvisionneur;2;Passer les commandes fournisseurs;33
+Approvisionneur;2;Relancer les fournisseurs en retard;27
+Chef du dépôt sud;1;Encadrer les équipes du dépôt sud;69
+Chef du dépôt sud;1;Planifier les équipes du dépôt sud;31
+Chef du dépôt nord;1;Encadrer les chauffeurs;48
+Chef du dépôt nord;1;Planifier les tournées;52
+Préparateur de commandes;1;Prélever et emballer;81
+Préparateur de commandes;1;Contrôler les colis;13
+Préparateur de commandes;1;Pointer les préparations;6
+Préparateur de commandes;2;Prélever et emballer;84
+Préparateur de commandes;2;Contrôler les colis;10
+Préparateur de commandes;2;Pointer les préparations;6
+Préparateur de commandes;3;Prélever et emballer;84
+Préparateur de commandes;3;Contrôler les colis;11
+Préparateur de commandes;3;Pointer les préparations;5
+Préparateur de commandes;4;Prélever et emballer;85
+Préparateur de commandes;4;Contrôler les colis;10
+Préparateur de commandes;4;Pointer les préparations;5
+Préparateur de commandes;5;Prélever et emballer;80
+Préparateur de commandes;5;Contrôler les colis;13
+Préparateur de commandes;5;Pointer les préparations;7
+Préparateur de commandes;6;Prélever et emballer;88
+Préparateur de commandes;6;Contrôler les colis;8
+Préparateur de commandes;6;Pointer les préparations;4
+Préparateur de commandes;7;Prélever et emballer;84
+Préparateur de commandes;7;Contrôler les colis;11
+Préparateur de commandes;7;Pointer les préparations;5
+Préparateur de commandes;8;Prélever et emballer;89
+Préparateur de commandes;8;Contrôler les colis;8
+Préparateur de commandes;8;Pointer les préparations;3
+Préparateur de commandes;9;Prélever et emballer;85
+Préparateur de commandes;9;Contrôler les colis;10
+Préparateur de commandes;9;Pointer les préparations;5
+Préparateur de commandes;10;Prélever et emballer;84
+Préparateur de commandes;10;Contrôler les colis;11
+Préparateur de commandes;10;Pointer les préparations;5
+Préparateur de commandes;11;Prélever et emballer;86
+Préparateur de commandes;11;Contrôler les colis;10
+Préparateur de commandes;11;Pointer les préparations;4
+Préparateur de commandes;12;Prélever et emballer;85
+Préparateur de commandes;12;Contrôler les colis;11
+Préparateur de commandes;12;Pointer les préparations;4
+Préparateur de commandes;13;Prélever et emballer;84
+Préparateur de commandes;13;Contrôler les colis;11
+Préparateur de commandes;13;Pointer les préparations;5
+Préparateur de commandes;14;Prélever et emballer;82
+Préparateur de commandes;14;Contrôler les colis;12
+Préparateur de commandes;14;Pointer les préparations;6
+Préparateur de commandes;15;Prélever et emballer;83
+Préparateur de commandes;15;Contrôler les colis;11
+Préparateur de commandes;15;Pointer les préparations;6
+Préparateur de commandes;16;Prélever et emballer;83
+Préparateur de commandes;16;Contrôler les colis;10
+Préparateur de commandes;16;Pointer les préparations;7
+Préparateur de commandes;17;Prélever et emballer;82
+Préparateur de commandes;17;Contrôler les colis;12
+Préparateur de commandes;17;Pointer les préparations;6
+Préparateur de commandes;18;Prélever et emballer;82
+Préparateur de commandes;18;Contrôler les colis;11
+Préparateur de commandes;18;Pointer les préparations;7
+Préparateur de commandes;19;Prélever et emballer;88
+Préparateur de commandes;19;Contrôler les colis;8
+Préparateur de commandes;19;Pointer les préparations;4
+Préparateur de commandes;20;Prélever et emballer;88
+Préparateur de commandes;20;Contrôler les colis;7
+Préparateur de commandes;20;Pointer les préparations;5
+Préparateur de commandes;21;Prélever et emballer;87
+Préparateur de commandes;21;Contrôler les colis;9
+Préparateur de commandes;21;Pointer les préparations;4
+Réceptionnaire;1;Décharger et contrôler les arrivages;69
+Réceptionnaire;1;Saisir les bons de réception;31
+Réceptionnaire;2;Décharger et contrôler les arrivages;70
+Réceptionnaire;2;Saisir les bons de réception;30
+Réceptionnaire;3;Décharger et contrôler les arrivages;62
+Réceptionnaire;3;Saisir les bons de réception;38
+Réceptionnaire;4;Décharger et contrôler les arrivages;62
+Réceptionnaire;4;Saisir les bons de réception;38
+Cariste;1;Ranger les palettes;92
+Cariste;1;Signaler les écarts d'emplacement;8
+Cariste;2;Ranger les palettes;92
+Cariste;2;Signaler les écarts d'emplacement;8
+Cariste;3;Ranger les palettes;91
+Cariste;3;Signaler les écarts d'emplacement;9
+Cariste;4;Ranger les palettes;91
+Cariste;4;Signaler les écarts d'emplacement;9
+Chauffeur livreur;1;Livrer les clients;85
+Chauffeur livreur;1;Faire signer et rapporter les bons;15
+Chauffeur livreur;2;Livrer les clients;83
+Chauffeur livreur;2;Faire signer et rapporter les bons;17
+Chauffeur livreur;3;Livrer les clients;86
+Chauffeur livreur;3;Faire signer et rapporter les bons;14
+Chauffeur livreur;4;Livrer les clients;83
+Chauffeur livreur;4;Faire signer et rapporter les bons;17
+Chauffeur livreur;5;Livrer les clients;84
+Chauffeur livreur;5;Faire signer et rapporter les bons;16
+Chauffeur livreur;6;Livrer les clients;85
+Chauffeur livreur;6;Faire signer et rapporter les bons;15
+Chauffeur livreur;7;Livrer les clients;88
+Chauffeur livreur;7;Faire signer et rapporter les bons;12
+Chauffeur livreur;8;Livrer les clients;87
+Chauffeur livreur;8;Faire signer et rapporter les bons;13
+Gestionnaire de stock;1;Conduire les inventaires tournants;49
+Gestionnaire de stock;1;Corriger les écarts de stock;32
+Gestionnaire de stock;1;Tenir le tableur des stocks morts;19
+Gestionnaire de stock;2;Conduire les inventaires tournants;51
+Gestionnaire de stock;2;Corriger les écarts de stock;29
+Gestionnaire de stock;2;Tenir le tableur des stocks morts;20
+Responsable du service client;1;Traiter les litiges importants;47
+Responsable du service client;1;Suivre les causes de réclamation;53
+Conseiller du service client;1;Répondre aux demandes de suivi;46
+Conseiller du service client;1;Instruire les réclamations;35
+Conseiller du service client;1;Organiser les retours;19
+Conseiller du service client;2;Répondre aux demandes de suivi;49
+Conseiller du service client;2;Instruire les réclamations;33
+Conseiller du service client;2;Organiser les retours;18
+Conseiller du service client;3;Répondre aux demandes de suivi;40
+Conseiller du service client;3;Instruire les réclamations;39
+Conseiller du service client;3;Organiser les retours;21
+Conseiller du service client;4;Répondre aux demandes de suivi;48
+Conseiller du service client;4;Instruire les réclamations;35
+Conseiller du service client;4;Organiser les retours;17
+Comptable fournisseurs;1;Saisir les factures fournisseurs;43
+Comptable fournisseurs;1;Rapprocher factures et réceptions;38
+Comptable fournisseurs;1;Préparer les paiements;19
+Comptable fournisseurs;2;Saisir les factures fournisseurs;38
+Comptable fournisseurs;2;Rapprocher factures et réceptions;45
+Comptable fournisseurs;2;Préparer les paiements;17
+Comptable clients;1;Lettrer les règlements;49
+Comptable clients;1;Relancer les impayés;18
+Comptable clients;1;Préparer les écritures de clôture;33
+Comptable clients;2;Lettrer les règlements;40
+Comptable clients;2;Relancer les impayés;28
+Comptable clients;2;Préparer les écritures de clôture;32
+Contrôleur de gestion;1;Produire le reporting mensuel;55
+Contrôleur de gestion;1;Analyser les marges;45
+Gestionnaire de paie;1;Établir les bulletins;39
+Gestionnaire de paie;1;Traiter les absences;36
+Gestionnaire de paie;1;Gérer les dossiers du personnel;25
+Gestionnaire de paie;2;Établir les bulletins;41
+Gestionnaire de paie;2;Traiter les absences;39
+Gestionnaire de paie;2;Gérer les dossiers du personnel;20
+Technicien informatique;1;Dépanner les utilisateurs;74
+Technicien informatique;1;Installer les postes;26

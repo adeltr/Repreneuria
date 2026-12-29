@@ -1,0 +1,4069 @@
+{
+ "entreprise": {
+  "nom": "Négoce Exemple SAS",
+  "siren": "000000000",
+  "code_naf": "46.69B",
+  "secteur": "distribution",
+  "effectif": 122
+ },
+ "unite": [
+  {
+   "cle": "direction",
+   "nom": "Direction générale"
+  },
+  {
+   "cle": "commerce",
+   "nom": "Commerce",
+   "parent": "direction"
+  },
+  {
+   "cle": "adv",
+   "nom": "Administration des ventes",
+   "parent": "commerce"
+  },
+  {
+   "cle": "achats",
+   "nom": "Achats",
+   "parent": "direction"
+  },
+  {
+   "cle": "logistique",
+   "nom": "Logistique",
+   "parent": "direction"
+  },
+  {
+   "cle": "depot_sud",
+   "nom": "Dépôt sud",
+   "parent": "logistique"
+  },
+  {
+   "cle": "depot_nord",
+   "nom": "Dépôt nord",
+   "parent": "logistique"
+  },
+  {
+   "cle": "service_client",
+   "nom": "Service client",
+   "parent": "logistique"
+  },
+  {
+   "cle": "finance",
+   "nom": "Finance",
+   "parent": "direction"
+  },
+  {
+   "cle": "rh",
+   "nom": "Ressources humaines",
+   "parent": "direction"
+  },
+  {
+   "cle": "informatique",
+   "nom": "Informatique",
+   "parent": "direction"
+  }
+ ],
+ "role": [
+  {
+   "cle": "dg",
+   "intitule": "Directeur général",
+   "unite": "direction",
+   "effectif": 1,
+   "code_rome": "M1302",
+   "code_onet": "11-1021.00",
+   "cout_charge_moyen_an": 135002.7100271003,
+   "heures_an": 1600
+  },
+  {
+   "cle": "assistanat",
+   "intitule": "Assistanat de direction",
+   "unite": "direction",
+   "effectif": 1,
+   "code_rome": "M1604",
+   "code_onet": "43-6011.00",
+   "cout_charge_moyen_an": 46731.70731707317,
+   "heures_an": 1600,
+   "superieur": "dg"
+  },
+  {
+   "cle": "dir_commercial",
+   "intitule": "Direction commerciale",
+   "unite": "commerce",
+   "effectif": 1,
+   "code_rome": "D1406",
+   "code_onet": "11-2022.00",
+   "cout_charge_moyen_an": 109040.65040650406,
+   "heures_an": 1600,
+   "superieur": "dg"
+  },
+  {
+   "cle": "dir_achats",
+   "intitule": "Direction des achats",
+   "unite": "achats",
+   "effectif": 1,
+   "code_rome": "M1102",
+   "code_onet": "11-3061.00",
+   "cout_charge_moyen_an": 95540.37940379404,
+   "heures_an": 1600,
+   "superieur": "dg"
+  },
+  {
+   "cle": "dir_logistique",
+   "intitule": "Direction logistique",
+   "unite": "logistique",
+   "effectif": 1,
+   "code_rome": "N1302",
+   "code_onet": "11-3071.00",
+   "cout_charge_moyen_an": 91386.44986449865,
+   "heures_an": 1600,
+   "superieur": "dg"
+  },
+  {
+   "cle": "daf",
+   "intitule": "Direction financière",
+   "unite": "finance",
+   "effectif": 1,
+   "code_rome": "M1205",
+   "code_onet": "11-3031.00",
+   "cout_charge_moyen_an": 103848.23848238483,
+   "heures_an": 1600,
+   "superieur": "dg"
+  },
+  {
+   "cle": "drh",
+   "intitule": "Direction des ressources humaines",
+   "unite": "rh",
+   "effectif": 1,
+   "code_rome": "M1503",
+   "code_onet": "11-3121.00",
+   "cout_charge_moyen_an": 81001.62601626017,
+   "heures_an": 1600,
+   "superieur": "dg"
+  },
+  {
+   "cle": "resp_info",
+   "intitule": "Responsable informatique",
+   "unite": "informatique",
+   "effectif": 1,
+   "code_rome": "M1801",
+   "code_onet": "11-3021.00",
+   "cout_charge_moyen_an": 72693.76693766938,
+   "heures_an": 1600,
+   "superieur": "dg"
+  },
+  {
+   "cle": "tarifs",
+   "intitule": "Responsable des tarifs",
+   "unite": "commerce",
+   "effectif": 1,
+   "code_rome": "M1403",
+   "code_onet": "13-1161.00",
+   "cout_charge_moyen_an": 54001.08401084011,
+   "heures_an": 1600,
+   "superieur": "dg"
+  },
+  {
+   "cle": "chef_ventes",
+   "intitule": "Chef des ventes",
+   "unite": "commerce",
+   "effectif": 2,
+   "code_rome": "D1406",
+   "code_onet": "41-1012.00",
+   "cout_charge_moyen_an": 74770.73170731707,
+   "heures_an": 1600,
+   "superieur": "dir_commercial"
+  },
+  {
+   "cle": "commercial",
+   "intitule": "Commercial itinérant",
+   "unite": "commerce",
+   "effectif": 16,
+   "code_rome": "D1407",
+   "code_onet": "41-4012.00",
+   "cout_charge_moyen_an": 60231.9783197832,
+   "heures_an": 1600,
+   "superieur": "chef_ventes"
+  },
+  {
+   "cle": "sedentaire",
+   "intitule": "Commercial sédentaire",
+   "unite": "commerce",
+   "effectif": 8,
+   "code_rome": "D1401",
+   "code_onet": "41-3091.00",
+   "cout_charge_moyen_an": 45693.22493224932,
+   "heures_an": 1600,
+   "superieur": "dir_commercial"
+  },
+  {
+   "cle": "marketing",
+   "intitule": "Marketing et catalogue",
+   "unite": "commerce",
+   "effectif": 2,
+   "code_rome": "M1705",
+   "code_onet": "13-1161.00",
+   "cout_charge_moyen_an": 47770.18970189702,
+   "heures_an": 1600,
+   "superieur": "dir_commercial"
+  },
+  {
+   "cle": "resp_adv",
+   "intitule": "Responsable de l'administration des ventes",
+   "unite": "adv",
+   "effectif": 1,
+   "code_rome": "D1401",
+   "code_onet": "43-1011.00",
+   "cout_charge_moyen_an": 58155.0135501355,
+   "heures_an": 1600,
+   "superieur": "dir_commercial"
+  },
+  {
+   "cle": "adv",
+   "intitule": "Administration des ventes",
+   "unite": "adv",
+   "effectif": 9,
+   "code_rome": "D1401",
+   "code_onet": "43-4151.00",
+   "cout_charge_moyen_an": 39462.33062330623,
+   "heures_an": 1600,
+   "superieur": "resp_adv"
+  },
+  {
+   "cle": "accueil",
+   "intitule": "Accueil et standard",
+   "unite": "adv",
+   "effectif": 2,
+   "code_rome": "M1601",
+   "code_onet": "43-4171.00",
+   "cout_charge_moyen_an": 34269.918699186994,
+   "heures_an": 1600,
+   "superieur": "resp_adv"
+  },
+  {
+   "cle": "acheteur",
+   "intitule": "Acheteur",
+   "unite": "achats",
+   "effectif": 4,
+   "code_rome": "M1101",
+   "code_onet": "13-1023.00",
+   "cout_charge_moyen_an": 54001.08401084011,
+   "heures_an": 1600,
+   "superieur": "dir_achats"
+  },
+  {
+   "cle": "appro",
+   "intitule": "Approvisionneur",
+   "unite": "achats",
+   "effectif": 3,
+   "code_rome": "M1101",
+   "code_onet": "43-5061.00",
+   "cout_charge_moyen_an": 41539.29539295393,
+   "heures_an": 1600,
+   "superieur": "dir_achats"
+  },
+  {
+   "cle": "chef_depot_sud",
+   "intitule": "Chef du dépôt sud",
+   "unite": "depot_sud",
+   "effectif": 1,
+   "code_rome": "N1303",
+   "code_onet": "53-1047.00",
+   "cout_charge_moyen_an": 56078.04878048781,
+   "heures_an": 1600,
+   "superieur": "dir_logistique"
+  },
+  {
+   "cle": "chef_depot_nord",
+   "intitule": "Chef du dépôt nord",
+   "unite": "depot_nord",
+   "effectif": 1,
+   "code_rome": "N1303",
+   "code_onet": "53-1047.00",
+   "cout_charge_moyen_an": 54001.08401084011,
+   "heures_an": 1600,
+   "superieur": "dir_logistique"
+  },
+  {
+   "cle": "preparateur",
+   "intitule": "Préparateur de commandes",
+   "unite": "depot_sud",
+   "effectif": 26,
+   "code_rome": "N1103",
+   "code_onet": "53-7065.00",
+   "cout_charge_moyen_an": 35308.40108401084,
+   "heures_an": 1600,
+   "superieur": "chef_depot_sud"
+  },
+  {
+   "cle": "receptionnaire",
+   "intitule": "Réceptionnaire",
+   "unite": "depot_sud",
+   "effectif": 5,
+   "code_rome": "N1103",
+   "code_onet": "43-5071.00",
+   "cout_charge_moyen_an": 36346.88346883469,
+   "heures_an": 1600,
+   "superieur": "chef_depot_sud"
+  },
+  {
+   "cle": "cariste",
+   "intitule": "Cariste",
+   "unite": "depot_sud",
+   "effectif": 5,
+   "code_rome": "N1101",
+   "code_onet": "53-7051.00",
+   "cout_charge_moyen_an": 36346.88346883469,
+   "heures_an": 1600,
+   "superieur": "chef_depot_sud"
+  },
+  {
+   "cle": "chauffeur",
+   "intitule": "Chauffeur livreur",
+   "unite": "depot_nord",
+   "effectif": 10,
+   "code_rome": "N4105",
+   "code_onet": "53-3033.00",
+   "cout_charge_moyen_an": 37385.365853658535,
+   "heures_an": 1600,
+   "superieur": "chef_depot_nord"
+  },
+  {
+   "cle": "gestion_stock",
+   "intitule": "Gestionnaire de stock",
+   "unite": "logistique",
+   "effectif": 2,
+   "code_rome": "N1303",
+   "code_onet": "43-5071.00",
+   "cout_charge_moyen_an": 42577.77777777778,
+   "heures_an": 1600,
+   "superieur": "dir_logistique"
+  },
+  {
+   "cle": "resp_sav",
+   "intitule": "Responsable du service client",
+   "unite": "service_client",
+   "effectif": 1,
+   "code_rome": "M1704",
+   "code_onet": "43-1011.00",
+   "cout_charge_moyen_an": 51924.11924119241,
+   "heures_an": 1600,
+   "superieur": "dir_logistique"
+  },
+  {
+   "cle": "sav",
+   "intitule": "Conseiller du service client",
+   "unite": "service_client",
+   "effectif": 5,
+   "code_rome": "D1408",
+   "code_onet": "43-4051.00",
+   "cout_charge_moyen_an": 39462.33062330623,
+   "heures_an": 1600,
+   "superieur": "resp_sav"
+  },
+  {
+   "cle": "compta_fournisseurs",
+   "intitule": "Comptable fournisseurs",
+   "unite": "finance",
+   "effectif": 3,
+   "code_rome": "M1203",
+   "code_onet": "43-3031.00",
+   "cout_charge_moyen_an": 43616.260162601626,
+   "heures_an": 1600,
+   "superieur": "daf"
+  },
+  {
+   "cle": "compta_clients",
+   "intitule": "Comptable clients",
+   "unite": "finance",
+   "effectif": 3,
+   "code_rome": "M1203",
+   "code_onet": "43-3011.00",
+   "cout_charge_moyen_an": 43616.260162601626,
+   "heures_an": 1600,
+   "superieur": "daf"
+  },
+  {
+   "cle": "controle",
+   "intitule": "Contrôleur de gestion",
+   "unite": "finance",
+   "effectif": 1,
+   "code_rome": "M1204",
+   "code_onet": "13-2031.00",
+   "cout_charge_moyen_an": 62308.9430894309,
+   "heures_an": 1600,
+   "superieur": "daf"
+  },
+  {
+   "cle": "paie",
+   "intitule": "Gestionnaire de paie",
+   "unite": "rh",
+   "effectif": 2,
+   "code_rome": "M1203",
+   "code_onet": "43-3051.00",
+   "cout_charge_moyen_an": 45693.22493224932,
+   "heures_an": 1600,
+   "superieur": "drh"
+  },
+  {
+   "cle": "technicien",
+   "intitule": "Technicien informatique",
+   "unite": "informatique",
+   "effectif": 1,
+   "code_rome": "I1401",
+   "code_onet": "15-1232.00",
+   "cout_charge_moyen_an": 46731.70731707317,
+   "heures_an": 1600,
+   "superieur": "resp_info"
+  }
+ ],
+ "personne": [
+  {
+   "cle": "dg",
+   "pseudonyme": "P-1",
+   "role": "dg",
+   "cout_charge_an": 135002.7100271003,
+   "heures_an": 1600,
+   "est_personne_cle": true
+  },
+  {
+   "cle": "dir_commercial",
+   "pseudonyme": "P-2",
+   "role": "dir_commercial",
+   "cout_charge_an": 109040.65040650406,
+   "heures_an": 1600,
+   "est_personne_cle": true
+  },
+  {
+   "cle": "dir_achats",
+   "pseudonyme": "P-3",
+   "role": "dir_achats",
+   "cout_charge_an": 95540.37940379404,
+   "heures_an": 1600,
+   "est_personne_cle": true
+  },
+  {
+   "cle": "dir_logistique",
+   "pseudonyme": "P-4",
+   "role": "dir_logistique",
+   "cout_charge_an": 91386.44986449865,
+   "heures_an": 1600,
+   "est_personne_cle": true
+  },
+  {
+   "cle": "daf",
+   "pseudonyme": "P-5",
+   "role": "daf",
+   "cout_charge_an": 103848.23848238483,
+   "heures_an": 1600,
+   "est_personne_cle": true
+  },
+  {
+   "cle": "drh",
+   "pseudonyme": "P-6",
+   "role": "drh",
+   "cout_charge_an": 81001.62601626017,
+   "heures_an": 1600,
+   "est_personne_cle": true
+  },
+  {
+   "cle": "resp_info",
+   "pseudonyme": "P-7",
+   "role": "resp_info",
+   "cout_charge_an": 72693.76693766938,
+   "heures_an": 1600,
+   "est_personne_cle": true
+  },
+  {
+   "cle": "tarifs",
+   "pseudonyme": "P-8",
+   "role": "tarifs",
+   "cout_charge_an": 54001.08401084011,
+   "heures_an": 1600,
+   "est_personne_cle": true
+  },
+  {
+   "cle": "resp_adv",
+   "pseudonyme": "P-9",
+   "role": "resp_adv",
+   "cout_charge_an": 58155.0135501355,
+   "heures_an": 1600,
+   "est_personne_cle": true
+  }
+ ],
+ "capacite": [
+  {
+   "cle": "prix",
+   "nom": "Tenir un prix compétitif sur un large catalogue",
+   "niveau": 2,
+   "classe": "differenciante"
+  },
+  {
+   "cle": "repondre",
+   "nom": "Répondre vite à une demande de prix",
+   "niveau": 2,
+   "classe": "differenciante"
+  },
+  {
+   "cle": "livrer",
+   "nom": "Livrer complet et à l'heure",
+   "niveau": 2,
+   "classe": "differenciante"
+  },
+  {
+   "cle": "fideliser",
+   "nom": "Garder les clients réguliers",
+   "niveau": 2,
+   "classe": "differenciante"
+  },
+  {
+   "cle": "acheter",
+   "nom": "Obtenir de bonnes conditions d'achat",
+   "niveau": 2,
+   "classe": "necessaire"
+  },
+  {
+   "cle": "encaisser",
+   "nom": "Encaisser à l'échéance",
+   "niveau": 2,
+   "classe": "necessaire"
+  },
+  {
+   "cle": "comptes",
+   "nom": "Tenir des comptes justes",
+   "niveau": 2,
+   "classe": "support"
+  },
+  {
+   "cle": "personnel",
+   "nom": "Payer et former les salariés",
+   "niveau": 2,
+   "classe": "support"
+  },
+  {
+   "cle": "systemes",
+   "nom": "Garder les systèmes disponibles",
+   "niveau": 2,
+   "classe": "support"
+  },
+  {
+   "cle": "piloter",
+   "nom": "Décider sur des chiffres à jour",
+   "niveau": 2,
+   "classe": "necessaire"
+  }
+ ],
+ "processus": [
+  {
+   "cle": "piloter",
+   "nom": "Piloter l'entreprise",
+   "code_apqc": "1.0",
+   "est_ecrit": false,
+   "capacite": "piloter"
+  },
+  {
+   "cle": "prospecter",
+   "nom": "Prospecter et suivre les clients",
+   "code_apqc": "3.0",
+   "est_ecrit": false,
+   "capacite": "fideliser"
+  },
+  {
+   "cle": "devis",
+   "nom": "Répondre aux demandes de prix",
+   "code_apqc": "3.0",
+   "est_ecrit": false,
+   "capacite": "repondre"
+  },
+  {
+   "cle": "tarifs",
+   "nom": "Fixer les tarifs",
+   "code_apqc": "3.0",
+   "est_ecrit": false,
+   "capacite": "prix"
+  },
+  {
+   "cle": "catalogue",
+   "nom": "Tenir le catalogue",
+   "code_apqc": "3.0",
+   "est_ecrit": false,
+   "capacite": "prix"
+  },
+  {
+   "cle": "commandes",
+   "nom": "Traiter les commandes",
+   "code_apqc": "3.0",
+   "est_ecrit": true,
+   "capacite": "repondre"
+  },
+  {
+   "cle": "acheter",
+   "nom": "Acheter",
+   "code_apqc": "4.0",
+   "est_ecrit": false,
+   "capacite": "acheter"
+  },
+  {
+   "cle": "approvisionner",
+   "nom": "Approvisionner",
+   "code_apqc": "4.0",
+   "est_ecrit": true,
+   "capacite": "livrer"
+  },
+  {
+   "cle": "receptionner",
+   "nom": "Réceptionner et ranger",
+   "code_apqc": "4.0",
+   "est_ecrit": true,
+   "capacite": "livrer"
+  },
+  {
+   "cle": "preparer",
+   "nom": "Préparer les commandes",
+   "code_apqc": "4.0",
+   "est_ecrit": true,
+   "capacite": "livrer"
+  },
+  {
+   "cle": "livrer",
+   "nom": "Livrer",
+   "code_apqc": "4.0",
+   "est_ecrit": false,
+   "capacite": "livrer"
+  },
+  {
+   "cle": "stock",
+   "nom": "Tenir les stocks",
+   "code_apqc": "4.0",
+   "est_ecrit": false,
+   "capacite": "livrer"
+  },
+  {
+   "cle": "servir",
+   "nom": "Traiter les réclamations et les retours",
+   "code_apqc": "6.0",
+   "est_ecrit": false,
+   "capacite": "fideliser"
+  },
+  {
+   "cle": "facturer",
+   "nom": "Facturer",
+   "code_apqc": "9.0",
+   "est_ecrit": true,
+   "capacite": "encaisser"
+  },
+  {
+   "cle": "recouvrer",
+   "nom": "Encaisser et relancer",
+   "code_apqc": "9.0",
+   "est_ecrit": false,
+   "capacite": "encaisser"
+  },
+  {
+   "cle": "fournisseurs",
+   "nom": "Payer les fournisseurs",
+   "code_apqc": "9.0",
+   "est_ecrit": true,
+   "capacite": "comptes"
+  },
+  {
+   "cle": "cloturer",
+   "nom": "Clôturer les comptes",
+   "code_apqc": "9.0",
+   "est_ecrit": false,
+   "capacite": "comptes"
+  },
+  {
+   "cle": "tresorerie",
+   "nom": "Suivre la trésorerie",
+   "code_apqc": "9.0",
+   "est_ecrit": false,
+   "capacite": "encaisser"
+  },
+  {
+   "cle": "paie",
+   "nom": "Gérer la paie et les absences",
+   "code_apqc": "7.0",
+   "est_ecrit": true,
+   "capacite": "personnel"
+  },
+  {
+   "cle": "recruter",
+   "nom": "Recruter et former",
+   "code_apqc": "7.0",
+   "est_ecrit": false,
+   "capacite": "personnel"
+  },
+  {
+   "cle": "informatique",
+   "nom": "Faire tourner les systèmes",
+   "code_apqc": "8.0",
+   "est_ecrit": false,
+   "capacite": "systemes"
+  }
+ ],
+ "compte": [
+  {
+   "cle": "707",
+   "numero_pcg": "707",
+   "libelle": "Ventes de marchandises",
+   "montant": 44831000.0,
+   "exercice": 2024
+  },
+  {
+   "cle": "706",
+   "numero_pcg": "706",
+   "libelle": "Production vendue de services",
+   "montant": 859000.0,
+   "exercice": 2024
+  },
+  {
+   "cle": "607",
+   "numero_pcg": "607",
+   "libelle": "Achats de marchandises",
+   "montant": 32815000.0,
+   "exercice": 2024
+  },
+  {
+   "cle": "6037",
+   "numero_pcg": "6037",
+   "libelle": "Variation de stock de marchandises",
+   "montant": 234000.0,
+   "exercice": 2024
+  },
+  {
+   "cle": "61",
+   "numero_pcg": "61",
+   "libelle": "Autres achats et charges externes (61 et 62)",
+   "montant": 4951000.0,
+   "exercice": 2024
+  },
+  {
+   "cle": "63",
+   "numero_pcg": "63",
+   "libelle": "Impôts, taxes et versements assimilés",
+   "montant": 393000.0,
+   "exercice": 2024
+  },
+  {
+   "cle": "641",
+   "numero_pcg": "641",
+   "libelle": "Salaires et traitements",
+   "montant": 4075000.0,
+   "exercice": 2024
+  },
+  {
+   "cle": "645",
+   "numero_pcg": "645",
+   "libelle": "Charges sociales",
+   "montant": 1673000.0,
+   "exercice": 2024
+  },
+  {
+   "cle": "6811",
+   "numero_pcg": "6811",
+   "libelle": "Dotations aux amortissements",
+   "montant": 118000.0,
+   "exercice": 2024
+  },
+  {
+   "cle": "6817",
+   "numero_pcg": "6817",
+   "libelle": "Dépréciations d'actifs circulants",
+   "montant": 428000.0,
+   "exercice": 2024
+  },
+  {
+   "cle": "65",
+   "numero_pcg": "65",
+   "libelle": "Autres charges de gestion courante",
+   "montant": 150000.0,
+   "exercice": 2024
+  },
+  {
+   "cle": "10",
+   "numero_pcg": "10",
+   "libelle": "Capitaux propres",
+   "montant": 5984000.0,
+   "exercice": 2024
+  },
+  {
+   "cle": "164",
+   "numero_pcg": "164",
+   "libelle": "Emprunts auprès des établissements de crédit",
+   "montant": 985000.0,
+   "exercice": 2024
+  },
+  {
+   "cle": "168",
+   "numero_pcg": "168",
+   "libelle": "Emprunts et dettes financières divers",
+   "montant": 41000.0,
+   "exercice": 2024
+  },
+  {
+   "cle": "37",
+   "numero_pcg": "37",
+   "libelle": "Stocks de marchandises, brut",
+   "montant": 2628000.0,
+   "exercice": 2024
+  },
+  {
+   "cle": "411",
+   "numero_pcg": "411",
+   "libelle": "Clients, brut",
+   "montant": 11575000.0,
+   "exercice": 2024
+  },
+  {
+   "cle": "401",
+   "numero_pcg": "401",
+   "libelle": "Fournisseurs",
+   "montant": 6544000.0,
+   "exercice": 2024
+  },
+  {
+   "cle": "512",
+   "numero_pcg": "512",
+   "libelle": "Disponibilités",
+   "montant": 3000.0,
+   "exercice": 2024
+  }
+ ],
+ "tache": [
+  {
+   "cle": "Suivre les trois premiers clients",
+   "libelle": "Suivre les trois premiers clients",
+   "processus": "prospecter",
+   "role": "dg",
+   "compte": "641",
+   "frequence_an": 150,
+   "duree_min": 192.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.0,
+    "regles": 0.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.0,
+    "part_physique": 1.0
+   },
+   "entrees": "non_structurees",
+   "regles": "jugement",
+   "nature": "relation",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Valider les remises exceptionnelles",
+   "libelle": "Valider les remises exceptionnelles",
+   "processus": "tarifs",
+   "role": "dg",
+   "compte": "641",
+   "frequence_an": 700,
+   "duree_min": 20.6,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.0,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "jugement",
+   "nature": "information",
+   "tolerance_erreur": "nulle",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Animer le comité de direction",
+   "libelle": "Animer le comité de direction",
+   "processus": "piloter",
+   "role": "dg",
+   "compte": "641",
+   "frequence_an": 48,
+   "duree_min": 400.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.0,
+    "regles": 0.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.0,
+    "part_physique": 1.0
+   },
+   "entrees": "non_structurees",
+   "regles": "jugement",
+   "nature": "relation",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Arbitrer les investissements",
+   "libelle": "Arbitrer les investissements",
+   "processus": "piloter",
+   "role": "dg",
+   "compte": "641",
+   "frequence_an": 40,
+   "duree_min": 840.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.0,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "jugement",
+   "nature": "information",
+   "tolerance_erreur": "nulle",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Organiser les réunions et déplacements",
+   "libelle": "Organiser les réunions et déplacements",
+   "processus": "piloter",
+   "role": "assistanat",
+   "compte": "641",
+   "frequence_an": 900,
+   "duree_min": 48.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.5,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Rédiger les comptes rendus",
+   "libelle": "Rédiger les comptes rendus",
+   "processus": "piloter",
+   "role": "assistanat",
+   "compte": "641",
+   "frequence_an": 90,
+   "duree_min": 320.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.5,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Classer les contrats",
+   "libelle": "Classer les contrats",
+   "processus": "piloter",
+   "role": "assistanat",
+   "compte": "641",
+   "frequence_an": 400,
+   "duree_min": 60.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 1.0,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 1.0,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "explicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Animer l'équipe commerciale",
+   "libelle": "Animer l'équipe commerciale",
+   "processus": "prospecter",
+   "role": "dir_commercial",
+   "compte": "641",
+   "frequence_an": 200,
+   "duree_min": 216.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.0,
+    "regles": 0.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.0,
+    "part_physique": 1.0
+   },
+   "entrees": "non_structurees",
+   "regles": "jugement",
+   "nature": "relation",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Négocier les contrats cadres",
+   "libelle": "Négocier les contrats cadres",
+   "processus": "prospecter",
+   "role": "dir_commercial",
+   "compte": "641",
+   "frequence_an": 30,
+   "duree_min": 1120.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.0,
+    "regles": 0.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.0,
+    "part_physique": 1.0
+   },
+   "entrees": "non_structurees",
+   "regles": "jugement",
+   "nature": "relation",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Compiler le tableau de bord des ventes",
+   "libelle": "Compiler le tableau de bord des ventes",
+   "processus": "piloter",
+   "role": "dir_commercial",
+   "compte": "641",
+   "frequence_an": 52,
+   "duree_min": 369.2,
+   "notes_automatisabilite": {
+    "structure_entrees": 1.0,
+    "regles": 0.5,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 0.5,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Négocier les accords annuels",
+   "libelle": "Négocier les accords annuels",
+   "processus": "acheter",
+   "role": "dir_achats",
+   "compte": "641",
+   "frequence_an": 60,
+   "duree_min": 720.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.0,
+    "regles": 0.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.0,
+    "part_physique": 1.0
+   },
+   "entrees": "non_structurees",
+   "regles": "jugement",
+   "nature": "relation",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Choisir les nouveaux fournisseurs",
+   "libelle": "Choisir les nouveaux fournisseurs",
+   "processus": "acheter",
+   "role": "dir_achats",
+   "compte": "641",
+   "frequence_an": 20,
+   "duree_min": 1440.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.0,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "jugement",
+   "nature": "information",
+   "tolerance_erreur": "nulle",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Suivre les remises de fin d'année",
+   "libelle": "Suivre les remises de fin d'année",
+   "processus": "acheter",
+   "role": "dir_achats",
+   "compte": "641",
+   "frequence_an": 120,
+   "duree_min": 200.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 1.0,
+    "regles": 0.5,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 0.5,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Organiser les deux dépôts",
+   "libelle": "Organiser les deux dépôts",
+   "processus": "preparer",
+   "role": "dir_logistique",
+   "compte": "641",
+   "frequence_an": 250,
+   "duree_min": 192.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.0,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "jugement",
+   "nature": "information",
+   "tolerance_erreur": "nulle",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Négocier avec les transporteurs",
+   "libelle": "Négocier avec les transporteurs",
+   "processus": "livrer",
+   "role": "dir_logistique",
+   "compte": "641",
+   "frequence_an": 25,
+   "duree_min": 768.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.0,
+    "regles": 0.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.0,
+    "part_physique": 1.0
+   },
+   "entrees": "non_structurees",
+   "regles": "jugement",
+   "nature": "relation",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Suivre les taux de service",
+   "libelle": "Suivre les taux de service",
+   "processus": "piloter",
+   "role": "dir_logistique",
+   "compte": "641",
+   "frequence_an": 52,
+   "duree_min": 553.8,
+   "notes_automatisabilite": {
+    "structure_entrees": 1.0,
+    "regles": 0.5,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 0.5,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Prévoir la trésorerie",
+   "libelle": "Prévoir la trésorerie",
+   "processus": "tresorerie",
+   "role": "daf",
+   "compte": "641",
+   "frequence_an": 52,
+   "duree_min": 553.8,
+   "notes_automatisabilite": {
+    "structure_entrees": 1.0,
+    "regles": 0.5,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 0.5,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Dialoguer avec les banques",
+   "libelle": "Dialoguer avec les banques",
+   "processus": "tresorerie",
+   "role": "daf",
+   "compte": "641",
+   "frequence_an": 40,
+   "duree_min": 600.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.0,
+    "regles": 0.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.0,
+    "part_physique": 1.0
+   },
+   "entrees": "non_structurees",
+   "regles": "jugement",
+   "nature": "relation",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Superviser la clôture",
+   "libelle": "Superviser la clôture",
+   "processus": "cloturer",
+   "role": "daf",
+   "compte": "641",
+   "frequence_an": 12,
+   "duree_min": 3600.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.0,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "jugement",
+   "nature": "information",
+   "tolerance_erreur": "nulle",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Conduire les recrutements",
+   "libelle": "Conduire les recrutements",
+   "processus": "recruter",
+   "role": "drh",
+   "compte": "641",
+   "frequence_an": 25,
+   "duree_min": 1536.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.0,
+    "regles": 0.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.0,
+    "part_physique": 1.0
+   },
+   "entrees": "non_structurees",
+   "regles": "jugement",
+   "nature": "relation",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Suivre le dialogue social",
+   "libelle": "Suivre le dialogue social",
+   "processus": "recruter",
+   "role": "drh",
+   "compte": "641",
+   "frequence_an": 40,
+   "duree_min": 840.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.0,
+    "regles": 0.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.0,
+    "part_physique": 1.0
+   },
+   "entrees": "non_structurees",
+   "regles": "jugement",
+   "nature": "relation",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Préparer le plan de formation",
+   "libelle": "Préparer le plan de formation",
+   "processus": "recruter",
+   "role": "drh",
+   "compte": "641",
+   "frequence_an": 4,
+   "duree_min": 6000.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.5,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Administrer l'ERP",
+   "libelle": "Administrer l'ERP",
+   "processus": "informatique",
+   "role": "resp_info",
+   "compte": "641",
+   "frequence_an": 500,
+   "duree_min": 105.6,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.0,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "jugement",
+   "nature": "information",
+   "tolerance_erreur": "nulle",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Extraire les données pour les services",
+   "libelle": "Extraire les données pour les services",
+   "processus": "informatique",
+   "role": "resp_info",
+   "compte": "641",
+   "frequence_an": 600,
+   "duree_min": 48.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 1.0,
+    "regles": 0.5,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 0.5,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Suivre les prestataires",
+   "libelle": "Suivre les prestataires",
+   "processus": "informatique",
+   "role": "resp_info",
+   "compte": "641",
+   "frequence_an": 50,
+   "duree_min": 288.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.0,
+    "regles": 0.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.0,
+    "part_physique": 1.0
+   },
+   "entrees": "non_structurees",
+   "regles": "jugement",
+   "nature": "relation",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Calculer les prix de vente",
+   "libelle": "Calculer les prix de vente",
+   "processus": "tarifs",
+   "role": "tarifs",
+   "compte": "641",
+   "frequence_an": 3000,
+   "duree_min": 19.2,
+   "notes_automatisabilite": {
+    "structure_entrees": 1.0,
+    "regles": 0.5,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 0.5,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Mettre à jour les conditions des clients",
+   "libelle": "Mettre à jour les conditions des clients",
+   "processus": "tarifs",
+   "role": "tarifs",
+   "compte": "641",
+   "frequence_an": 2500,
+   "duree_min": 15.4,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 1.0,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 1.0,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "explicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Accompagner les commerciaux",
+   "libelle": "Accompagner les commerciaux",
+   "processus": "prospecter",
+   "role": "chef_ventes",
+   "compte": "641",
+   "frequence_an": 300,
+   "duree_min": 384.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.0,
+    "regles": 0.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.0,
+    "part_physique": 1.0
+   },
+   "entrees": "non_structurees",
+   "regles": "jugement",
+   "nature": "relation",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Répartir les secteurs et les objectifs",
+   "libelle": "Répartir les secteurs et les objectifs",
+   "processus": "prospecter",
+   "role": "chef_ventes",
+   "compte": "641",
+   "frequence_an": 24,
+   "duree_min": 1200.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.0,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "jugement",
+   "nature": "information",
+   "tolerance_erreur": "nulle",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Consolider les prévisions de vente",
+   "libelle": "Consolider les prévisions de vente",
+   "processus": "piloter",
+   "role": "chef_ventes",
+   "compte": "641",
+   "frequence_an": 104,
+   "duree_min": 461.5,
+   "notes_automatisabilite": {
+    "structure_entrees": 1.0,
+    "regles": 0.5,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 0.5,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Visiter les clients",
+   "libelle": "Visiter les clients",
+   "processus": "prospecter",
+   "role": "commercial",
+   "compte": "641",
+   "frequence_an": 9600,
+   "duree_min": 88.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.0,
+    "regles": 0.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.0,
+    "part_physique": 1.0
+   },
+   "entrees": "non_structurees",
+   "regles": "jugement",
+   "nature": "relation",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Prospecter de nouveaux clients",
+   "libelle": "Prospecter de nouveaux clients",
+   "processus": "prospecter",
+   "role": "commercial",
+   "compte": "641",
+   "frequence_an": 2400,
+   "duree_min": 96.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.0,
+    "regles": 0.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.0,
+    "part_physique": 1.0
+   },
+   "entrees": "non_structurees",
+   "regles": "jugement",
+   "nature": "relation",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Transmettre les demandes de prix",
+   "libelle": "Transmettre les demandes de prix",
+   "processus": "devis",
+   "role": "commercial",
+   "compte": "641",
+   "frequence_an": 5000,
+   "duree_min": 46.1,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 1.0,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 1.0,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "explicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Saisir les comptes rendus de visite",
+   "libelle": "Saisir les comptes rendus de visite",
+   "processus": "prospecter",
+   "role": "commercial",
+   "compte": "641",
+   "frequence_an": 9600,
+   "duree_min": 24.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.5,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Chiffrer et rédiger les devis",
+   "libelle": "Chiffrer et rédiger les devis",
+   "processus": "devis",
+   "role": "sedentaire",
+   "compte": "641",
+   "frequence_an": 9000,
+   "duree_min": 51.2,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.5,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Relancer les devis",
+   "libelle": "Relancer les devis",
+   "processus": "devis",
+   "role": "sedentaire",
+   "compte": "641",
+   "frequence_an": 1800,
+   "duree_min": 42.7,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.5,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Conseiller les clients au téléphone",
+   "libelle": "Conseiller les clients au téléphone",
+   "processus": "prospecter",
+   "role": "sedentaire",
+   "compte": "641",
+   "frequence_an": 15000,
+   "duree_min": 15.4,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.0,
+    "regles": 0.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.0,
+    "part_physique": 1.0
+   },
+   "entrees": "non_structurees",
+   "regles": "jugement",
+   "nature": "relation",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Mettre à jour les fiches produits",
+   "libelle": "Mettre à jour les fiches produits",
+   "processus": "catalogue",
+   "role": "marketing",
+   "compte": "641",
+   "frequence_an": 2600,
+   "duree_min": 44.3,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 1.0,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 1.0,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "explicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Préparer les campagnes",
+   "libelle": "Préparer les campagnes",
+   "processus": "prospecter",
+   "role": "marketing",
+   "compte": "641",
+   "frequence_an": 24,
+   "duree_min": 3200.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.5,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Répartir le travail de l'équipe",
+   "libelle": "Répartir le travail de l'équipe",
+   "processus": "commandes",
+   "role": "resp_adv",
+   "compte": "641",
+   "frequence_an": 230,
+   "duree_min": 167.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.5,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Débloquer les commandes en litige",
+   "libelle": "Débloquer les commandes en litige",
+   "processus": "commandes",
+   "role": "resp_adv",
+   "compte": "641",
+   "frequence_an": 900,
+   "duree_min": 37.3,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.0,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "jugement",
+   "nature": "information",
+   "tolerance_erreur": "nulle",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Former les nouveaux arrivants",
+   "libelle": "Former les nouveaux arrivants",
+   "processus": "recruter",
+   "role": "resp_adv",
+   "compte": "641",
+   "frequence_an": 20,
+   "duree_min": 1200.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.0,
+    "regles": 0.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.0,
+    "part_physique": 1.0
+   },
+   "entrees": "non_structurees",
+   "regles": "jugement",
+   "nature": "relation",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Saisir les commandes dans l'ERP",
+   "libelle": "Saisir les commandes dans l'ERP",
+   "processus": "commandes",
+   "role": "adv",
+   "compte": "641",
+   "frequence_an": 18000,
+   "duree_min": 19.2,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 1.0,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 1.0,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "explicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Contrôler les prix et les remises",
+   "libelle": "Contrôler les prix et les remises",
+   "processus": "commandes",
+   "role": "adv",
+   "compte": "641",
+   "frequence_an": 18000,
+   "duree_min": 7.2,
+   "notes_automatisabilite": {
+    "structure_entrees": 1.0,
+    "regles": 0.5,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 0.5,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Confirmer les délais aux clients",
+   "libelle": "Confirmer les délais aux clients",
+   "processus": "commandes",
+   "role": "adv",
+   "compte": "641",
+   "frequence_an": 12000,
+   "duree_min": 14.4,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.5,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Émettre les factures",
+   "libelle": "Émettre les factures",
+   "processus": "facturer",
+   "role": "adv",
+   "compte": "641",
+   "frequence_an": 18000,
+   "duree_min": 7.2,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 1.0,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 1.0,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "explicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Corriger les factures contestées",
+   "libelle": "Corriger les factures contestées",
+   "processus": "facturer",
+   "role": "adv",
+   "compte": "641",
+   "frequence_an": 1100,
+   "duree_min": 78.5,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.5,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Orienter les appels",
+   "libelle": "Orienter les appels",
+   "processus": "servir",
+   "role": "accueil",
+   "compte": "641",
+   "frequence_an": 30000,
+   "duree_min": 4.5,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.5,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Ouvrir et distribuer le courrier",
+   "libelle": "Ouvrir et distribuer le courrier",
+   "processus": "commandes",
+   "role": "accueil",
+   "compte": "641",
+   "frequence_an": 12000,
+   "duree_min": 4.8,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 1.0,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 1.0,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "explicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Consulter les fournisseurs",
+   "libelle": "Consulter les fournisseurs",
+   "processus": "acheter",
+   "role": "acheteur",
+   "compte": "641",
+   "frequence_an": 1600,
+   "duree_min": 84.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.5,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Négocier les prix d'achat",
+   "libelle": "Négocier les prix d'achat",
+   "processus": "acheter",
+   "role": "acheteur",
+   "compte": "641",
+   "frequence_an": 700,
+   "duree_min": 192.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.0,
+    "regles": 0.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.0,
+    "part_physique": 1.0
+   },
+   "entrees": "non_structurees",
+   "regles": "jugement",
+   "nature": "relation",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Mettre à jour les tarifs d'achat",
+   "libelle": "Mettre à jour les tarifs d'achat",
+   "processus": "tarifs",
+   "role": "acheteur",
+   "compte": "641",
+   "frequence_an": 1800,
+   "duree_min": 64.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 1.0,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 1.0,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "explicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Calculer les réapprovisionnements",
+   "libelle": "Calculer les réapprovisionnements",
+   "processus": "approvisionner",
+   "role": "appro",
+   "compte": "641",
+   "frequence_an": 7500,
+   "duree_min": 17.3,
+   "notes_automatisabilite": {
+    "structure_entrees": 1.0,
+    "regles": 0.5,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 0.5,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Passer les commandes fournisseurs",
+   "libelle": "Passer les commandes fournisseurs",
+   "processus": "approvisionner",
+   "role": "appro",
+   "compte": "641",
+   "frequence_an": 7500,
+   "duree_min": 11.5,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 1.0,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 1.0,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "explicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Relancer les fournisseurs en retard",
+   "libelle": "Relancer les fournisseurs en retard",
+   "processus": "approvisionner",
+   "role": "appro",
+   "compte": "641",
+   "frequence_an": 2200,
+   "duree_min": 32.7,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.5,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Encadrer les équipes du dépôt sud",
+   "libelle": "Encadrer les équipes du dépôt sud",
+   "processus": "preparer",
+   "role": "chef_depot_sud",
+   "compte": "641",
+   "frequence_an": 230,
+   "duree_min": 292.2,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.0,
+    "regles": 0.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.0,
+    "part_physique": 1.0
+   },
+   "entrees": "non_structurees",
+   "regles": "jugement",
+   "nature": "relation",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Planifier les équipes du dépôt sud",
+   "libelle": "Planifier les équipes du dépôt sud",
+   "processus": "preparer",
+   "role": "chef_depot_sud",
+   "compte": "641",
+   "frequence_an": 230,
+   "duree_min": 125.2,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.5,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Encadrer les chauffeurs",
+   "libelle": "Encadrer les chauffeurs",
+   "processus": "livrer",
+   "role": "chef_depot_nord",
+   "compte": "641",
+   "frequence_an": 230,
+   "duree_min": 208.7,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.0,
+    "regles": 0.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.0,
+    "part_physique": 1.0
+   },
+   "entrees": "non_structurees",
+   "regles": "jugement",
+   "nature": "relation",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Planifier les tournées",
+   "libelle": "Planifier les tournées",
+   "processus": "livrer",
+   "role": "chef_depot_nord",
+   "compte": "641",
+   "frequence_an": 230,
+   "duree_min": 208.7,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.5,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Prélever et emballer",
+   "libelle": "Prélever et emballer",
+   "processus": "preparer",
+   "role": "preparateur",
+   "compte": "641",
+   "frequence_an": 18000,
+   "duree_min": 117.9,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 1.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 1.0,
+    "part_physique": 0.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "explicites",
+   "nature": "physique",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Contrôler les colis",
+   "libelle": "Contrôler les colis",
+   "processus": "preparer",
+   "role": "preparateur",
+   "compte": "641",
+   "frequence_an": 18000,
+   "duree_min": 13.9,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 1.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 1.0,
+    "part_physique": 0.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "explicites",
+   "nature": "physique",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Pointer les préparations",
+   "libelle": "Pointer les préparations",
+   "processus": "preparer",
+   "role": "preparateur",
+   "compte": "641",
+   "frequence_an": 18000,
+   "duree_min": 6.9,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 1.0,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 1.0,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "explicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Décharger et contrôler les arrivages",
+   "libelle": "Décharger et contrôler les arrivages",
+   "processus": "receptionner",
+   "role": "receptionnaire",
+   "compte": "641",
+   "frequence_an": 7000,
+   "duree_min": 44.6,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 1.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 1.0,
+    "part_physique": 0.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "explicites",
+   "nature": "physique",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Saisir les bons de réception",
+   "libelle": "Saisir les bons de réception",
+   "processus": "receptionner",
+   "role": "receptionnaire",
+   "compte": "641",
+   "frequence_an": 7000,
+   "duree_min": 24.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 1.0,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 1.0,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "explicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Ranger les palettes",
+   "libelle": "Ranger les palettes",
+   "processus": "receptionner",
+   "role": "cariste",
+   "compte": "641",
+   "frequence_an": 26000,
+   "duree_min": 16.6,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 1.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 1.0,
+    "part_physique": 0.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "explicites",
+   "nature": "physique",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Signaler les écarts d'emplacement",
+   "libelle": "Signaler les écarts d'emplacement",
+   "processus": "stock",
+   "role": "cariste",
+   "compte": "641",
+   "frequence_an": 900,
+   "duree_min": 53.3,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.5,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Livrer les clients",
+   "libelle": "Livrer les clients",
+   "processus": "livrer",
+   "role": "chauffeur",
+   "compte": "641",
+   "frequence_an": 14000,
+   "duree_min": 58.3,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 1.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 1.0,
+    "part_physique": 0.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "explicites",
+   "nature": "physique",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Faire signer et rapporter les bons",
+   "libelle": "Faire signer et rapporter les bons",
+   "processus": "livrer",
+   "role": "chauffeur",
+   "compte": "641",
+   "frequence_an": 14000,
+   "duree_min": 10.3,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 1.0,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 1.0,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "explicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Conduire les inventaires tournants",
+   "libelle": "Conduire les inventaires tournants",
+   "processus": "stock",
+   "role": "gestion_stock",
+   "compte": "641",
+   "frequence_an": 480,
+   "duree_min": 200.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 1.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 1.0,
+    "part_physique": 0.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "explicites",
+   "nature": "physique",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Corriger les écarts de stock",
+   "libelle": "Corriger les écarts de stock",
+   "processus": "stock",
+   "role": "gestion_stock",
+   "compte": "641",
+   "frequence_an": 1500,
+   "duree_min": 38.4,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.0,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "jugement",
+   "nature": "information",
+   "tolerance_erreur": "nulle",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Tenir le tableur des stocks morts",
+   "libelle": "Tenir le tableur des stocks morts",
+   "processus": "stock",
+   "role": "gestion_stock",
+   "compte": "641",
+   "frequence_an": 52,
+   "duree_min": 738.5,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 1.0,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 1.0,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "explicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Traiter les litiges importants",
+   "libelle": "Traiter les litiges importants",
+   "processus": "servir",
+   "role": "resp_sav",
+   "compte": "641",
+   "frequence_an": 180,
+   "duree_min": 266.7,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.0,
+    "regles": 0.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.0,
+    "part_physique": 1.0
+   },
+   "entrees": "non_structurees",
+   "regles": "jugement",
+   "nature": "relation",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Suivre les causes de réclamation",
+   "libelle": "Suivre les causes de réclamation",
+   "processus": "servir",
+   "role": "resp_sav",
+   "compte": "641",
+   "frequence_an": 52,
+   "duree_min": 923.1,
+   "notes_automatisabilite": {
+    "structure_entrees": 1.0,
+    "regles": 0.5,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 0.5,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Répondre aux demandes de suivi",
+   "libelle": "Répondre aux demandes de suivi",
+   "processus": "servir",
+   "role": "sav",
+   "compte": "641",
+   "frequence_an": 16000,
+   "duree_min": 13.5,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.5,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Instruire les réclamations",
+   "libelle": "Instruire les réclamations",
+   "processus": "servir",
+   "role": "sav",
+   "compte": "641",
+   "frequence_an": 2600,
+   "duree_min": 64.6,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.5,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Organiser les retours",
+   "libelle": "Organiser les retours",
+   "processus": "servir",
+   "role": "sav",
+   "compte": "641",
+   "frequence_an": 1500,
+   "duree_min": 64.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 1.0,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 1.0,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "explicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Saisir les factures fournisseurs",
+   "libelle": "Saisir les factures fournisseurs",
+   "processus": "fournisseurs",
+   "role": "compta_fournisseurs",
+   "compte": "641",
+   "frequence_an": 11000,
+   "duree_min": 11.8,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 1.0,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 1.0,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "explicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Rapprocher factures et réceptions",
+   "libelle": "Rapprocher factures et réceptions",
+   "processus": "fournisseurs",
+   "role": "compta_fournisseurs",
+   "compte": "641",
+   "frequence_an": 11000,
+   "duree_min": 9.2,
+   "notes_automatisabilite": {
+    "structure_entrees": 1.0,
+    "regles": 0.5,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 0.5,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Préparer les paiements",
+   "libelle": "Préparer les paiements",
+   "processus": "fournisseurs",
+   "role": "compta_fournisseurs",
+   "compte": "641",
+   "frequence_an": 48,
+   "duree_min": 1200.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 1.0,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 1.0,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "explicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Lettrer les règlements",
+   "libelle": "Lettrer les règlements",
+   "processus": "recouvrer",
+   "role": "compta_clients",
+   "compte": "641",
+   "frequence_an": 17000,
+   "duree_min": 7.6,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 1.0,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 1.0,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "explicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Relancer les impayés",
+   "libelle": "Relancer les impayés",
+   "processus": "recouvrer",
+   "role": "compta_clients",
+   "compte": "641",
+   "frequence_an": 2400,
+   "duree_min": 30.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.5,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Préparer les écritures de clôture",
+   "libelle": "Préparer les écritures de clôture",
+   "processus": "cloturer",
+   "role": "compta_clients",
+   "compte": "641",
+   "frequence_an": 240,
+   "duree_min": 360.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.0,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "jugement",
+   "nature": "information",
+   "tolerance_erreur": "nulle",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Produire le reporting mensuel",
+   "libelle": "Produire le reporting mensuel",
+   "processus": "piloter",
+   "role": "controle",
+   "compte": "641",
+   "frequence_an": 12,
+   "duree_min": 4400.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 1.0,
+    "regles": 0.5,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 0.5,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Analyser les marges",
+   "libelle": "Analyser les marges",
+   "processus": "piloter",
+   "role": "controle",
+   "compte": "641",
+   "frequence_an": 50,
+   "duree_min": 864.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 1.0,
+    "regles": 0.5,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 0.5,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Établir les bulletins",
+   "libelle": "Établir les bulletins",
+   "processus": "paie",
+   "role": "paie",
+   "compte": "641",
+   "frequence_an": 1464,
+   "duree_min": 59.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 1.0,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 1.0,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "explicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Traiter les absences",
+   "libelle": "Traiter les absences",
+   "processus": "paie",
+   "role": "paie",
+   "compte": "641",
+   "frequence_an": 2900,
+   "duree_min": 23.2,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 1.0,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 1.0,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "explicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Gérer les dossiers du personnel",
+   "libelle": "Gérer les dossiers du personnel",
+   "processus": "recruter",
+   "role": "paie",
+   "compte": "641",
+   "frequence_an": 400,
+   "duree_min": 96.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 1.0,
+    "donnees_disponibles": 1.0,
+    "tolerance_erreur": 1.0,
+    "part_relation": 1.0,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "explicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "oui"
+  },
+  {
+   "cle": "Dépanner les utilisateurs",
+   "libelle": "Dépanner les utilisateurs",
+   "processus": "informatique",
+   "role": "technicien",
+   "compte": "641",
+   "frequence_an": 1900,
+   "duree_min": 35.4,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 0.5,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 0.5,
+    "part_physique": 1.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "implicites",
+   "nature": "information",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  },
+  {
+   "cle": "Installer les postes",
+   "libelle": "Installer les postes",
+   "processus": "informatique",
+   "role": "technicien",
+   "compte": "641",
+   "frequence_an": 60,
+   "duree_min": 480.0,
+   "notes_automatisabilite": {
+    "structure_entrees": 0.5,
+    "regles": 1.0,
+    "donnees_disponibles": 0.5,
+    "tolerance_erreur": 0.5,
+    "part_relation": 1.0,
+    "part_physique": 0.0
+   },
+   "entrees": "semi_structurees",
+   "regles": "explicites",
+   "nature": "physique",
+   "tolerance_erreur": "moyenne",
+   "donnees_disponibles": "partiellement"
+  }
+ ],
+ "affectation": [
+  {
+   "tache": "Suivre les trois premiers clients",
+   "part_temps": 0.3,
+   "personne": "dg"
+  },
+  {
+   "tache": "Valider les remises exceptionnelles",
+   "part_temps": 0.15,
+   "personne": "dg"
+  },
+  {
+   "tache": "Animer le comité de direction",
+   "part_temps": 0.2,
+   "personne": "dg"
+  },
+  {
+   "tache": "Arbitrer les investissements",
+   "part_temps": 0.35,
+   "personne": "dg"
+  },
+  {
+   "tache": "Organiser les réunions et déplacements",
+   "part_temps": 0.45,
+   "role": "assistanat",
+   "effectif_concerne": 1
+  },
+  {
+   "tache": "Rédiger les comptes rendus",
+   "part_temps": 0.3,
+   "role": "assistanat",
+   "effectif_concerne": 1
+  },
+  {
+   "tache": "Classer les contrats",
+   "part_temps": 0.25,
+   "role": "assistanat",
+   "effectif_concerne": 1
+  },
+  {
+   "tache": "Animer l'équipe commerciale",
+   "part_temps": 0.45,
+   "personne": "dir_commercial"
+  },
+  {
+   "tache": "Négocier les contrats cadres",
+   "part_temps": 0.35,
+   "personne": "dir_commercial"
+  },
+  {
+   "tache": "Compiler le tableau de bord des ventes",
+   "part_temps": 0.2,
+   "personne": "dir_commercial"
+  },
+  {
+   "tache": "Négocier les accords annuels",
+   "part_temps": 0.45,
+   "personne": "dir_achats"
+  },
+  {
+   "tache": "Choisir les nouveaux fournisseurs",
+   "part_temps": 0.3,
+   "personne": "dir_achats"
+  },
+  {
+   "tache": "Suivre les remises de fin d'année",
+   "part_temps": 0.25,
+   "personne": "dir_achats"
+  },
+  {
+   "tache": "Organiser les deux dépôts",
+   "part_temps": 0.5,
+   "personne": "dir_logistique"
+  },
+  {
+   "tache": "Négocier avec les transporteurs",
+   "part_temps": 0.2,
+   "personne": "dir_logistique"
+  },
+  {
+   "tache": "Suivre les taux de service",
+   "part_temps": 0.3,
+   "personne": "dir_logistique"
+  },
+  {
+   "tache": "Prévoir la trésorerie",
+   "part_temps": 0.3,
+   "personne": "daf"
+  },
+  {
+   "tache": "Dialoguer avec les banques",
+   "part_temps": 0.25,
+   "personne": "daf"
+  },
+  {
+   "tache": "Superviser la clôture",
+   "part_temps": 0.45,
+   "personne": "daf"
+  },
+  {
+   "tache": "Conduire les recrutements",
+   "part_temps": 0.4,
+   "personne": "drh"
+  },
+  {
+   "tache": "Suivre le dialogue social",
+   "part_temps": 0.35,
+   "personne": "drh"
+  },
+  {
+   "tache": "Préparer le plan de formation",
+   "part_temps": 0.25,
+   "personne": "drh"
+  },
+  {
+   "tache": "Administrer l'ERP",
+   "part_temps": 0.55,
+   "personne": "resp_info"
+  },
+  {
+   "tache": "Extraire les données pour les services",
+   "part_temps": 0.3,
+   "personne": "resp_info"
+  },
+  {
+   "tache": "Suivre les prestataires",
+   "part_temps": 0.15,
+   "personne": "resp_info"
+  },
+  {
+   "tache": "Calculer les prix de vente",
+   "part_temps": 0.6,
+   "personne": "tarifs"
+  },
+  {
+   "tache": "Mettre à jour les conditions des clients",
+   "part_temps": 0.4,
+   "personne": "tarifs"
+  },
+  {
+   "tache": "Accompagner les commerciaux",
+   "part_temps": 0.6,
+   "role": "chef_ventes",
+   "effectif_concerne": 2
+  },
+  {
+   "tache": "Répartir les secteurs et les objectifs",
+   "part_temps": 0.15,
+   "role": "chef_ventes",
+   "effectif_concerne": 2
+  },
+  {
+   "tache": "Consolider les prévisions de vente",
+   "part_temps": 0.25,
+   "role": "chef_ventes",
+   "effectif_concerne": 2
+  },
+  {
+   "tache": "Visiter les clients",
+   "part_temps": 0.55,
+   "role": "commercial",
+   "effectif_concerne": 16
+  },
+  {
+   "tache": "Prospecter de nouveaux clients",
+   "part_temps": 0.15,
+   "role": "commercial",
+   "effectif_concerne": 16
+  },
+  {
+   "tache": "Transmettre les demandes de prix",
+   "part_temps": 0.15,
+   "role": "commercial",
+   "effectif_concerne": 16
+  },
+  {
+   "tache": "Saisir les comptes rendus de visite",
+   "part_temps": 0.15,
+   "role": "commercial",
+   "effectif_concerne": 16
+  },
+  {
+   "tache": "Chiffrer et rédiger les devis",
+   "part_temps": 0.6,
+   "role": "sedentaire",
+   "effectif_concerne": 8
+  },
+  {
+   "tache": "Relancer les devis",
+   "part_temps": 0.1,
+   "role": "sedentaire",
+   "effectif_concerne": 8
+  },
+  {
+   "tache": "Conseiller les clients au téléphone",
+   "part_temps": 0.3,
+   "role": "sedentaire",
+   "effectif_concerne": 8
+  },
+  {
+   "tache": "Mettre à jour les fiches produits",
+   "part_temps": 0.6,
+   "role": "marketing",
+   "effectif_concerne": 2
+  },
+  {
+   "tache": "Préparer les campagnes",
+   "part_temps": 0.4,
+   "role": "marketing",
+   "effectif_concerne": 2
+  },
+  {
+   "tache": "Répartir le travail de l'équipe",
+   "part_temps": 0.4,
+   "personne": "resp_adv"
+  },
+  {
+   "tache": "Débloquer les commandes en litige",
+   "part_temps": 0.35,
+   "personne": "resp_adv"
+  },
+  {
+   "tache": "Former les nouveaux arrivants",
+   "part_temps": 0.25,
+   "personne": "resp_adv"
+  },
+  {
+   "tache": "Saisir les commandes dans l'ERP",
+   "part_temps": 0.4,
+   "role": "adv",
+   "effectif_concerne": 9
+  },
+  {
+   "tache": "Contrôler les prix et les remises",
+   "part_temps": 0.15,
+   "role": "adv",
+   "effectif_concerne": 9
+  },
+  {
+   "tache": "Confirmer les délais aux clients",
+   "part_temps": 0.2,
+   "role": "adv",
+   "effectif_concerne": 9
+  },
+  {
+   "tache": "Émettre les factures",
+   "part_temps": 0.15,
+   "role": "adv",
+   "effectif_concerne": 9
+  },
+  {
+   "tache": "Corriger les factures contestées",
+   "part_temps": 0.1,
+   "role": "adv",
+   "effectif_concerne": 9
+  },
+  {
+   "tache": "Orienter les appels",
+   "part_temps": 0.7,
+   "role": "accueil",
+   "effectif_concerne": 2
+  },
+  {
+   "tache": "Ouvrir et distribuer le courrier",
+   "part_temps": 0.3,
+   "role": "accueil",
+   "effectif_concerne": 2
+  },
+  {
+   "tache": "Consulter les fournisseurs",
+   "part_temps": 0.35,
+   "role": "acheteur",
+   "effectif_concerne": 4
+  },
+  {
+   "tache": "Négocier les prix d'achat",
+   "part_temps": 0.35,
+   "role": "acheteur",
+   "effectif_concerne": 4
+  },
+  {
+   "tache": "Mettre à jour les tarifs d'achat",
+   "part_temps": 0.3,
+   "role": "acheteur",
+   "effectif_concerne": 4
+  },
+  {
+   "tache": "Calculer les réapprovisionnements",
+   "part_temps": 0.45,
+   "role": "appro",
+   "effectif_concerne": 3
+  },
+  {
+   "tache": "Passer les commandes fournisseurs",
+   "part_temps": 0.3,
+   "role": "appro",
+   "effectif_concerne": 3
+  },
+  {
+   "tache": "Relancer les fournisseurs en retard",
+   "part_temps": 0.25,
+   "role": "appro",
+   "effectif_concerne": 3
+  },
+  {
+   "tache": "Encadrer les équipes du dépôt sud",
+   "part_temps": 0.7,
+   "role": "chef_depot_sud",
+   "effectif_concerne": 1
+  },
+  {
+   "tache": "Planifier les équipes du dépôt sud",
+   "part_temps": 0.3,
+   "role": "chef_depot_sud",
+   "effectif_concerne": 1
+  },
+  {
+   "tache": "Encadrer les chauffeurs",
+   "part_temps": 0.5,
+   "role": "chef_depot_nord",
+   "effectif_concerne": 1
+  },
+  {
+   "tache": "Planifier les tournées",
+   "part_temps": 0.5,
+   "role": "chef_depot_nord",
+   "effectif_concerne": 1
+  },
+  {
+   "tache": "Prélever et emballer",
+   "part_temps": 0.85,
+   "role": "preparateur",
+   "effectif_concerne": 26
+  },
+  {
+   "tache": "Contrôler les colis",
+   "part_temps": 0.1,
+   "role": "preparateur",
+   "effectif_concerne": 26
+  },
+  {
+   "tache": "Pointer les préparations",
+   "part_temps": 0.05,
+   "role": "preparateur",
+   "effectif_concerne": 26
+  },
+  {
+   "tache": "Décharger et contrôler les arrivages",
+   "part_temps": 0.65,
+   "role": "receptionnaire",
+   "effectif_concerne": 5
+  },
+  {
+   "tache": "Saisir les bons de réception",
+   "part_temps": 0.35,
+   "role": "receptionnaire",
+   "effectif_concerne": 5
+  },
+  {
+   "tache": "Ranger les palettes",
+   "part_temps": 0.9,
+   "role": "cariste",
+   "effectif_concerne": 5
+  },
+  {
+   "tache": "Signaler les écarts d'emplacement",
+   "part_temps": 0.1,
+   "role": "cariste",
+   "effectif_concerne": 5
+  },
+  {
+   "tache": "Livrer les clients",
+   "part_temps": 0.85,
+   "role": "chauffeur",
+   "effectif_concerne": 10
+  },
+  {
+   "tache": "Faire signer et rapporter les bons",
+   "part_temps": 0.15,
+   "role": "chauffeur",
+   "effectif_concerne": 10
+  },
+  {
+   "tache": "Conduire les inventaires tournants",
+   "part_temps": 0.5,
+   "role": "gestion_stock",
+   "effectif_concerne": 2
+  },
+  {
+   "tache": "Corriger les écarts de stock",
+   "part_temps": 0.3,
+   "role": "gestion_stock",
+   "effectif_concerne": 2
+  },
+  {
+   "tache": "Tenir le tableur des stocks morts",
+   "part_temps": 0.2,
+   "role": "gestion_stock",
+   "effectif_concerne": 2
+  },
+  {
+   "tache": "Traiter les litiges importants",
+   "part_temps": 0.5,
+   "role": "resp_sav",
+   "effectif_concerne": 1
+  },
+  {
+   "tache": "Suivre les causes de réclamation",
+   "part_temps": 0.5,
+   "role": "resp_sav",
+   "effectif_concerne": 1
+  },
+  {
+   "tache": "Répondre aux demandes de suivi",
+   "part_temps": 0.45,
+   "role": "sav",
+   "effectif_concerne": 5
+  },
+  {
+   "tache": "Instruire les réclamations",
+   "part_temps": 0.35,
+   "role": "sav",
+   "effectif_concerne": 5
+  },
+  {
+   "tache": "Organiser les retours",
+   "part_temps": 0.2,
+   "role": "sav",
+   "effectif_concerne": 5
+  },
+  {
+   "tache": "Saisir les factures fournisseurs",
+   "part_temps": 0.45,
+   "role": "compta_fournisseurs",
+   "effectif_concerne": 3
+  },
+  {
+   "tache": "Rapprocher factures et réceptions",
+   "part_temps": 0.35,
+   "role": "compta_fournisseurs",
+   "effectif_concerne": 3
+  },
+  {
+   "tache": "Préparer les paiements",
+   "part_temps": 0.2,
+   "role": "compta_fournisseurs",
+   "effectif_concerne": 3
+  },
+  {
+   "tache": "Lettrer les règlements",
+   "part_temps": 0.45,
+   "role": "compta_clients",
+   "effectif_concerne": 3
+  },
+  {
+   "tache": "Relancer les impayés",
+   "part_temps": 0.25,
+   "role": "compta_clients",
+   "effectif_concerne": 3
+  },
+  {
+   "tache": "Préparer les écritures de clôture",
+   "part_temps": 0.3,
+   "role": "compta_clients",
+   "effectif_concerne": 3
+  },
+  {
+   "tache": "Produire le reporting mensuel",
+   "part_temps": 0.55,
+   "role": "controle",
+   "effectif_concerne": 1
+  },
+  {
+   "tache": "Analyser les marges",
+   "part_temps": 0.45,
+   "role": "controle",
+   "effectif_concerne": 1
+  },
+  {
+   "tache": "Établir les bulletins",
+   "part_temps": 0.45,
+   "role": "paie",
+   "effectif_concerne": 2
+  },
+  {
+   "tache": "Traiter les absences",
+   "part_temps": 0.35,
+   "role": "paie",
+   "effectif_concerne": 2
+  },
+  {
+   "tache": "Gérer les dossiers du personnel",
+   "part_temps": 0.2,
+   "role": "paie",
+   "effectif_concerne": 2
+  },
+  {
+   "tache": "Dépanner les utilisateurs",
+   "part_temps": 0.7,
+   "role": "technicien",
+   "effectif_concerne": 1
+  },
+  {
+   "tache": "Installer les postes",
+   "part_temps": 0.3,
+   "role": "technicien",
+   "effectif_concerne": 1
+  }
+ ],
+ "outil": [
+  {
+   "cle": "erp",
+   "nom": "ERP",
+   "type": "gestion commerciale",
+   "a_une_api": false
+  },
+  {
+   "cle": "crm",
+   "nom": "CRM",
+   "type": "relation client",
+   "a_une_api": true
+  },
+  {
+   "cle": "paie",
+   "nom": "Logiciel de paie",
+   "type": "paie",
+   "a_une_api": false
+  },
+  {
+   "cle": "messagerie",
+   "nom": "Messagerie",
+   "type": "messagerie",
+   "a_une_api": true
+  },
+  {
+   "cle": "tableur",
+   "nom": "Tableur",
+   "type": "bureautique",
+   "a_une_api": false
+  }
+ ],
+ "jeu_de_donnees": [
+  {
+   "cle": "ventes",
+   "nom": "Historique des commandes et factures",
+   "outil": "erp",
+   "profondeur_annees": 11.0,
+   "structure": "base",
+   "fraicheur": "quotidienne",
+   "droits": "propriété de l'entreprise"
+  },
+  {
+   "cle": "prix",
+   "nom": "Conditions de prix par client",
+   "outil": "erp",
+   "profondeur_annees": 11.0,
+   "structure": "base",
+   "fraicheur": "quotidienne",
+   "droits": "propriété de l'entreprise"
+  },
+  {
+   "cle": "devis",
+   "nom": "Historique des devis",
+   "outil": "crm",
+   "profondeur_annees": 4.0,
+   "structure": "base",
+   "fraicheur": "quotidienne",
+   "droits": "propriété de l'entreprise"
+  },
+  {
+   "cle": "visites",
+   "nom": "Comptes rendus de visite",
+   "outil": "crm",
+   "profondeur_annees": 4.0,
+   "structure": "texte libre",
+   "fraicheur": "hebdomadaire",
+   "droits": "données personnelles à protéger"
+  },
+  {
+   "cle": "stocks_morts",
+   "nom": "Suivi des stocks morts",
+   "outil": "tableur",
+   "profondeur_annees": 2.0,
+   "structure": "fichier",
+   "fraicheur": "hebdomadaire",
+   "droits": "propriété de l'entreprise"
+  }
+ ],
+ "tache_outil": [
+  {
+   "tache": "Suivre les trois premiers clients",
+   "outil": "crm"
+  },
+  {
+   "tache": "Suivre les trois premiers clients",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Valider les remises exceptionnelles",
+   "outil": "erp"
+  },
+  {
+   "tache": "Valider les remises exceptionnelles",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Animer le comité de direction",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Animer le comité de direction",
+   "outil": "erp"
+  },
+  {
+   "tache": "Arbitrer les investissements",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Arbitrer les investissements",
+   "outil": "erp"
+  },
+  {
+   "tache": "Organiser les réunions et déplacements",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Organiser les réunions et déplacements",
+   "outil": "erp"
+  },
+  {
+   "tache": "Rédiger les comptes rendus",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Rédiger les comptes rendus",
+   "outil": "erp"
+  },
+  {
+   "tache": "Classer les contrats",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Classer les contrats",
+   "outil": "erp"
+  },
+  {
+   "tache": "Animer l'équipe commerciale",
+   "outil": "crm"
+  },
+  {
+   "tache": "Animer l'équipe commerciale",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Négocier les contrats cadres",
+   "outil": "crm"
+  },
+  {
+   "tache": "Négocier les contrats cadres",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Compiler le tableau de bord des ventes",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Compiler le tableau de bord des ventes",
+   "outil": "erp"
+  },
+  {
+   "tache": "Négocier les accords annuels",
+   "outil": "erp"
+  },
+  {
+   "tache": "Négocier les accords annuels",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Négocier les accords annuels",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Choisir les nouveaux fournisseurs",
+   "outil": "erp"
+  },
+  {
+   "tache": "Choisir les nouveaux fournisseurs",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Choisir les nouveaux fournisseurs",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Suivre les remises de fin d'année",
+   "outil": "erp"
+  },
+  {
+   "tache": "Suivre les remises de fin d'année",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Suivre les remises de fin d'année",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Organiser les deux dépôts",
+   "outil": "erp"
+  },
+  {
+   "tache": "Négocier avec les transporteurs",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Suivre les taux de service",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Suivre les taux de service",
+   "outil": "erp"
+  },
+  {
+   "tache": "Prévoir la trésorerie",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Dialoguer avec les banques",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Superviser la clôture",
+   "outil": "erp"
+  },
+  {
+   "tache": "Superviser la clôture",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Conduire les recrutements",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Suivre le dialogue social",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Préparer le plan de formation",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Administrer l'ERP",
+   "outil": "erp"
+  },
+  {
+   "tache": "Extraire les données pour les services",
+   "outil": "erp"
+  },
+  {
+   "tache": "Suivre les prestataires",
+   "outil": "erp"
+  },
+  {
+   "tache": "Calculer les prix de vente",
+   "outil": "erp"
+  },
+  {
+   "tache": "Calculer les prix de vente",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Mettre à jour les conditions des clients",
+   "outil": "erp"
+  },
+  {
+   "tache": "Mettre à jour les conditions des clients",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Accompagner les commerciaux",
+   "outil": "crm"
+  },
+  {
+   "tache": "Accompagner les commerciaux",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Répartir les secteurs et les objectifs",
+   "outil": "crm"
+  },
+  {
+   "tache": "Répartir les secteurs et les objectifs",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Consolider les prévisions de vente",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Consolider les prévisions de vente",
+   "outil": "erp"
+  },
+  {
+   "tache": "Visiter les clients",
+   "outil": "crm"
+  },
+  {
+   "tache": "Visiter les clients",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Prospecter de nouveaux clients",
+   "outil": "crm"
+  },
+  {
+   "tache": "Prospecter de nouveaux clients",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Transmettre les demandes de prix",
+   "outil": "crm"
+  },
+  {
+   "tache": "Transmettre les demandes de prix",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Transmettre les demandes de prix",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Saisir les comptes rendus de visite",
+   "outil": "crm"
+  },
+  {
+   "tache": "Saisir les comptes rendus de visite",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Chiffrer et rédiger les devis",
+   "outil": "crm"
+  },
+  {
+   "tache": "Chiffrer et rédiger les devis",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Chiffrer et rédiger les devis",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Relancer les devis",
+   "outil": "crm"
+  },
+  {
+   "tache": "Relancer les devis",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Relancer les devis",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Conseiller les clients au téléphone",
+   "outil": "crm"
+  },
+  {
+   "tache": "Conseiller les clients au téléphone",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Mettre à jour les fiches produits",
+   "outil": "erp"
+  },
+  {
+   "tache": "Mettre à jour les fiches produits",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Préparer les campagnes",
+   "outil": "crm"
+  },
+  {
+   "tache": "Préparer les campagnes",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Répartir le travail de l'équipe",
+   "outil": "erp"
+  },
+  {
+   "tache": "Répartir le travail de l'équipe",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Débloquer les commandes en litige",
+   "outil": "erp"
+  },
+  {
+   "tache": "Débloquer les commandes en litige",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Former les nouveaux arrivants",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Saisir les commandes dans l'ERP",
+   "outil": "erp"
+  },
+  {
+   "tache": "Saisir les commandes dans l'ERP",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Contrôler les prix et les remises",
+   "outil": "erp"
+  },
+  {
+   "tache": "Contrôler les prix et les remises",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Confirmer les délais aux clients",
+   "outil": "erp"
+  },
+  {
+   "tache": "Confirmer les délais aux clients",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Émettre les factures",
+   "outil": "erp"
+  },
+  {
+   "tache": "Corriger les factures contestées",
+   "outil": "erp"
+  },
+  {
+   "tache": "Orienter les appels",
+   "outil": "crm"
+  },
+  {
+   "tache": "Orienter les appels",
+   "outil": "erp"
+  },
+  {
+   "tache": "Orienter les appels",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Ouvrir et distribuer le courrier",
+   "outil": "erp"
+  },
+  {
+   "tache": "Ouvrir et distribuer le courrier",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Consulter les fournisseurs",
+   "outil": "erp"
+  },
+  {
+   "tache": "Consulter les fournisseurs",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Consulter les fournisseurs",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Négocier les prix d'achat",
+   "outil": "erp"
+  },
+  {
+   "tache": "Négocier les prix d'achat",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Négocier les prix d'achat",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Mettre à jour les tarifs d'achat",
+   "outil": "erp"
+  },
+  {
+   "tache": "Mettre à jour les tarifs d'achat",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Calculer les réapprovisionnements",
+   "outil": "erp"
+  },
+  {
+   "tache": "Calculer les réapprovisionnements",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Passer les commandes fournisseurs",
+   "outil": "erp"
+  },
+  {
+   "tache": "Passer les commandes fournisseurs",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Relancer les fournisseurs en retard",
+   "outil": "erp"
+  },
+  {
+   "tache": "Relancer les fournisseurs en retard",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Encadrer les équipes du dépôt sud",
+   "outil": "erp"
+  },
+  {
+   "tache": "Planifier les équipes du dépôt sud",
+   "outil": "erp"
+  },
+  {
+   "tache": "Encadrer les chauffeurs",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Planifier les tournées",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Prélever et emballer",
+   "outil": "erp"
+  },
+  {
+   "tache": "Contrôler les colis",
+   "outil": "erp"
+  },
+  {
+   "tache": "Pointer les préparations",
+   "outil": "erp"
+  },
+  {
+   "tache": "Décharger et contrôler les arrivages",
+   "outil": "erp"
+  },
+  {
+   "tache": "Saisir les bons de réception",
+   "outil": "erp"
+  },
+  {
+   "tache": "Ranger les palettes",
+   "outil": "erp"
+  },
+  {
+   "tache": "Signaler les écarts d'emplacement",
+   "outil": "erp"
+  },
+  {
+   "tache": "Signaler les écarts d'emplacement",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Livrer les clients",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Faire signer et rapporter les bons",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Conduire les inventaires tournants",
+   "outil": "erp"
+  },
+  {
+   "tache": "Conduire les inventaires tournants",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Corriger les écarts de stock",
+   "outil": "erp"
+  },
+  {
+   "tache": "Corriger les écarts de stock",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Tenir le tableur des stocks morts",
+   "outil": "erp"
+  },
+  {
+   "tache": "Tenir le tableur des stocks morts",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Traiter les litiges importants",
+   "outil": "crm"
+  },
+  {
+   "tache": "Traiter les litiges importants",
+   "outil": "erp"
+  },
+  {
+   "tache": "Traiter les litiges importants",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Suivre les causes de réclamation",
+   "outil": "crm"
+  },
+  {
+   "tache": "Suivre les causes de réclamation",
+   "outil": "erp"
+  },
+  {
+   "tache": "Suivre les causes de réclamation",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Répondre aux demandes de suivi",
+   "outil": "crm"
+  },
+  {
+   "tache": "Répondre aux demandes de suivi",
+   "outil": "erp"
+  },
+  {
+   "tache": "Répondre aux demandes de suivi",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Instruire les réclamations",
+   "outil": "crm"
+  },
+  {
+   "tache": "Instruire les réclamations",
+   "outil": "erp"
+  },
+  {
+   "tache": "Instruire les réclamations",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Organiser les retours",
+   "outil": "crm"
+  },
+  {
+   "tache": "Organiser les retours",
+   "outil": "erp"
+  },
+  {
+   "tache": "Organiser les retours",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Saisir les factures fournisseurs",
+   "outil": "erp"
+  },
+  {
+   "tache": "Saisir les factures fournisseurs",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Rapprocher factures et réceptions",
+   "outil": "erp"
+  },
+  {
+   "tache": "Rapprocher factures et réceptions",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Préparer les paiements",
+   "outil": "erp"
+  },
+  {
+   "tache": "Préparer les paiements",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Lettrer les règlements",
+   "outil": "erp"
+  },
+  {
+   "tache": "Lettrer les règlements",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Relancer les impayés",
+   "outil": "erp"
+  },
+  {
+   "tache": "Relancer les impayés",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Préparer les écritures de clôture",
+   "outil": "erp"
+  },
+  {
+   "tache": "Préparer les écritures de clôture",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Produire le reporting mensuel",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Produire le reporting mensuel",
+   "outil": "erp"
+  },
+  {
+   "tache": "Analyser les marges",
+   "outil": "tableur"
+  },
+  {
+   "tache": "Analyser les marges",
+   "outil": "erp"
+  },
+  {
+   "tache": "Établir les bulletins",
+   "outil": "paie"
+  },
+  {
+   "tache": "Traiter les absences",
+   "outil": "paie"
+  },
+  {
+   "tache": "Gérer les dossiers du personnel",
+   "outil": "messagerie"
+  },
+  {
+   "tache": "Dépanner les utilisateurs",
+   "outil": "erp"
+  },
+  {
+   "tache": "Installer les postes",
+   "outil": "erp"
+  }
+ ],
+ "mesures": {
+  "part_trois_premiers_clients": 0.23,
+  "delai_moyen_reglement_jours": 67.9891,
+  "delai_moyen_reponse_devis_jours": 2.4939,
+  "taux_transformation_devis": 0.3071,
+  "commandes_an": 18000,
+  "devis_an": 9000
+ },
+ "noms_fictifs": {
+  "dg-1": "Solène Marquant",
+  "dir_commercial-1": "Hugo Tressard",
+  "dir_achats-1": "Inès Valombre",
+  "dir_logistique-1": "Maëlle Dorvigny",
+  "daf-1": "Bastien Courcelin",
+  "drh-1": "Nadia Belcastel",
+  "resp_info-1": "Aurélien Pastourel",
+  "tarifs-1": "Karim Saintonay",
+  "resp_adv-1": "Quentin Ravassol",
+  "chef_ventes-1": "Clémence Autheron",
+  "commercial-1": "Rachid Mirandol",
+  "commercial-2": "Élodie Fauvernay",
+  "sedentaire-1": "Justine Coubertal",
+  "marketing-1": "Tristan Quillebert",
+  "adv-1": "Pauline Verdenac",
+  "adv-2": "Amandine Rochegude",
+  "accueil-1": "Sofiane Larmandie",
+  "acheteur-1": "Lucie Montferral",
+  "appro-1": "Leïla Fontbrune",
+  "chef_depot_sud-1": "Yann Cassagnol",
+  "chef_depot_nord-1": "Fanny Laubadère",
+  "preparateur-1": "Mickaël Pontevin",
+  "preparateur-2": "Charlotte Garrigosse",
+  "receptionnaire-1": "Ludovic Bressolan",
+  "chauffeur-1": "Vincent Aubrespin",
+  "gestion_stock-1": "Océane Rivesoul",
+  "resp_sav-1": "Damien Escarpit",
+  "sav-1": "Thibault Malaucène",
+  "compta_fournisseurs-1": "Grégory Sauveterne",
+  "compta_clients-1": "Samira Castelmaur"
+ }
+}

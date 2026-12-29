@@ -1,0 +1,314 @@
+# Profil de l'entreprise de test. Tout est inventé.
+graine: 20241
+exercice: 2024
+heures_an: 1600
+entreprise: {nom: Négoce Exemple SAS, siren: "000000000", code_naf: 46.69B, secteur: distribution, effectif: 122}
+
+volumes: {commandes: 18000, devis: 9000, clients: 900, articles: 1500, fournisseurs: 120}
+# Part du chiffre d'affaires des trois premiers clients
+poids_premiers_clients: [0.11, 0.07, 0.05]
+delai_reglement_moyen: 68
+delai_reponse_devis_jours: 2.5
+taux_transformation: 0.31
+
+unites:
+  direction: [Direction générale, null]
+  commerce: [Commerce, direction]
+  adv: [Administration des ventes, commerce]
+  achats: [Achats, direction]
+  logistique: [Logistique, direction]
+  depot_sud: [Dépôt sud, logistique]
+  depot_nord: [Dépôt nord, logistique]
+  service_client: [Service client, logistique]
+  finance: [Finance, direction]
+  rh: [Ressources humaines, direction]
+  informatique: [Informatique, direction]
+
+# Profils de tâche : notes d'automatisabilité puis attributs
+profils:
+  saisie: {notes: [0.5, 1, 1, 1, 1, 1], entrees: semi_structurees, regles: explicites, nature: information, tolerance_erreur: moyenne, donnees_disponibles: oui}
+  courant: {notes: [0.5, 0.5, 0.5, 0.5, 0.5, 1], entrees: semi_structurees, regles: implicites, nature: information, tolerance_erreur: moyenne, donnees_disponibles: partiellement}
+  calcul: {notes: [1, 0.5, 1, 0.5, 1, 1], entrees: structurees, regles: implicites, nature: information, tolerance_erreur: moyenne, donnees_disponibles: oui}
+  relation: {notes: [0, 0, 0.5, 0.5, 0, 1], entrees: non_structurees, regles: jugement, nature: relation, tolerance_erreur: moyenne, donnees_disponibles: partiellement}
+  jugement: {notes: [0.5, 0, 0.5, 0, 0.5, 1], entrees: semi_structurees, regles: jugement, nature: information, tolerance_erreur: nulle, donnees_disponibles: partiellement}
+  physique: {notes: [0.5, 1, 0.5, 0.5, 1, 0], entrees: semi_structurees, regles: explicites, nature: physique, tolerance_erreur: moyenne, donnees_disponibles: partiellement}
+
+# clé : [nom, code APQC de niveau 1, écrit, capacité]
+processus:
+  piloter: [Piloter l'entreprise, "1.0", false, piloter]
+  prospecter: [Prospecter et suivre les clients, "3.0", false, fideliser]
+  devis: [Répondre aux demandes de prix, "3.0", false, repondre]
+  tarifs: [Fixer les tarifs, "3.0", false, prix]
+  catalogue: [Tenir le catalogue, "3.0", false, prix]
+  commandes: [Traiter les commandes, "3.0", true, repondre]
+  acheter: [Acheter, "4.0", false, acheter]
+  approvisionner: [Approvisionner, "4.0", true, livrer]
+  receptionner: [Réceptionner et ranger, "4.0", true, livrer]
+  preparer: [Préparer les commandes, "4.0", true, livrer]
+  livrer: [Livrer, "4.0", false, livrer]
+  stock: [Tenir les stocks, "4.0", false, livrer]
+  servir: [Traiter les réclamations et les retours, "6.0", false, fideliser]
+  facturer: [Facturer, "9.0", true, encaisser]
+  recouvrer: [Encaisser et relancer, "9.0", false, encaisser]
+  fournisseurs: [Payer les fournisseurs, "9.0", true, comptes]
+  cloturer: [Clôturer les comptes, "9.0", false, comptes]
+  tresorerie: [Suivre la trésorerie, "9.0", false, encaisser]
+  paie: [Gérer la paie et les absences, "7.0", true, personnel]
+  recruter: [Recruter et former, "7.0", false, personnel]
+  informatique: [Faire tourner les systèmes, "8.0", false, systemes]
+
+# clé : [nom, classe]
+capacites:
+  prix: [Tenir un prix compétitif sur un large catalogue, differenciante]
+  repondre: [Répondre vite à une demande de prix, differenciante]
+  livrer: [Livrer complet et à l'heure, differenciante]
+  fideliser: [Garder les clients réguliers, differenciante]
+  acheter: [Obtenir de bonnes conditions d'achat, necessaire]
+  encaisser: [Encaisser à l'échéance, necessaire]
+  comptes: [Tenir des comptes justes, support]
+  personnel: [Payer et former les salariés, support]
+  systemes: [Garder les systèmes disponibles, support]
+  piloter: [Décider sur des chiffres à jour, necessaire]
+
+# Rôles du haut vers le bas. `cout` : milliers d'euros par an et par personne, avant calage
+# sur les comptes 641 et 645. `cle` : personne décrite individuellement.
+# taches : [libellé, part du temps, processus, profil, fréquence par an de tout le rôle]
+roles:
+  dg:
+    {intitule: Directeur général, unite: direction, superieur: null, effectif: 1, cout: 130, rome: M1302, onet: 11-1021.00, cle: true}
+  assistanat:
+    {intitule: Assistanat de direction, unite: direction, superieur: dg, effectif: 1, cout: 45, rome: M1604, onet: 43-6011.00}
+  dir_commercial:
+    {intitule: Direction commerciale, unite: commerce, superieur: dg, effectif: 1, cout: 105, rome: D1406, onet: 11-2022.00, cle: true}
+  dir_achats:
+    {intitule: Direction des achats, unite: achats, superieur: dg, effectif: 1, cout: 92, rome: M1102, onet: 11-3061.00, cle: true}
+  dir_logistique:
+    {intitule: Direction logistique, unite: logistique, superieur: dg, effectif: 1, cout: 88, rome: N1302, onet: 11-3071.00, cle: true}
+  daf:
+    {intitule: Direction financière, unite: finance, superieur: dg, effectif: 1, cout: 100, rome: M1205, onet: 11-3031.00, cle: true}
+  drh:
+    {intitule: Direction des ressources humaines, unite: rh, superieur: dg, effectif: 1, cout: 78, rome: M1503, onet: 11-3121.00, cle: true}
+  resp_info:
+    {intitule: Responsable informatique, unite: informatique, superieur: dg, effectif: 1, cout: 70, rome: M1801, onet: 11-3021.00, cle: true}
+  tarifs:
+    {intitule: Responsable des tarifs, unite: commerce, superieur: dg, effectif: 1, cout: 52, rome: M1403, onet: 13-1161.00, cle: true}
+  chef_ventes:
+    {intitule: Chef des ventes, unite: commerce, superieur: dir_commercial, effectif: 2, cout: 72, rome: D1406, onet: 41-1012.00}
+  commercial:
+    {intitule: Commercial itinérant, unite: commerce, superieur: chef_ventes, effectif: 16, cout: 58, rome: D1407, onet: 41-4012.00}
+  sedentaire:
+    {intitule: Commercial sédentaire, unite: commerce, superieur: dir_commercial, effectif: 8, cout: 44, rome: D1401, onet: 41-3091.00}
+  marketing:
+    {intitule: Marketing et catalogue, unite: commerce, superieur: dir_commercial, effectif: 2, cout: 46, rome: M1705, onet: 13-1161.00}
+  resp_adv:
+    {intitule: Responsable de l'administration des ventes, unite: adv, superieur: dir_commercial, effectif: 1, cout: 56, rome: D1401, onet: 43-1011.00, cle: true}
+  adv:
+    {intitule: Administration des ventes, unite: adv, superieur: resp_adv, effectif: 9, cout: 38, rome: D1401, onet: 43-4151.00}
+  accueil:
+    {intitule: Accueil et standard, unite: adv, superieur: resp_adv, effectif: 2, cout: 33, rome: M1601, onet: 43-4171.00}
+  acheteur:
+    {intitule: Acheteur, unite: achats, superieur: dir_achats, effectif: 4, cout: 52, rome: M1101, onet: 13-1023.00}
+  appro:
+    {intitule: Approvisionneur, unite: achats, superieur: dir_achats, effectif: 3, cout: 40, rome: M1101, onet: 43-5061.00}
+  chef_depot_sud:
+    {intitule: Chef du dépôt sud, unite: depot_sud, superieur: dir_logistique, effectif: 1, cout: 54, rome: N1303, onet: 53-1047.00}
+  chef_depot_nord:
+    {intitule: Chef du dépôt nord, unite: depot_nord, superieur: dir_logistique, effectif: 1, cout: 52, rome: N1303, onet: 53-1047.00}
+  preparateur:
+    {intitule: Préparateur de commandes, unite: depot_sud, superieur: chef_depot_sud, effectif: 26, cout: 34, rome: N1103, onet: 53-7065.00}
+  receptionnaire:
+    {intitule: Réceptionnaire, unite: depot_sud, superieur: chef_depot_sud, effectif: 5, cout: 35, rome: N1103, onet: 43-5071.00}
+  cariste:
+    {intitule: Cariste, unite: depot_sud, superieur: chef_depot_sud, effectif: 5, cout: 35, rome: N1101, onet: 53-7051.00}
+  chauffeur:
+    {intitule: Chauffeur livreur, unite: depot_nord, superieur: chef_depot_nord, effectif: 10, cout: 36, rome: N4105, onet: 53-3033.00}
+  gestion_stock:
+    {intitule: Gestionnaire de stock, unite: logistique, superieur: dir_logistique, effectif: 2, cout: 41, rome: N1303, onet: 43-5071.00}
+  resp_sav:
+    {intitule: Responsable du service client, unite: service_client, superieur: dir_logistique, effectif: 1, cout: 50, rome: M1704, onet: 43-1011.00}
+  sav:
+    {intitule: Conseiller du service client, unite: service_client, superieur: resp_sav, effectif: 5, cout: 38, rome: D1408, onet: 43-4051.00}
+  compta_fournisseurs:
+    {intitule: Comptable fournisseurs, unite: finance, superieur: daf, effectif: 3, cout: 42, rome: M1203, onet: 43-3031.00}
+  compta_clients:
+    {intitule: Comptable clients, unite: finance, superieur: daf, effectif: 3, cout: 42, rome: M1203, onet: 43-3011.00}
+  controle:
+    {intitule: Contrôleur de gestion, unite: finance, superieur: daf, effectif: 1, cout: 60, rome: M1204, onet: 13-2031.00}
+  paie:
+    {intitule: Gestionnaire de paie, unite: rh, superieur: drh, effectif: 2, cout: 44, rome: M1203, onet: 43-3051.00}
+  technicien:
+    {intitule: Technicien informatique, unite: informatique, superieur: resp_info, effectif: 1, cout: 45, rome: I1401, onet: 15-1232.00}
+
+taches:
+  dg:
+    - [Suivre les trois premiers clients, 0.30, prospecter, relation, 150]
+    - [Valider les remises exceptionnelles, 0.15, tarifs, jugement, 700]
+    - [Animer le comité de direction, 0.20, piloter, relation, 48]
+    - [Arbitrer les investissements, 0.35, piloter, jugement, 40]
+  assistanat:
+    - [Organiser les réunions et déplacements, 0.45, piloter, courant, 900]
+    - [Rédiger les comptes rendus, 0.30, piloter, courant, 90]
+    - [Classer les contrats, 0.25, piloter, saisie, 400]
+  dir_commercial:
+    - [Animer l'équipe commerciale, 0.45, prospecter, relation, 200]
+    - [Négocier les contrats cadres, 0.35, prospecter, relation, 30]
+    - [Compiler le tableau de bord des ventes, 0.20, piloter, calcul, 52]
+  dir_achats:
+    - [Négocier les accords annuels, 0.45, acheter, relation, 60]
+    - [Choisir les nouveaux fournisseurs, 0.30, acheter, jugement, 20]
+    - [Suivre les remises de fin d'année, 0.25, acheter, calcul, 120]
+  dir_logistique:
+    - [Organiser les deux dépôts, 0.50, preparer, jugement, 250]
+    - [Négocier avec les transporteurs, 0.20, livrer, relation, 25]
+    - [Suivre les taux de service, 0.30, piloter, calcul, 52]
+  daf:
+    - [Prévoir la trésorerie, 0.30, tresorerie, calcul, 52]
+    - [Dialoguer avec les banques, 0.25, tresorerie, relation, 40]
+    - [Superviser la clôture, 0.45, cloturer, jugement, 12]
+  drh:
+    - [Conduire les recrutements, 0.40, recruter, relation, 25]
+    - [Suivre le dialogue social, 0.35, recruter, relation, 40]
+    - [Préparer le plan de formation, 0.25, recruter, courant, 4]
+  resp_info:
+    - [Administrer l'ERP, 0.55, informatique, jugement, 500]
+    - [Extraire les données pour les services, 0.30, informatique, calcul, 600]
+    - [Suivre les prestataires, 0.15, informatique, relation, 50]
+  tarifs:
+    - [Calculer les prix de vente, 0.60, tarifs, calcul, 3000]
+    - [Mettre à jour les conditions des clients, 0.40, tarifs, saisie, 2500]
+  chef_ventes:
+    - [Accompagner les commerciaux, 0.60, prospecter, relation, 300]
+    - [Répartir les secteurs et les objectifs, 0.15, prospecter, jugement, 24]
+    - [Consolider les prévisions de vente, 0.25, piloter, calcul, 104]
+  commercial:
+    - [Visiter les clients, 0.55, prospecter, relation, 9600]
+    - [Prospecter de nouveaux clients, 0.15, prospecter, relation, 2400]
+    - [Transmettre les demandes de prix, 0.15, devis, saisie, 5000]
+    - [Saisir les comptes rendus de visite, 0.15, prospecter, courant, 9600]
+  sedentaire:
+    - [Chiffrer et rédiger les devis, 0.60, devis, courant, 9000]
+    - [Relancer les devis, 0.10, devis, courant, 1800]
+    - [Conseiller les clients au téléphone, 0.30, prospecter, relation, 15000]
+  marketing:
+    - [Mettre à jour les fiches produits, 0.60, catalogue, saisie, 2600]
+    - [Préparer les campagnes, 0.40, prospecter, courant, 24]
+  resp_adv:
+    - [Répartir le travail de l'équipe, 0.40, commandes, courant, 230]
+    - [Débloquer les commandes en litige, 0.35, commandes, jugement, 900]
+    - [Former les nouveaux arrivants, 0.25, recruter, relation, 20]
+  adv:
+    - [Saisir les commandes dans l'ERP, 0.40, commandes, saisie, 18000]
+    - [Contrôler les prix et les remises, 0.15, commandes, calcul, 18000]
+    - [Confirmer les délais aux clients, 0.20, commandes, courant, 12000]
+    - [Émettre les factures, 0.15, facturer, saisie, 18000]
+    - [Corriger les factures contestées, 0.10, facturer, courant, 1100]
+  accueil:
+    - [Orienter les appels, 0.70, servir, courant, 30000]
+    - [Ouvrir et distribuer le courrier, 0.30, commandes, saisie, 12000]
+  acheteur:
+    - [Consulter les fournisseurs, 0.35, acheter, courant, 1600]
+    - [Négocier les prix d'achat, 0.35, acheter, relation, 700]
+    - [Mettre à jour les tarifs d'achat, 0.30, tarifs, saisie, 1800]
+  appro:
+    - [Calculer les réapprovisionnements, 0.45, approvisionner, calcul, 7500]
+    - [Passer les commandes fournisseurs, 0.30, approvisionner, saisie, 7500]
+    - [Relancer les fournisseurs en retard, 0.25, approvisionner, courant, 2200]
+  chef_depot_sud:
+    - [Encadrer les équipes du dépôt sud, 0.70, preparer, relation, 230]
+    - [Planifier les équipes du dépôt sud, 0.30, preparer, courant, 230]
+  chef_depot_nord:
+    - [Encadrer les chauffeurs, 0.50, livrer, relation, 230]
+    - [Planifier les tournées, 0.50, livrer, courant, 230]
+  preparateur:
+    - [Prélever et emballer, 0.85, preparer, physique, 18000]
+    - [Contrôler les colis, 0.10, preparer, physique, 18000]
+    - [Pointer les préparations, 0.05, preparer, saisie, 18000]
+  receptionnaire:
+    - [Décharger et contrôler les arrivages, 0.65, receptionner, physique, 7000]
+    - [Saisir les bons de réception, 0.35, receptionner, saisie, 7000]
+  cariste:
+    - [Ranger les palettes, 0.90, receptionner, physique, 26000]
+    - [Signaler les écarts d'emplacement, 0.10, stock, courant, 900]
+  chauffeur:
+    - [Livrer les clients, 0.85, livrer, physique, 14000]
+    - [Faire signer et rapporter les bons, 0.15, livrer, saisie, 14000]
+  gestion_stock:
+    - [Conduire les inventaires tournants, 0.50, stock, physique, 480]
+    - [Corriger les écarts de stock, 0.30, stock, jugement, 1500]
+    - [Tenir le tableur des stocks morts, 0.20, stock, saisie, 52]
+  resp_sav:
+    - [Traiter les litiges importants, 0.50, servir, relation, 180]
+    - [Suivre les causes de réclamation, 0.50, servir, calcul, 52]
+  sav:
+    - [Répondre aux demandes de suivi, 0.45, servir, courant, 16000]
+    - [Instruire les réclamations, 0.35, servir, courant, 2600]
+    - [Organiser les retours, 0.20, servir, saisie, 1500]
+  compta_fournisseurs:
+    - [Saisir les factures fournisseurs, 0.45, fournisseurs, saisie, 11000]
+    - [Rapprocher factures et réceptions, 0.35, fournisseurs, calcul, 11000]
+    - [Préparer les paiements, 0.20, fournisseurs, saisie, 48]
+  compta_clients:
+    - [Lettrer les règlements, 0.45, recouvrer, saisie, 17000]
+    - [Relancer les impayés, 0.25, recouvrer, courant, 2400]
+    - [Préparer les écritures de clôture, 0.30, cloturer, jugement, 240]
+  controle:
+    - [Produire le reporting mensuel, 0.55, piloter, calcul, 12]
+    - [Analyser les marges, 0.45, piloter, calcul, 50]
+  paie:
+    - [Établir les bulletins, 0.45, paie, saisie, 1464]
+    - [Traiter les absences, 0.35, paie, saisie, 2900]
+    - [Gérer les dossiers du personnel, 0.20, recruter, saisie, 400]
+  technicien:
+    - [Dépanner les utilisateurs, 0.70, informatique, courant, 1900]
+    - [Installer les postes, 0.30, informatique, physique, 60]
+
+# clé : [nom, type, API]
+outils:
+  erp: [ERP, gestion commerciale, false]
+  crm: [CRM, relation client, true]
+  paie: [Logiciel de paie, paie, false]
+  messagerie: [Messagerie, messagerie, true]
+  tableur: [Tableur, bureautique, false]
+
+# processus : outils utilisés
+outils_par_processus:
+  prospecter: [crm, messagerie]
+  devis: [crm, tableur, messagerie]
+  tarifs: [erp, tableur]
+  catalogue: [erp, tableur]
+  commandes: [erp, messagerie]
+  acheter: [erp, tableur, messagerie]
+  approvisionner: [erp, messagerie]
+  receptionner: [erp]
+  preparer: [erp]
+  livrer: [tableur]
+  stock: [erp, tableur]
+  servir: [crm, erp, messagerie]
+  facturer: [erp]
+  recouvrer: [erp, messagerie]
+  fournisseurs: [erp, messagerie]
+  cloturer: [erp, tableur]
+  tresorerie: [tableur]
+  paie: [paie]
+  recruter: [messagerie]
+  informatique: [erp]
+  piloter: [tableur, erp]
+
+# clé : [nom, outil, profondeur en années, structure, fraîcheur, droits]
+jeux_de_donnees:
+  ventes: [Historique des commandes et factures, erp, 11, base, quotidienne, propriété de l'entreprise]
+  prix: [Conditions de prix par client, erp, 11, base, quotidienne, propriété de l'entreprise]
+  devis: [Historique des devis, crm, 4, base, quotidienne, propriété de l'entreprise]
+  visites: [Comptes rendus de visite, crm, 4, texte libre, hebdomadaire, données personnelles à protéger]
+  stocks_morts: [Suivi des stocks morts, tableur, 2, fichier, hebdomadaire, propriété de l'entreprise]
+
+# Organigramme affiché, périmé : rattachements qui ont changé depuis
+ancien_organigramme: {resp_sav: dir_commercial, gestion_stock: dir_achats, tarifs: dir_commercial}
+date_organigramme: "2021-09"
+
+# Rôles entendus en entretien, avec le nombre de personnes
+entretiens: {dg: 1, dir_commercial: 1, dir_achats: 1, dir_logistique: 1, daf: 1, drh: 1, resp_info: 1, tarifs: 1, resp_adv: 1, chef_ventes: 1, commercial: 2, sedentaire: 1, marketing: 1, adv: 2, accueil: 1, acheteur: 1, appro: 1, chef_depot_sud: 1, chef_depot_nord: 1, preparateur: 2, receptionnaire: 1, chauffeur: 1, gestion_stock: 1, resp_sav: 1, sav: 1, compta_fournisseurs: 1, compta_clients: 1}
+fiches_de_poste: [commercial, sedentaire, marketing, adv, acheteur, appro, preparateur, receptionnaire, cariste, chauffeur, gestion_stock, sav, compta_fournisseurs, compta_clients, controle, paie, technicien]
+
+# Noms inventés, dans l'ordre des entretiens ci-dessus (les courriels écrits les reprennent)
+noms: [Solène Marquant, Hugo Tressard, Inès Valombre, Maëlle Dorvigny, Bastien Courcelin, Nadia Belcastel, Aurélien Pastourel, Karim Saintonay, Quentin Ravassol, Clémence Autheron, Rachid Mirandol, Élodie Fauvernay, Justine Coubertal, Tristan Quillebert, Pauline Verdenac, Amandine Rochegude, Sofiane Larmandie, Lucie Montferral, Leïla Fontbrune, Yann Cassagnol, Fanny Laubadère, Mickaël Pontevin, Charlotte Garrigosse, Ludovic Bressolan, Vincent Aubrespin, Océane Rivesoul, Damien Escarpit, Thibault Malaucène, Grégory Sauveterne, Samira Castelmaur]

@@ -1,0 +1,29 @@
+# Quelle colonne de chaque export correspond à quel champ attendu
+exports:
+  - fichier: balance.csv
+    type: comptes
+    colonnes: {exercice: Exercice, numero_pcg: Compte, libelle: Intitulé, montant: Solde}
+  - fichier: paie.csv
+    type: paie
+    colonnes: {role: Emploi, effectif: Effectif, cout_charge: Coût chargé, heures: Heures}
+  - fichier: clients.csv
+    type: clients
+    colonnes: {code: Code client, cree_le: Ouvert le, segment: Segment, commercial: Commercial}
+  - fichier: fournisseurs.csv
+    type: fournisseurs
+    colonnes: {code: Code fournisseur, cree_le: Ouvert le}
+  - fichier: articles.csv
+    type: articles
+    colonnes: {code: Référence, famille: Famille, prix_achat: PA, prix_vente: PV}
+  - fichier: stocks.csv
+    type: stocks
+    colonnes: {article: Référence, quantite: Qté, valeur: Valeur}
+  - fichier: commandes.csv
+    type: commandes
+    colonnes: {numero: N° commande, client: Client, date: Date, montant: Montant HT, canal: Canal}
+  - fichier: factures.csv
+    type: factures
+    colonnes: {numero: N° facture, client: Client, date: Date, montant: Montant HT, echeance: Échéance, reglee_le: Réglée le}
+  - fichier: devis.csv
+    type: devis
+    colonnes: {numero: N° devis, client: Client, demande_le: Demandé le, date: Émis le, montant: Montant, etat: État}
