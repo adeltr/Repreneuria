@@ -10,6 +10,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from repreneuria.apres_rachat.temps import minutes
 from repreneuria.apres_rachat.textes import cite, normaliser, part_presente, plus_proche, radicaux
 from repreneuria.coeur.domaine.modeles import Modele
 from repreneuria.coeur.modeles.client import ClientModele
@@ -156,11 +157,13 @@ def _taches(
             dit = getattr(dite, champ)
             mots[champ] = dit if dit and cite(dit, passage) else None
             rejets += bool(dit) and mots[champ] is None
+        citation = _phrase(libelle, passage)
+        mots["duree"] = _duree(mots["duree"], citation)
         trouvailles.append(
             Trouvaille(
                 type="tache",
                 contenu={"libelle": libelle, "role": qui, "outils": list(outils), **mots},
-                citation=_phrase(libelle, passage),
+                citation=citation,
             )
         )
         trouvailles += [
@@ -168,6 +171,19 @@ def _taches(
             for o in outils
         ]
     return trouvailles, rejets
+
+
+_DUREE_ECRITE = re.compile(
+    r"(?i)\b\d+ ?(?:min(?:utes?)?|mn|h(?:eures?)?)\b(?! ?(?:par|/) ?(?:jour|semaine|mois))[^.;,\n]*"
+)
+
+
+def _duree(dite: str | None, ligne: str) -> str | None:
+    """Garde ce qui se lit comme une durée ; sinon, la cherche en chiffres dans la même ligne."""
+    if dite and minutes(dite) is not None:
+        return dite
+    trouve = _DUREE_ECRITE.search(ligne)
+    return trouve[0].strip() if trouve else None
 
 
 def role_connu(dit: str | None, passage: str, roles: Sequence[str]) -> str | None:

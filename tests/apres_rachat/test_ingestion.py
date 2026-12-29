@@ -192,3 +192,11 @@ def test_annee_du_document() -> None:
 def test_un_mot_avant_le_nom_ne_cree_pas_une_autre_personne() -> None:
     m = masque("Hier Solène Marquant a appelé.", "Je suis Solène Marquant.")
     assert m.masquer("Hier Solène Marquant, MARQUANT Solène") == "Hier P-1, P-1"
+
+
+def test_duree_ecrite_que_le_modele_a_manquee() -> None:
+    texte = "3. **Saisir la commande** — Acheteur. Durée prévue : 8 minutes par commande."
+    dites = {"tache": "Saisir la commande", "role": "Acheteur", "duree": "18 ans"}
+    reponse = {"taches": [dites], "rattachements": [], "constats": []}
+    trouvailles, _ = ex.extraire_document(client(ex.ETAPE_DOCUMENT, reponse), texte, CONTEXTE)
+    assert trouvailles[0].contenu["duree"] == "8 minutes par commande"
