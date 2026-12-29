@@ -46,6 +46,40 @@ make verifier
 
 Les tests créent leur propre base, `repreneuria_test`. `DATABASE_URL_TEST` permet d'en désigner une autre, dont le nom doit finir par `_test`.
 
+## Servir le modèle en local
+
+Le code parle à n'importe quelle API compatible OpenAI, désignée par `LLM_BASE_URL` et `LLM_MODEL`. Modèle de départ : Mistral Small 3.2 24B (poids sous Apache 2.0). Il demande une carte graphique d'environ 24 Go en version quantifiée.
+
+Avec Ollama :
+
+```bash
+ollama pull mistral-small3.2
+```
+
+```bash
+export LLM_BASE_URL=http://localhost:11434/v1 LLM_MODEL=mistral-small3.2
+```
+
+Avec vLLM :
+
+```bash
+vllm serve mistralai/Mistral-Small-3.2-24B-Instruct-2506
+```
+
+```bash
+export LLM_BASE_URL=http://localhost:8000/v1 LLM_MODEL=mistralai/Mistral-Small-3.2-24B-Instruct-2506
+```
+
+Ces commandes n'ont pas encore été essayées sur ce projet : les tests utilisent un modèle factice.
+
+## Essayer le cœur
+
+```bash
+uv run repreneuria organisation charger tests/donnees/entreprise_essai.yaml
+```
+
+La commande affiche un identifiant, à passer à `valeur calculer` puis à `scenario simuler`.
+
 ## Lancer une étape
 
 Dans une session Claude Code ouverte sur ce dépôt :

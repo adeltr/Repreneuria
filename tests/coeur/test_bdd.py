@@ -6,6 +6,7 @@ from typer.testing import CliRunner
 
 from repreneuria.cli import app
 from repreneuria.coeur.bdd import Base, ConfigurationManquante, url_base
+from repreneuria.coeur.modeles import tables as tables_modeles  # noqa: F401
 from repreneuria.coeur.organisation import tables  # noqa: F401
 
 
