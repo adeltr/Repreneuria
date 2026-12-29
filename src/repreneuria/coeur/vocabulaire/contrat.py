@@ -19,6 +19,15 @@ class ProcessusType:
 
 
 @dataclass(frozen=True)
+class CapaciteType:
+    """`moats` : les MOATs qui, bien notés, en font une capacité différenciante."""
+
+    nom: str
+    domaine: str
+    moats: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
 class RoleType:
     intitule: str
     code_rome: str
@@ -31,7 +40,7 @@ class ExtensionSecteur:
     categories_leviers: tuple[str, ...]
     categories_causes: tuple[str, ...] = ()
     processus: tuple[ProcessusType, ...] = ()
-    capacites: tuple[str, ...] = ()
+    capacites: tuple[CapaciteType, ...] = ()
     roles: tuple[RoleType, ...] = ()
     outils: tuple[str, ...] = ()
     sources_externes: tuple[str, ...] = ()

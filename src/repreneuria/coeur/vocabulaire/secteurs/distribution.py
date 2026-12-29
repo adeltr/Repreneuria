@@ -1,6 +1,7 @@
 """Extension distribution entre professionnels. Contenu à relire par le porteur du projet."""
 
 from repreneuria.coeur.vocabulaire.contrat import (
+    CapaciteType,
     ExtensionSecteur,
     MetaMetrique,
     ProcessusType,
@@ -30,12 +31,28 @@ EXTENSION = ExtensionSecteur(
         ProcessusType("9.0", "Gérer les finances"),
     ),
     capacites=(
-        "Tenir un prix compétitif sur un large catalogue",
-        "Livrer complet et à l'heure",
-        "Répondre vite à une demande de prix",
-        "Garder les clients réguliers",
-        "Obtenir de bonnes conditions d'achat",
-        "Encaisser à l'échéance",
+        CapaciteType(
+            "Tenir un prix compétitif sur un large catalogue",
+            "Vendre et fidéliser",
+            ("donnees", "echelle", "savoir_faire"),
+        ),
+        CapaciteType(
+            "Livrer complet et à l'heure", "Produire ou délivrer le service", ("emplacement",)
+        ),
+        CapaciteType(
+            "Répondre vite à une demande de prix",
+            "Vendre et fidéliser",
+            ("donnees", "savoir_faire"),
+        ),
+        CapaciteType(
+            "Garder les clients réguliers",
+            "Vendre et fidéliser",
+            ("couts_de_changement", "marque"),
+        ),
+        CapaciteType(
+            "Obtenir de bonnes conditions d'achat", "Acheter et approvisionner", ("echelle",)
+        ),
+        CapaciteType("Encaisser à l'échéance", "Gérer les finances"),
     ),
     # Codes à confronter aux référentiels chargés en E2.
     roles=(
