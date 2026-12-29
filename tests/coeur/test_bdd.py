@@ -1,9 +1,12 @@
 import pytest
+from alembic.autogenerate import compare_metadata
+from alembic.migration import MigrationContext
 from sqlalchemy import Engine, text
 from typer.testing import CliRunner
 
 from repreneuria.cli import app
-from repreneuria.coeur.bdd import ConfigurationManquante, url_base
+from repreneuria.coeur.bdd import Base, ConfigurationManquante, url_base
+from repreneuria.coeur.organisation import tables  # noqa: F401
 
 
 def test_base_joignable_et_migree(moteur: Engine) -> None:
@@ -25,3 +28,8 @@ def test_url_absente(monkeypatch: pytest.MonkeyPatch) -> None:
     with pytest.raises(ConfigurationManquante, match="DATABASE_URL"):
         url_base()
     assert CliRunner().invoke(app, ["bdd", "migrer"]).exit_code == 1
+
+
+def test_migrations_a_jour_avec_les_tables(moteur: Engine) -> None:
+    with moteur.connect() as connexion:
+        assert compare_metadata(MigrationContext.configure(connexion), Base.metadata) == []
