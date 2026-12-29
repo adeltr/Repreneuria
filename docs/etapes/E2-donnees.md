@@ -84,7 +84,7 @@ Dans `donnees/synthetique/`. Une seule entreprise, `negoce` : distribution entre
 
 Règles :
 
-- Génération reproductible : une graine fixe donne les mêmes données structurées. Les textes rédigés par le LLM sont générés une fois puis commités.
+- Génération reproductible : une graine fixe donne les mêmes fichiers, et un test compare le dépôt à une régénération. Réalisé avec 20 documents écrits à la main et le reste produit par gabarits, sans modèle de langage : les textes générés sont plus réguliers que de vrais documents, à garder en tête en lisant les scores d'E4.
 - Les défauts volontaires sont listés dans `donnees_test/negoce/defauts.md` : le diagnostic (E5.1) doit les retrouver.
 - Aucune donnée personnelle réelle.
 

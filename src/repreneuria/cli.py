@@ -29,6 +29,7 @@ from repreneuria.donnees.reel.comptes import lire_comptes
 from repreneuria.donnees.reel.entreprises import lire_fiche, lister_pairs
 from repreneuria.donnees.reel.metiers import charger_onet
 from repreneuria.donnees.reel.ratios import comparer, lire_ratios
+from repreneuria.donnees.synthetique.generation import charger_entreprise_de_test, generer
 
 app = typer.Typer(no_args_is_help=True, help="Reprise de PME et transformation par l'IA.")
 app_bdd = typer.Typer(no_args_is_help=True, help="Base de données.")
@@ -45,6 +46,7 @@ app_donnees = typer.Typer(no_args_is_help=True, help="Données publiques.")
 app.add_typer(app_donnees, name="donnees")
 
 CACHE = Path("cache/externe")
+DONNEES_TEST = Path("donnees_test")
 
 LIMITE_LEVIERS = "Limite : les leviers sur une même métrique s'ajoutent, sans interaction."
 
@@ -278,3 +280,36 @@ def donnees_referentiels() -> None:
             nombre = charger_onet(session, ClientExterne(lire_registre(), CACHE))
         moteur.dispose()
     typer.echo(f"{nombre} tâches O*NET chargées (USDOL/ETA, CC BY 4.0).")
+
+
+def _dossier_de_test(nom: str) -> Path:
+    dossier = DONNEES_TEST / nom
+    if not nom.isidentifier() or not dossier.is_dir():
+        raise LookupError(f"Entreprise de test inconnue : {nom}")
+    return dossier
+
+
+@app_donnees.command("generer")
+def donnees_generer(nom: str) -> None:
+    """Régénère les données synthétiques d'une entreprise de test, à graine fixe."""
+    with _erreurs_lisibles():
+        nombre = generer(_dossier_de_test(nom))
+    typer.echo(f"{nombre} fichiers écrits dans {DONNEES_TEST / nom}")
+
+
+@app_donnees.command("charger")
+def donnees_charger(nom: str) -> None:
+    """Charge en base les comptes, exports et documents d'une entreprise de test."""
+    with _erreurs_lisibles():
+        moteur = bdd.creer_moteur()
+        with bdd.ouvrir_session(moteur) as session:
+            identifiant, lectures, documents = charger_entreprise_de_test(
+                session, _dossier_de_test(nom)
+            )
+        moteur.dispose()
+    typer.echo(f"Entreprise {identifiant}")
+    for lecture in lectures:
+        typer.echo(f"{lecture.export.fichier:<20}{len(lecture.lignes):>7} lignes")
+        for rejet in lecture.rejets:
+            typer.echo(f"  ligne {rejet.ligne} rejetée — {rejet.motif}")
+    typer.echo(f"{documents} documents, entretiens et questionnaire compris")
