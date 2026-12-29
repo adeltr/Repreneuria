@@ -80,6 +80,25 @@ uv run repreneuria organisation charger tests/donnees/entreprise_essai.yaml
 
 La commande affiche un identifiant, à passer à `valeur calculer` puis à `scenario simuler`.
 
+## Importer une PME pilote
+
+Il faut l'accord écrit de l'entreprise. Ses fichiers restent dans `pilotes/<code>/`, ignoré par git.
+
+1. Créer une clé avec `uv run repreneuria pilote nouvelle-cle`, la placer dans `PILOTE_CLE` et la garder en lieu sûr.
+2. Déposer les exports CSV ou Excel dans `pilotes/<code>/`.
+3. Écrire `pilotes/<code>/correspondance.yaml` : l'accord, l'entreprise, qui a validé, et les colonnes de chaque export. `donnees_test/negoce/exports/correspondance.yaml` montre la partie `exports` ; les autres champs sont décrits dans `src/repreneuria/donnees/pilote/importation.py`.
+4. Importer :
+
+```bash
+uv run repreneuria pilote importer <code> --auteur "<qui>"
+```
+
+Pour tout effacer, définitivement et après confirmation :
+
+```bash
+uv run repreneuria pilote supprimer <code>
+```
+
 ## Lancer une étape
 
 Dans une session Claude Code ouverte sur ce dépôt :

@@ -20,6 +20,8 @@ Le système se construit sans les outils complémentaires. Chacun est évalué e
 | Public APIs | `public-apis/public-apis` | MIT pour la liste | Annuaire pour découvrir des sources externes. Chaque API a ses propres conditions | E2 |
 | pg8000 | `tlocke/pg8000` | BSD 3 clauses | Pilote PostgreSQL. Remplace `psycopg`, sous LGPL | E0 |
 | pyarrow | `apache/arrow` | Apache 2.0 | Lecture partielle du fichier des comptes annuels | E2 |
+| openpyxl | `openpyxl/openpyxl` | MIT | Lecture des exports Excel | E2 |
+| cryptography | `pyca/cryptography` | Apache 2.0 ou BSD | Chiffrement de la table des noms d'un pilote | E2 |
 | Keycloak | `keycloak/keycloak` | Apache 2.0 d'après mes informations, à relire | Service d'identité | E9 |
 
 Le cœur est repris de `adeltr/Valuecreation`, dépôt du porteur du projet : voir `docs/references/reprise-valuecreation.md`.

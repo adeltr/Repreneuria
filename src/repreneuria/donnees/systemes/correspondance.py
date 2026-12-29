@@ -27,13 +27,16 @@ class SchemaExport(Modele):
     obligatoires: dict[str, TypeChamp]
     facultatifs: dict[str, TypeChamp] = Field(default_factory=dict)
     cle: tuple[str, ...] = ()
+    # Champs qui peuvent contenir un nom : pseudonymisés à la lecture d'un pilote.
+    personnes: frozenset[str] = frozenset()
 
     @property
     def champs(self) -> dict[str, TypeChamp]:
         return self.obligatoires | self.facultatifs
 
 
-# Aucun champ ne désigne une personne : un tiers ou un salarié n'y figure que par un code.
+# Un tiers est désigné par son code : son nom n'est pas demandé, il peut être celui d'une
+# personne.
 SCHEMAS: Mapping[TypeExport, SchemaExport] = {
     "comptes": SchemaExport(
         obligatoires={
@@ -45,14 +48,16 @@ SCHEMAS: Mapping[TypeExport, SchemaExport] = {
         cle=("exercice", "numero_pcg"),
     ),
     "paie": SchemaExport(
-        obligatoires={"role": "texte", "effectif": "nombre", "cout_charge": "nombre"},
-        facultatifs={"heures": "nombre"},
+        # Sans colonne d'effectif, une ligne décrit un salarié : elle est agrégée par rôle.
+        obligatoires={"role": "texte", "cout_charge": "nombre"},
+        facultatifs={"effectif": "nombre", "heures": "nombre"},
         cle=("role",),
     ),
     "clients": SchemaExport(
         obligatoires={"code": "texte"},
         facultatifs={"cree_le": "date", "segment": "texte", "commercial": "texte"},
         cle=("code",),
+        personnes=frozenset({"commercial"}),
     ),
     "fournisseurs": SchemaExport(
         obligatoires={"code": "texte"}, facultatifs={"cree_le": "date"}, cle=("code",)
@@ -87,6 +92,7 @@ SCHEMAS: Mapping[TypeExport, SchemaExport] = {
 class Export(Modele):
     fichier: TexteNonVide
     type: TypeExport
+    feuille: str | None = None  # classeur Excel : la première par défaut
     colonnes: dict[str, TexteNonVide]
 
     @model_validator(mode="after")
@@ -99,6 +105,10 @@ class Export(Modele):
         if Path(self.fichier).name != self.fichier:
             raise ValueError(f"{self.fichier} : le fichier doit être dans le dossier des exports")
         return self
+
+    @property
+    def est_une_paie_par_salarie(self) -> bool:
+        return self.type == "paie" and "effectif" not in self.colonnes
 
 
 class Correspondance(Modele):

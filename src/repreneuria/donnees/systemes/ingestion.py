@@ -2,7 +2,7 @@
 
 import hashlib
 import json
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from datetime import date
 from pathlib import Path
 
@@ -15,6 +15,8 @@ from repreneuria.donnees.systemes.correspondance import Export
 from repreneuria.donnees.systemes.lecture import Lecture, lire_export
 from repreneuria.donnees.systemes.tables import Document, ImportSysteme
 
+# Exploitant, personnel, associés : leur libellé porte souvent un nom.
+COMPTES_DE_PERSONNES = ("108", "42", "455")
 EXTENSIONS_TEXTE = {".md", ".txt", ".csv"}
 # Une seule requête par export : ligne à ligne, 50 000 lignes prendraient une minute.
 INSERTION = text("""
@@ -29,18 +31,23 @@ def _empreinte(chemin: Path) -> str:
 
 
 def importer_export(
-    session: Session, depot: Depot, dossier: Path, export: Export, auteur: str
+    session: Session,
+    depot: Depot,
+    dossier: Path,
+    export: Export,
+    auteur: str,
+    pseudonyme: Callable[[str], str] | None = None,
 ) -> Lecture:
     """Les comptes deviennent des faits `propose` ; le reste est gardé tel que lu."""
-    lecture = lire_export(dossier, export)
+    lecture = lire_export(dossier, export, pseudonyme)
     trace = ImportSysteme(
         entreprise_id=depot.entreprise_id,
         type=export.type,
         fichier=export.fichier,
         empreinte=_empreinte(dossier / export.fichier),
         importe_par=auteur,
-        lignes_lues=len(lecture.lignes) + len(lecture.rejets),
-        lignes_importees=len(lecture.lignes),
+        lignes_lues=lecture.lues,
+        lignes_importees=lecture.lues - len(lecture.rejets),
         rejets=[r.model_dump() for r in lecture.rejets],
     )
     session.add(trace)
@@ -48,6 +55,8 @@ def importer_export(
     if export.type == "comptes":
         for ligne in lecture.lignes:
             valeurs = {**ligne, "exercice": int(ligne["exercice"])}
+            if pseudonyme is not None and ligne["numero_pcg"].startswith(COMPTES_DE_PERSONNES):
+                valeurs["libelle"] = "Compte de personne (libellé masqué)"
             depot.ajouter(Compte(**valeurs, source="systeme:balance", confiance=1))
     elif lecture.lignes:
         lignes = [

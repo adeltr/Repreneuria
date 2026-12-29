@@ -102,7 +102,8 @@ Dans `donnees/pilote/`. Conditions préalables : `PLAN.md`, section 6. **Ne rien
 - **Contrôles à l'import** : totaux des exports rapprochés des comptes ; lignes rejetées listées avec le motif.
 - **Extension de secteur** : si le secteur du pilote n'existe pas, l'écrire selon `docs/references/reprise-valuecreation.md`, section 6, avant l'import.
 - **Journal d'import** : quoi, quand, par qui, depuis quel fichier.
-- **Suppression** : `repreneuria pilote supprimer <code>` efface toutes les données du pilote en base et sur disque.
+- **Suppression** : `repreneuria pilote supprimer <code>` efface toutes les données du pilote en base et sur disque. La commande demande de retaper le code du pilote. Elle ne touche pas aux sauvegardes de la base.
+- **Documents en texte libre** : ils ne sont pas importés à cette étape. Leurs noms doivent d'abord être pseudonymisés, ce que fait E4.1.
 
 Commande : `repreneuria pilote importer <code>`.
 

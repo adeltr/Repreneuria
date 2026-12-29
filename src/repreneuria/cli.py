@@ -1,6 +1,6 @@
 """Ligne de commande `repreneuria`."""
 
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
@@ -8,11 +8,14 @@ from typing import Annotated
 from uuid import UUID
 
 import typer
+import yaml
+from cryptography.fernet import Fernet
 from sqlalchemy.exc import SQLAlchemyError
 
 from repreneuria import __version__
 from repreneuria.coeur import bdd
 from repreneuria.coeur.domaine.modeles import Hypothese, Levier, LevierDeScenario, Scenario
+from repreneuria.coeur.modeles.client import ClientModele, ErreurModele
 from repreneuria.coeur.moteur.scenario import simuler
 from repreneuria.coeur.organisation.chargement import charger, lire_fichier
 from repreneuria.coeur.organisation.depot import Depot
@@ -24,12 +27,15 @@ from repreneuria.coeur.valeur.valeur import valoriser
 from repreneuria.coeur.valeur.vers_leviers import leviers_des_taches
 from repreneuria.donnees.externe.client import ClientExterne, ErreurSource
 from repreneuria.donnees.externe.registre import SourceRefusee, lire_registre
+from repreneuria.donnees.pilote.importation import importer, proposer_colonnes, supprimer
 from repreneuria.donnees.reel.cessions import lister_annonces
 from repreneuria.donnees.reel.comptes import lire_comptes
 from repreneuria.donnees.reel.entreprises import lire_fiche, lister_pairs
 from repreneuria.donnees.reel.metiers import charger_onet
 from repreneuria.donnees.reel.ratios import comparer, lire_ratios
 from repreneuria.donnees.synthetique.generation import charger_entreprise_de_test, generer
+from repreneuria.donnees.systemes.correspondance import TypeExport
+from repreneuria.donnees.systemes.lecture import Lecture
 
 app = typer.Typer(no_args_is_help=True, help="Reprise de PME et transformation par l'IA.")
 app_bdd = typer.Typer(no_args_is_help=True, help="Base de données.")
@@ -47,6 +53,11 @@ app.add_typer(app_donnees, name="donnees")
 
 CACHE = Path("cache/externe")
 DONNEES_TEST = Path("donnees_test")
+
+app_pilote = typer.Typer(no_args_is_help=True, help="PME pilotes réelles.")
+app.add_typer(app_pilote, name="pilote")
+
+RACINE_PILOTES = Path("pilotes")
 
 LIMITE_LEVIERS = "Limite : les leviers sur une même métrique s'ajoutent, sans interaction."
 
@@ -74,6 +85,7 @@ def _erreurs_lisibles() -> Iterator[None]:
         yield
     except (
         bdd.ConfigurationManquante,
+        ErreurModele,
         ErreurSource,
         SourceRefusee,
         ValueError,
@@ -97,6 +109,16 @@ def _depot(entreprise_id: UUID) -> Iterator[Depot]:
             yield depot
     finally:
         moteur.dispose()
+
+
+def _afficher_lectures(lectures: Iterable[Lecture]) -> None:
+    for lecture in lectures:
+        importees = lecture.lues - len(lecture.rejets)
+        typer.echo(f"{lecture.export.fichier:<24}{importees:>7} lignes sur {lecture.lues}")
+        for rejet in lecture.rejets[:20]:
+            typer.echo(f"  ligne {rejet.ligne} rejetée — {rejet.motif}")
+        if len(lecture.rejets) > 20:
+            typer.echo(f"  … et {len(lecture.rejets) - 20} autres rejets, gardés en base")
 
 
 def _euros(montant: float) -> str:
@@ -308,8 +330,53 @@ def donnees_charger(nom: str) -> None:
             )
         moteur.dispose()
     typer.echo(f"Entreprise {identifiant}")
-    for lecture in lectures:
-        typer.echo(f"{lecture.export.fichier:<20}{len(lecture.lignes):>7} lignes")
-        for rejet in lecture.rejets:
-            typer.echo(f"  ligne {rejet.ligne} rejetée — {rejet.motif}")
+    _afficher_lectures(lectures)
     typer.echo(f"{documents} documents, entretiens et questionnaire compris")
+
+
+@app_pilote.command("nouvelle-cle")
+def pilote_nouvelle_cle() -> None:
+    """Affiche une clé à placer dans PILOTE_CLE. La perdre rend les noms irrécupérables."""
+    typer.echo(Fernet.generate_key().decode())
+
+
+@app_pilote.command("proposer")
+def pilote_proposer(code: str, fichier: str, type_export: TypeExport) -> None:
+    """Fait proposer par le modèle la correspondance d'un export, à relire et à valider."""
+    with _erreurs_lisibles():
+        client = ClientModele.depuis_environnement(lambda _: None)
+        colonnes = proposer_colonnes(client, RACINE_PILOTES, code, fichier, type_export)
+    export = {"fichier": fichier, "type": type_export, "colonnes": colonnes}
+    typer.echo("# Proposition à relire avant de la recopier dans correspondance.yaml")
+    typer.echo(yaml.safe_dump([export], allow_unicode=True, sort_keys=False))
+
+
+@app_pilote.command("importer")
+def pilote_importer(
+    code: str, auteur: Annotated[str, typer.Option(help="Qui réalise l'import.")]
+) -> None:
+    """Importe les exports décrits dans pilotes/<code>/correspondance.yaml."""
+    with _erreurs_lisibles():
+        moteur = bdd.creer_moteur()
+        with bdd.ouvrir_session(moteur) as session:
+            rapport = importer(session, RACINE_PILOTES, code, auteur)
+        moteur.dispose()
+    typer.echo(f"Entreprise {rapport.entreprise_id}")
+    _afficher_lectures(rapport.lectures)
+    for ecart in rapport.ecarts:
+        typer.echo(f"À vérifier — {ecart}")
+
+
+@app_pilote.command("supprimer")
+def pilote_supprimer(code: str) -> None:
+    """Efface définitivement un pilote, en base et sur disque, après confirmation."""
+    typer.echo(f"Tout sera effacé : données en base et dossier {RACINE_PILOTES / code}.")
+    if typer.prompt("Retaper le code du pilote pour confirmer") != code:
+        typer.echo("Rien n'a été effacé.")
+        raise typer.Exit(1)
+    with _erreurs_lisibles():
+        moteur = bdd.creer_moteur()
+        with bdd.ouvrir_session(moteur) as session:
+            supprimer(session, RACINE_PILOTES, code)
+        moteur.dispose()
+    typer.echo(f"{code} est effacé. Les sauvegardes de la base ne sont pas concernées.")
