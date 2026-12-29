@@ -1,0 +1,23 @@
+# Paramètres du design organisationnel. Valeurs de départ, à recalibrer sur un pilote.
+etendue_maximale: 15      # subordonnés directs ; repère usuel de 5 à 15 selon le travail
+niveaux_maximum: 4        # entre la direction et le terrain
+formalisation_minimale: 0.50
+part_personne_unique_maximale: 0.25
+retard_reglement_maximal_jours: 10
+concentration_maximale: 0.20   # trois premiers clients
+constats_maximum: 7
+moat_minimum: 2           # note qui permet de classer une capacité différenciante
+differenciantes: {minimum: 3, maximum: 6}
+maturite_cible: {differenciante: 4, necessaire: 3, support: 2}
+# Part du temps libéré que la supervision des agents reprend
+part_supervision: 0.15
+baisse_de_charge_signalee: 0.40
+validations_par_personne: 5    # SOPs en validation systématique
+decisions_maximum: 12
+# Une décision prise plus souvent que cela par le dirigeant est proposée à la délégation
+frequence_a_deleguer_an: 100
+# Risque et effort d'une tâche, pour classer les priorités
+risque: {forte: 0.10, moyenne: 0.25, nulle: 0.50}
+effort_jours: {automatise: 20, augmente: 10}
+# Part du retard de règlement que des relances systématiques pourraient reprendre
+part_du_retard_reprise: 0.25
