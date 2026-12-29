@@ -1,0 +1,299 @@
+# Registre des sources externes. Une source ne s'appelle que si elle est `admise`.
+# Contrôle d'admission : docs/references/intelligence-externe.md, section 4.
+
+- id: recherche-entreprises
+  nom: API Recherche d'entreprises
+  editeur: État français
+  officielle: true
+  hotes:
+  - recherche-entreprises.api.gouv.fr
+  url_documentation: https://recherche-entreprises.api.gouv.fr/docs/
+  usage:
+  - tiers
+  - pairs
+  authentification: aucune
+  conditions:
+    usage_commercial: a_verifier
+    licence: a_verifier
+    appels_par_seconde: null
+  donnees_envoyees: SIREN, code d'activité, zone
+  donnees_personnelles: false
+  essai_reussi: false
+  verifiee_le: null
+  statut: candidate
+  repli: aucun
+
+- id: inpi
+  nom: Comptes annuels et registre national des entreprises
+  editeur: INPI
+  officielle: true
+  hotes:
+  - registre-national-entreprises.inpi.fr
+  - data.inpi.fr
+  url_documentation: https://data.inpi.fr/
+  usage:
+  - comptes
+  authentification: compte
+  conditions:
+    usage_commercial: a_verifier
+    licence: a_verifier
+    appels_par_seconde: null
+  donnees_envoyees: SIREN
+  donnees_personnelles: false
+  essai_reussi: false
+  verifiee_le: null
+  statut: candidate
+  repli: aucun
+
+- id: bodacc
+  nom: Annonces civiles et commerciales
+  editeur: DILA
+  officielle: true
+  hotes:
+  - bodacc-datadila.opendatasoft.com
+  url_documentation: https://bodacc-datadila.opendatasoft.com/
+  usage:
+  - cessions
+  - tiers
+  authentification: aucune
+  conditions:
+    usage_commercial: a_verifier
+    licence: a_verifier
+    appels_par_seconde: null
+  donnees_envoyees: SIREN, code d'activité
+  donnees_personnelles: false
+  essai_reussi: false
+  verifiee_le: null
+  statut: candidate
+  repli: aucun
+
+- id: base-adresse-nationale
+  nom: Base adresse nationale
+  editeur: État français
+  officielle: true
+  hotes:
+  - api-adresse.data.gouv.fr
+  url_documentation: https://adresse.data.gouv.fr
+  usage:
+  - geocodage
+  authentification: aucune
+  conditions:
+    usage_commercial: a_verifier
+    licence: a_verifier
+    appels_par_seconde: null
+  donnees_envoyees: adresse postale
+  donnees_personnelles: false
+  essai_reussi: false
+  verifiee_le: null
+  statut: candidate
+  repli: aucun
+
+- id: api-geo
+  nom: API Géo
+  editeur: État français
+  officielle: true
+  hotes:
+  - geo.api.gouv.fr
+  url_documentation: https://geo.api.gouv.fr
+  usage:
+  - geocodage
+  authentification: aucune
+  conditions:
+    usage_commercial: a_verifier
+    licence: a_verifier
+    appels_par_seconde: null
+  donnees_envoyees: commune
+  donnees_personnelles: false
+  essai_reussi: false
+  verifiee_le: null
+  statut: candidate
+  repli: aucun
+
+- id: vies
+  nom: Validation de TVA intracommunautaire
+  editeur: Commission européenne
+  officielle: true
+  hotes:
+  - ec.europa.eu
+  url_documentation: https://ec.europa.eu/taxation_customs/vies/
+  usage:
+  - tiers
+  authentification: aucune
+  conditions:
+    usage_commercial: a_verifier
+    licence: a_verifier
+    appels_par_seconde: null
+  donnees_envoyees: numéro de TVA
+  donnees_personnelles: false
+  essai_reussi: false
+  verifiee_le: null
+  statut: candidate
+  repli: aucun
+
+- id: rome
+  nom: ROME 4.0
+  editeur: France Travail
+  officielle: true
+  hotes:
+  - www.data.gouv.fr
+  url_documentation: https://www.data.gouv.fr/
+  usage:
+  - metiers
+  authentification: aucune
+  conditions:
+    usage_commercial: a_verifier
+    licence: a_verifier
+    appels_par_seconde: null
+  donnees_envoyees: 'rien : jeu téléchargé en entier'
+  donnees_personnelles: false
+  essai_reussi: false
+  verifiee_le: null
+  statut: candidate
+  repli: aucun
+
+- id: onet
+  nom: O*NET
+  editeur: Département du travail des États-Unis
+  officielle: true
+  hotes:
+  - www.onetcenter.org
+  url_documentation: https://www.onetcenter.org/database.html
+  usage:
+  - metiers
+  authentification: aucune
+  conditions:
+    usage_commercial: a_verifier
+    licence: a_verifier
+    appels_par_seconde: null
+  donnees_envoyees: 'rien : jeu téléchargé en entier'
+  donnees_personnelles: false
+  essai_reussi: false
+  verifiee_le: null
+  statut: candidate
+  repli: aucun
+
+- id: apqc
+  nom: Process Classification Framework
+  editeur: APQC
+  officielle: false
+  hotes:
+  - www.apqc.org
+  url_documentation: https://www.apqc.org/process-frameworks
+  usage:
+  - processus
+  authentification: compte
+  conditions:
+    usage_commercial: a_verifier
+    licence: a_verifier
+    appels_par_seconde: null
+  donnees_envoyees: 'rien : jeu téléchargé en entier'
+  donnees_personnelles: false
+  essai_reussi: false
+  verifiee_le: null
+  statut: candidate
+  repli: processus types de l'extension de secteur
+
+- id: boamp
+  nom: Annonces de marchés publics
+  editeur: DILA
+  officielle: true
+  hotes:
+  - boamp-datadila.opendatasoft.com
+  url_documentation: https://boamp-datadila.opendatasoft.com/
+  usage:
+  - marches_publics
+  authentification: aucune
+  conditions:
+    usage_commercial: a_verifier
+    licence: a_verifier
+    appels_par_seconde: null
+  donnees_envoyees: SIREN ou nom
+  donnees_personnelles: false
+  essai_reussi: false
+  verifiee_le: null
+  statut: candidate
+  repli: aucun
+
+- id: france-travail
+  nom: Offres d'emploi
+  editeur: France Travail
+  officielle: true
+  hotes:
+  - api.francetravail.io
+  url_documentation: https://francetravail.io/
+  usage:
+  - offres_emploi
+  authentification: compte
+  conditions:
+    usage_commercial: a_verifier
+    licence: a_verifier
+    appels_par_seconde: null
+  donnees_envoyees: code d'activité, commune
+  donnees_personnelles: false
+  essai_reussi: false
+  verifiee_le: null
+  statut: candidate
+  repli: aucun
+
+- id: insee
+  nom: Indices sectoriels et SIRENE
+  editeur: INSEE
+  officielle: true
+  hotes:
+  - api.insee.fr
+  url_documentation: https://portail-api.insee.fr/
+  usage:
+  - conjoncture
+  authentification: compte
+  conditions:
+    usage_commercial: a_verifier
+    licence: a_verifier
+    appels_par_seconde: null
+  donnees_envoyees: code d'activité
+  donnees_personnelles: false
+  essai_reussi: false
+  verifiee_le: null
+  statut: candidate
+  repli: aucun
+
+- id: bce
+  nom: Taux d'intérêt et de change
+  editeur: Banque centrale européenne
+  officielle: true
+  hotes:
+  - data-api.ecb.europa.eu
+  url_documentation: https://data.ecb.europa.eu/help/api/overview
+  usage:
+  - conjoncture
+  authentification: aucune
+  conditions:
+    usage_commercial: a_verifier
+    licence: a_verifier
+    appels_par_seconde: null
+  donnees_envoyees: rien
+  donnees_personnelles: false
+  essai_reussi: false
+  verifiee_le: null
+  statut: candidate
+  repli: aucun
+
+- id: jours-feries
+  nom: Jours fériés
+  editeur: État français
+  officielle: true
+  hotes:
+  - calendrier.api.gouv.fr
+  url_documentation: https://calendrier.api.gouv.fr/jours-feries/
+  usage:
+  - calendrier
+  authentification: aucune
+  conditions:
+    usage_commercial: a_verifier
+    licence: a_verifier
+    appels_par_seconde: null
+  donnees_envoyees: année
+  donnees_personnelles: false
+  essai_reussi: false
+  verifiee_le: null
+  statut: candidate
+  repli: calcul par script

@@ -21,6 +21,7 @@ from repreneuria.coeur.organisation.valorisation import donnees_de_valeur, metri
 from repreneuria.coeur.valeur.parametres import SCENARIOS, parametres_de_depart
 from repreneuria.coeur.valeur.valeur import valoriser
 from repreneuria.coeur.valeur.vers_leviers import leviers_des_taches
+from repreneuria.donnees.externe.registre import lire_registre
 
 app = typer.Typer(no_args_is_help=True, help="Reprise de PME et transformation par l'IA.")
 app_bdd = typer.Typer(no_args_is_help=True, help="Base de données.")
@@ -31,6 +32,8 @@ app_valeur = typer.Typer(no_args_is_help=True, help="Valeur des tâches.")
 app.add_typer(app_valeur, name="valeur")
 app_scenario = typer.Typer(no_args_is_help=True, help="Simulation du MOIC.")
 app.add_typer(app_scenario, name="scenario")
+app_externe = typer.Typer(no_args_is_help=True, help="Sources externes.")
+app.add_typer(app_externe, name="externe")
 
 LIMITE_LEVIERS = "Limite : les leviers sur une même métrique s'ajoutent, sans interaction."
 
@@ -187,3 +190,13 @@ def scenario_simuler(
             ecartes = len(tous) - len(valides)
             typer.echo(f"{nom:<14}MOIC {moic(nom, valides):.3f} ({len(valides)} levier(s))")
         typer.echo(f"{ecartes} levier(s) en hypothèse, non comptés. {LIMITE_LEVIERS}")
+
+
+@app_externe.command("sources")
+def externe_sources() -> None:
+    """Liste le registre et ce qui manque à chaque source pour être admise."""
+    for source in lire_registre().values():
+        verifiee = source.verifiee_le or "jamais vérifiée"
+        typer.echo(f"{source.id:<24}{source.statut:<11}{verifiee!s:<17}{source.nom}")
+        if source.statut == "candidate":
+            typer.echo(f"{'':<24}manque : {', '.join(source.points_manquants())}")
