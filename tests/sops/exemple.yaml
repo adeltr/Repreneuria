@@ -1,0 +1,48 @@
+# L'exemple de docs/etapes/E6-sops.md, complété.
+sop: relance-factures-impayees
+version: 1
+entreprise: essai
+processus: Encaisser et relancer
+capacite: encaisser-a-l-echeance
+responsable: role:comptable
+assemblage: redaction-controlee
+leviers: [temps-de-traitement, encaissement-plus-rapide, couverture-complete]
+declencheur: {type: planifie, frequence: chaque lundi 8h}
+entrees:
+  - nom: factures_echues
+    source: outil:gestion-commerciale
+    schema: {numero: str, client: str, montant: float, echeance: date}
+etapes:
+  - id: trier
+    type: agent
+    agent: classeur-relance
+    type_agent: classeur
+    consigne: Classe chaque facture selon le retard et l'historique du client.
+    entree: factures_echues
+    sortie: {categorie: simple | ferme | litige | incertain}
+    autonomie: 2
+  - id: rediger
+    type: agent
+    agent: relanceur
+    type_agent: redacteur
+    consigne: Rédige le message de relance adapté à la catégorie.
+    sortie: {message: str}
+    autonomie: 1
+    exterieur: true
+    validation: {par: role:comptable, delai_max: 24h}
+    condition: categorie != 'litige'
+  - id: envoyer
+    type: outil
+    outil: messagerie
+    action: envoyer
+    condition: validation.acceptee
+escalades:
+  - {si: categorie == 'litige', vers: role:dirigeant, motif: Litige client}
+  - {si: montant > 5000, vers: role:comptable, motif: Montant élevé}
+outils_autorises: [gestion-commerciale, messagerie]
+donnees_interdites: [salaires]
+mesures:
+  - {nom: taux_acceptation, cible: 0.9}
+valeur_prevue:
+  taches: [tache:relancer-les-impayes]
+  gain_net_an_eur: {bas: 0, central: 0, haut: 0}

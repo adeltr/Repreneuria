@@ -7,5 +7,6 @@ from repreneuria.design_orga import tables as design
 from repreneuria.donnees.pilote import tables as pilote
 from repreneuria.donnees.reel import metiers
 from repreneuria.donnees.systemes import tables as systemes
+from repreneuria.sops import tables as sops
 
-__all__ = ["design", "metiers", "modeles", "organisation", "pilote", "systemes"]
+__all__ = ["design", "metiers", "modeles", "organisation", "pilote", "sops", "systemes"]
