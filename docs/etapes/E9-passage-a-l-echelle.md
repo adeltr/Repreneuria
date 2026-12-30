@@ -73,14 +73,21 @@ Dans `echelle/acces/`.
 
 ## Critères d'acceptation
 
-- [ ] Deux utilisateurs de deux organisations se connectent ; chacun ne voit que ses entreprises.
-- [ ] Un test automatisé parcourt toutes les routes et vérifie qu'aucune ne renvoie de données d'une autre organisation.
-- [ ] La sécurité au niveau des lignes bloque une requête SQL directe sans contexte d'entreprise.
-- [ ] Un valideur ne peut pas lancer un screening ; un lecteur ne peut rien modifier.
-- [ ] Une sauvegarde est restaurée avec succès sur une base vide.
-- [ ] La suppression d'une entreprise ne laisse aucune ligne ni aucun fichier.
-- [ ] `docs/exploitation.md` permet à quelqu'un d'autre d'installer le système.
-- [ ] Le registre des traitements existe et porte la mention « à valider par un juriste ».
+- [x] Deux utilisateurs de deux organisations se connectent ; chacun ne voit que ses entreprises.
+- [x] Un test automatisé parcourt toutes les routes et vérifie qu'aucune ne renvoie de données d'une autre organisation.
+- [x] La sécurité au niveau des lignes bloque une requête SQL directe sans contexte d'entreprise.
+- [x] Un valideur ne peut pas lancer un screening ; un lecteur ne peut rien modifier.
+- [x] Une sauvegarde est restaurée avec succès sur une base vide.
+- [x] La suppression d'une entreprise ne laisse aucune ligne ni aucun fichier.
+- [x] `docs/exploitation.md` permet à quelqu'un d'autre d'installer le système.
+- [x] Le registre des traitements existe et porte la mention « à valider par un juriste ».
+
+Précisions :
+
+- La connexion a été essayée avec un vrai Keycloak, dans un navigateur, sur la pile de production montée en local.
+- `docs/exploitation.md` a été suivi par son auteur, pas encore par quelqu'un d'autre.
+- Non essayés : annuaire Microsoft Entra ID, certificats publics, service de modèle sur carte graphique.
+- Les paramètres recalibrés propres à une organisation ne sont pas stockés : E7 les propose, personne ne les applique encore.
 
 ## Hors périmètre
 

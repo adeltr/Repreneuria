@@ -25,6 +25,9 @@ Le système se construit sans les outils complémentaires. Chacun est évalué e
 | python-docx | `python-openxml/python-docx` | MIT | Texte des documents Word | E4 |
 | Jinja2 | `pallets/jinja` | BSD 3 clauses | Pages de la revue humaine | E4 |
 | cryptography | `pyca/cryptography` | Apache 2.0 ou BSD | Chiffrement de la table des noms d'un pilote | E2 |
+| PyJWT | `jpadilla/pyjwt` | MIT | Contrôle des jetons d'identité | E9 |
+| markdown-it-py | `executablebooks/markdown-it-py` | MIT | Affichage des rapports dans l'application | E9 |
+| Caddy | `caddyserver/caddy` | Apache 2.0 | HTTPS et certificats, service à part | E9 |
 | Keycloak | `keycloak/keycloak` | Apache 2.0, relue le 30 décembre 2026 | Service d'identité | E9 |
 
 Le cœur est repris de `adeltr/Valuecreation`, dépôt du porteur du projet : voir `docs/references/reprise-valuecreation.md`.

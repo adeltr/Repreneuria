@@ -29,7 +29,7 @@ Toute violation est un échec de tâche, même si les tests passent.
 1. **Le cœur ne dépend d'aucune stack d'exécution.** Le code sous `src/repreneuria/coeur/` n'importe ni LangGraph, ni SDK Microsoft. Seuls `execution/` et `adaptateurs/` en ont le droit.
 2. **Le moteur est pur.** `coeur/moteur/` n'a ni entrée-sortie, ni date, ni aléatoire, et n'importe ni le vocabulaire, ni le copilote, ni la base.
 3. **Un secteur s'ajoute par extension.** Ajouter un secteur ne modifie aucun fichier de `coeur/moteur/`.
-4. **Toute ligne de donnée porte un `entreprise_id`.** Pas d'authentification avant E9, mais le cloisonnement existe dès E1.
+4. **Toute ligne de donnée porte un `entreprise_id`.** Une table nouvelle pose sa règle de sécurité au niveau des lignes dans sa migration ; une page nouvelle a sa ligne dans `echelle/acces/droits.py`.
 5. **Tout fait de l'ontologie porte sa provenance** : `source`, `confiance`, `statut`.
 6. **Un seul calcul de MOIC** : celui du moteur de scénarios. Le modèle de valeur des tâches produit des leviers.
 7. **Toute valeur en euros se rattache à une ligne des comptes.** La méthode est dans `docs/references/modele-de-valeur.md`.
@@ -71,6 +71,7 @@ src/repreneuria/
   design_orga/      diagnostic, capacités, tâches, structure, scoring
   sops/             schéma YAML, génération, validation, fiches d'agent
   execution/        moteur LangGraph, bibliothèque d'agents, validation humaine, mesure
+  echelle/          connexion, droits, cloisonnement par client, suppression
   adaptateurs/      microsoft/ (Fabric, Power Automate, Copilot Studio)
 tests/              même arborescence que src/
 donnees_test/       l'entreprise de test synthétique
