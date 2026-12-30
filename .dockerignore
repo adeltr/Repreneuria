@@ -1,0 +1,11 @@
+.git
+.venv
+**/__pycache__
+cache
+rapports
+dossiers
+pilotes
+.env
+deploiement/.env
+deploiement/sauvegardes
+tests

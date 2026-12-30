@@ -1,0 +1,10 @@
+{$DOMAINE} {
+	reverse_proxy app:8000
+}
+
+{$DOMAINE_IDENTITE} {
+	# La console d'administration ne s'ouvre pas depuis internet.
+	@admin path /admin* /realms/master*
+	respond @admin 404
+	reverse_proxy identite:8080
+}

@@ -220,6 +220,10 @@ Arrêter tous les agents depuis le terminal :
 uv run repreneuria execution arreter negoce --auteur "<votre nom>" --motif "<pourquoi>"
 ```
 
+## Servir plusieurs clients
+
+Connexion, rôles, HTTPS, sauvegardes et suppression : voir `docs/exploitation.md`. Sécurité : `docs/references/revue-securite.md`.
+
 ## Lancer une étape
 
 Dans une session Claude Code ouverte sur ce dépôt :

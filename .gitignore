@@ -10,3 +10,6 @@ __pycache__/
 .coverage
 /rapports/
 /dossiers/
+
+/deploiement/sauvegardes/
+/deploiement/modeles/

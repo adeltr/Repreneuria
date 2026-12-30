@@ -1,0 +1,155 @@
+# Production. Copier `exemple.env` en `.env` dans ce dossier et le remplir : voir docs/exploitation.md
+name: repreneuria-production
+
+services:
+  base:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: repreneuria
+      POSTGRES_PASSWORD: ${MOT_DE_PASSE_BASE:?}
+      POSTGRES_DB: repreneuria
+      MOT_DE_PASSE_IDENTITE: ${MOT_DE_PASSE_IDENTITE:?}
+    volumes:
+      - donnees_base:/var/lib/postgresql/data
+      - ./creer-base-identite.sh:/docker-entrypoint-initdb.d/creer-base-identite.sh:ro
+    networks: [interne]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U repreneuria -h 127.0.0.1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Seul service qui a le mot de passe propriétaire ; il s'arrête une fois la base prête.
+  preparation:
+    build: &image
+      context: ..
+      dockerfile: deploiement/Dockerfile
+    image: repreneuria:${VERSION:-local}
+    command: ["repreneuria", "echelle", "preparer-base"]
+    environment:
+      DATABASE_URL: postgresql+pg8000://repreneuria:${MOT_DE_PASSE_BASE:?}@base/repreneuria
+      MOT_DE_PASSE_WEB: ${MOT_DE_PASSE_WEB:?}
+    networks: [interne]
+    depends_on:
+      base: {condition: service_healthy}
+
+  app:
+    build: *image
+    image: repreneuria:${VERSION:-local}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+pg8000://repreneuria_web:${MOT_DE_PASSE_WEB:?}@base/repreneuria
+      ADRESSE_PUBLIQUE: https://${DOMAINE:?}
+      OIDC_EMETTEUR: https://${DOMAINE_IDENTITE:?}/realms/repreneuria
+      OIDC_INTERNE: http://identite:8080/realms/repreneuria
+      OIDC_CLIENT: repreneuria
+      OIDC_SECRET: ${OIDC_SECRET:?}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_FORMAT: ${LLM_FORMAT:-}
+      PILOTE_CLE: ${PILOTE_CLE:-}
+    volumes:
+      - fichiers:/fichiers
+    networks: [interne, sortie]
+    depends_on:
+      preparation: {condition: service_completed_successfully}
+      identite: {condition: service_started}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen(u.Request('http://localhost:8000/sante'), timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  identite:
+    image: keycloak/keycloak:26.8
+    restart: unless-stopped
+    command: ["start", "--import-realm"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://base/identite
+      KC_DB_USERNAME: identite
+      KC_DB_PASSWORD: ${MOT_DE_PASSE_IDENTITE:?}
+      KC_HOSTNAME: https://${DOMAINE_IDENTITE:?}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${MOT_DE_PASSE_ADMIN_IDENTITE:?}
+      ADRESSE_APP: https://${DOMAINE:?}
+      OIDC_SECRET: ${OIDC_SECRET:?}
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro
+    networks: [interne, sortie]
+    depends_on:
+      base: {condition: service_healthy}
+
+  https:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["${PORT_HTTP:-80}:80", "${PORT_HTTPS:-443}:443"]
+    environment:
+      DOMAINE: ${DOMAINE:?}
+      DOMAINE_IDENTITE: ${DOMAINE_IDENTITE:?}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificats:/data
+    networks: [interne, sortie]
+    depends_on: [app, identite]
+
+  sauvegarde:
+    image: postgres:16
+    restart: unless-stopped
+    entrypoint: ["bash", "/scripts/sauvegarder.sh", "chaque-jour"]
+    environment:
+      PGHOST: base
+      PGUSER: repreneuria
+      PGPASSWORD: ${MOT_DE_PASSE_BASE:?}
+      JOURS_GARDES: ${JOURS_GARDES:-30}
+    volumes:
+      - ./sauvegarder.sh:/scripts/sauvegarder.sh:ro
+      - ${DOSSIER_SAUVEGARDES:-./sauvegardes}:/sauvegardes
+      - fichiers:/fichiers:ro
+    networks: [interne]
+    depends_on:
+      preparation: {condition: service_completed_successfully}
+
+  # docker compose --profile restauration run --rm restauration <nom de la sauvegarde>
+  restauration:
+    image: postgres:16
+    profiles: [restauration]
+    entrypoint: ["bash", "/scripts/restaurer.sh"]
+    environment:
+      PGHOST: base
+      PGUSER: repreneuria
+      PGPASSWORD: ${MOT_DE_PASSE_BASE:?}
+    volumes:
+      - ./restaurer.sh:/scripts/restaurer.sh:ro
+      - ${DOSSIER_SAUVEGARDES:-./sauvegardes}:/sauvegardes:ro
+      - fichiers:/fichiers
+    networks: [interne]
+    depends_on:
+      base: {condition: service_healthy}
+
+  # Facultatif : `docker compose --profile modele up -d`, sur une machine avec carte graphique
+  modele:
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda
+    profiles: [modele]
+    restart: unless-stopped
+    command: ["-m", "/modeles/${FICHIER_MODELE:-modele.gguf}", "--host", "0.0.0.0", "--port", "8080", "-c", "16384"]
+    volumes:
+      - ${DOSSIER_MODELES:-./modeles}:/modeles:ro
+    networks: [interne]
+    deploy:
+      resources:
+        reservations:
+          devices: [{driver: nvidia, count: all, capabilities: [gpu]}]
+
+networks:
+  interne: {internal: true}
+  sortie:
+
+volumes:
+  donnees_base:
+  fichiers:
+  certificats:
