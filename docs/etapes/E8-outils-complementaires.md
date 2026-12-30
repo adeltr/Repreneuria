@@ -47,11 +47,13 @@ Deux sujets à instruire si le besoin apparaît :
 
 ## Critères d'acceptation
 
-- [ ] Chaque outil évalué a une entrée datée dans `docs/references/outils-et-licences.md` : licence relue, mesures comparées, décision motivée.
-- [ ] Chaque outil intégré bat la solution de base sur la mesure annoncée.
-- [ ] Chaque outil intégré peut être désactivé par configuration, et les tests passent dans les deux cas.
-- [ ] Aucun outil sous licence non admise n'a été ajouté.
-- [ ] La mémoire des agents reste cloisonnée par entreprise : un test le prouve.
+- [x] Chaque outil évalué a une entrée datée dans `docs/references/outils-et-licences.md` : licence relue, mesures comparées, décision motivée.
+- [x] Chaque outil intégré bat la solution de base sur la mesure annoncée.
+- [x] Chaque outil intégré peut être désactivé par configuration, et les tests passent dans les deux cas.
+- [x] Aucun outil sous licence non admise n'a été ajouté.
+- [x] La mémoire des agents reste cloisonnée par entreprise : un test le prouve.
+
+Bilan : un seul outil intégré, GLiNER2, pour le masquage des noms. Six outils ont été écartés sans installation, pour un motif éliminatoire. Détail et mesures dans `docs/references/outils-et-licences.md`.
 
 ## Hors périmètre
 

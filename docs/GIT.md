@@ -130,6 +130,6 @@ git push origin e<n>-termine
 | E5 | Terminée sur `negoce`, relecture humaine simulée ; reste à appliquer à un pilote |
 | E6 | Terminée sur `negoce` : trois SOPs en brouillon |
 | E7 | Terminée sur `negoce`, dossiers et valideur simulés ; reste à appliquer à un pilote |
-| E8 | À faire |
+| E8 | Terminée : GLiNER2 intégré en option pour masquer les noms, les autres écartés |
 | E9 | À faire |
 | E10 | À faire |
