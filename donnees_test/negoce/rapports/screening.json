@@ -63,7 +63,7 @@
    ]
   },
   {
-   "libelle": "EBITDA publié",
+   "libelle": "EBITDA des comptes",
    "unite": "euros",
    "etat": "calcule",
    "valeurs": [
@@ -153,7 +153,7 @@
    ]
   },
   {
-   "libelle": "Délai clients, TVA comprise",
+   "libelle": "Délai clients, taxes comprises",
    "unite": "jours",
    "etat": "calcule",
    "valeurs": [
@@ -256,7 +256,7 @@
    {
     "libelle": "Rémunération du dirigeant",
     "montant": null,
-    "justification": "Absente des comptes publics",
+    "justification": "À demander au cédant",
     "etat": "a_confirmer"
    },
    {
@@ -667,7 +667,7 @@
     "delai_impact_jours": 365,
     "effort": "eleve",
     "confiance": 0.3,
-    "base_confiance": "Profil de secteur « distribution » appliqué à la masse salariale publiée ; aucune tâche observée. Montée en charge : 100%.",
+    "base_confiance": "Profil de secteur « distribution » appliqué à la masse salariale des comptes ; aucune tâche observée. Montée en charge : 100%.",
     "id": "potentiel-ia",
     "source": "analyste",
     "statut": "valide"
@@ -780,6 +780,6 @@
   "Le potentiel IA est une hypothèse. Il n'a été validé sur aucun cas réel.",
   "Les leviers sur une même métrique s'ajoutent, sans interaction entre eux.",
   "Les investissements sont supposés égaux aux amortissements de l'exercice.",
-  "La trésorerie publiée est celle du jour de clôture : elle varie dans l'année."
+  "La trésorerie des comptes est celle du jour de clôture : elle varie dans l'année."
  ]
 }

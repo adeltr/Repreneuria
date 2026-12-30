@@ -32,7 +32,11 @@ def actuel_en_yaml(actuel: ProcessusActuel) -> str:
 
 
 def produire(
-    atelier: Atelier, client: ClientModele | None, sortie: Path, nombre: int | None = None
+    atelier: Atelier,
+    client: ClientModele | None,
+    sortie: Path,
+    nombre: int | None = None,
+    processus: str | None = None,
 ) -> list[Production]:
     """Les SOPs les mieux classées, en brouillon. Pas davantage avant d'en avoir exécuté une."""
     p = parametres_sop()
@@ -43,8 +47,13 @@ def produire(
         raise ValueError(
             "Aucune SOP candidate n'a de valeur : confirmer d'abord des voies de capture"
         )
+    choisies = candidates[: nombre or p.priorites]
+    if processus is not None:
+        choisies = [s for s in candidates if s.processus == processus]
+        if not choisies:
+            raise LookupError(f"Aucune SOP candidate pour « {processus} »")
     productions = []
-    for candidate in candidates[: nombre or p.priorites]:
+    for candidate in choisies:
         siennes = [x for x in lignes if x.processus == candidate.processus]
         actuel = reconstituer(candidate.processus, siennes, vue, p)
         ecrite = ecrire_sop(

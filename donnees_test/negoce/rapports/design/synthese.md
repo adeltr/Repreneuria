@@ -20,19 +20,19 @@
 ## Ce qui est proposé
 
 - Une organisation par parcours client. Trois unités, chacune responsable d'un flux complet.
-- Des agents sur 63 tâches des 89, pour 22,1 ETP de temps libéré en scénario central, avant supervision.
+- Des agents sur 63 tâches des 89, pour 21,5 ETP de temps libéré en scénario central, avant supervision.
 - Chef du dépôt sud : 36 personnes. Nommer 3 chefs d'équipe, soit 12 personnes chacun au plus. Le coût n'est pas compté ici.
 - Valider les remises exceptionnelles : à déléguer sous un plafond (700 fois par an).
 
 ## Ce que cela vaut
 
-- **217 k€ par an** en scénario central, de 132 k€ à 299 k€, sur les 18 tâches dont la voie de capture est confirmée.
-- MOIC central : 1,63x avant rachat, 1,83x avec la dépendance mesurée, 1,87x si les gains par tâche se confirment. Aucun cas réel ne les a encore mesurés.
+- **201 k€ par an** en scénario central, de 116 k€ à 288 k€, sur les 18 tâches dont la voie de capture est confirmée.
+- MOIC central : 1,63x avant rachat, 1,83x avec la dépendance mesurée, 1,85x si les gains par tâche se confirment. Aucun cas réel ne les a encore mesurés.
 
 ## Par où commencer
 
 1. Traiter les commandes : classeur, coordinateur, extracteur, rapprocheur.
-2. Payer les fournisseurs : extracteur, rapprocheur, rédacteur.
-3. Traiter les réclamations et les retours : analyste, classeur, coordinateur, rédacteur.
+2. Traiter les réclamations et les retours : analyste, classeur, coordinateur, rédacteur.
+3. Encaisser et relancer : coordinateur, rapprocheur.
 
 Détail : `diagnostic.md`, `capacites.md`, `taches.md`, `structure-cible.md`, `scoring.md`.

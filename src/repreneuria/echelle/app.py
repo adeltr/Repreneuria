@@ -8,6 +8,7 @@ import threading
 from collections import OrderedDict
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qsl, quote, urlsplit
@@ -25,16 +26,19 @@ from starlette.types import Message, Receive, Scope, Send
 
 from repreneuria.apres_rachat.revue import app as revue
 from repreneuria.apres_rachat.revue.identite import CLE, IdentitePage
-from repreneuria.avant_rachat.format import k_euros
+from repreneuria.avant_rachat.format import en_monnaie, k_euros
+from repreneuria.avant_rachat.marches import regles
 from repreneuria.avant_rachat.screening import LeviersNonValides
 from repreneuria.coeur.bdd import moteur_entreprise, ouvrir_session
 from repreneuria.coeur.modeles.client import Transport
 from repreneuria.coeur.organisation.tables import Role, Unite
+from repreneuria.coeur.valeur.parametres import Marche
+from repreneuria.donnees.canada.comptes import modele
 from repreneuria.echelle import limites
 from repreneuria.echelle.acces.comptes import Comptes, Connecte
 from repreneuria.echelle.acces.droits import DROITS, PAGES
 from repreneuria.echelle.auth.oidc import ConnexionRefusee, ServiceIdentite
-from repreneuria.echelle.screening import Evaluer
+from repreneuria.echelle.screening import DemandeCanada, Evaluer, EvaluerCanada
 from repreneuria.echelle.suppression import supprimer_entreprise
 from repreneuria.echelle.tables import Rapport
 from repreneuria.execution.moteur.connecteurs import Connecteur
@@ -61,6 +65,7 @@ class Reglages:
     identite: ServiceIdentite
     adresse: str  # adresse publique, par exemple https://app.exemple.fr
     evaluer: Evaluer
+    evaluer_canada: EvaluerCanada | None = None
     racines: Sequence[Path] = ()  # dossiers de fichiers à effacer avec une entreprise
     connecteurs: Callable[[UUID], Mapping[str, Connecteur]] = lambda _: {}
     transport: Transport | None = None
@@ -261,6 +266,8 @@ def creer_application(r: Reglages) -> FastAPI:
             connecte=c,
             entreprises=r.comptes.entreprises(c),
             peut_evaluer="evaluer" in droits,
+            canada=r.evaluer_canada is not None,
+            modele_comptes=modele((date.today().year - 1, date.today().year - 2)),
             peut_administrer="administrer" in droits,
         )
 
@@ -309,15 +316,33 @@ def creer_application(r: Reglages) -> FastAPI:
         def traiter() -> Response:
             c = connecte(requete)
             exiger(c, "evaluer")
-            siren = donnees.get("siren", "").replace(" ", "")
             valide_par = c.nom if donnees.get("leviers") == "valides" else None
+            champs: dict[str, str]
             try:
-                identifiant = r.evaluer(r.moteur, c.organisation_id, siren, valide_par)
+                if donnees.get("marche") == "canada":
+                    if r.evaluer_canada is None:
+                        raise LookupError("Le marché canadien n'est pas ouvert ici")
+                    noms = ("nom", "scian", "province", "comptes")
+                    champs = {"marche": "canada", **{n: donnees.get(n, "").strip() for n in noms}}
+                    demande = DemandeCanada(
+                        nom=champs["nom"],
+                        scian=champs["scian"] or None,
+                        province=champs["province"] or None,
+                        comptes=champs["comptes"],
+                    )
+                    identifiant = r.evaluer_canada(r.moteur, c.organisation_id, demande, valide_par)
+                else:
+                    champs = {"siren": donnees.get("siren", "").replace(" ", "")}
+                    identifiant = r.evaluer(
+                        r.moteur, c.organisation_id, champs["siren"], valide_par
+                    )
             except LeviersNonValides as erreur:
                 # Rien n'est simulé avant qu'un humain ait relu les leviers.
-                return page(
-                    requete, "leviers.html", connecte=c, siren=siren, leviers=erreur.leviers
-                )
+                marche: Marche = "canada" if "marche" in champs else "france"
+                with en_monnaie(regles(marche).monnaie):
+                    return page(
+                        requete, "leviers.html", connecte=c, champs=champs, leviers=erreur.leviers
+                    )
             r.comptes.choisir(requete.cookies[r.cookie], c, identifiant)
             return suite("/rapports", "Rapport prêt")
 

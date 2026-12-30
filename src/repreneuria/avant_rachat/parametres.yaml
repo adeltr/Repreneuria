@@ -20,7 +20,7 @@ part_exposee: {bas: 0.25, central: 0.15, haut: 0.05}
 perte_maximale_sur_ebitda: 0.40
 
 # Hypothèses financières par défaut, à poser par l'analyste
-# Entrée des LBO de moins de 50 M€ : 6,2x (France Invest / EY, 65 opérations, 2019-2024)
+# Multiple et impôt valent pour la France ; `marches.yaml` les pose pour chaque marché
 multiple: 6.0
 # En dessous de cette marge d'EBITDA, un multiple ne dit plus rien de la valeur
 marge_minimale: 0.02

@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
@@ -11,6 +12,9 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from sqlalchemy import Engine, select, text
 from sqlalchemy.orm import Session
 
+from repreneuria.avant_rachat import intelligence
+from repreneuria.coeur.organisation.tables import Entreprise
+from repreneuria.donnees.externe.client import ErreurSource
 from repreneuria.echelle.tables import SessionWeb
 from tests.echelle.outils import CLE, FauxService, connecter, navigateur, organisation, reglages
 
@@ -142,3 +146,42 @@ def test_requete_d_un_autre_site(banc: tuple[Any, FauxService, Any, str]) -> Non
     connecter(page, faux, courriel)
     for entetes in ({"origin": "https://pirate.exemple"}, {"origin": "null"}):
         assert page.post("/screening", data={"siren": "1"}, headers=entetes).status_code == 403
+
+
+def test_cible_canadienne_depuis_le_web(
+    banc: Any, moteur: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Leviers relus d'abord, dollars partout, et la cible rangée comme canadienne."""
+
+    def panne(*_: Any, **__: Any) -> Any:
+        raise ErreurSource("source coupée pour le test")
+
+    monkeypatch.setattr(intelligence.contrats, "lire_contrats", panne)
+    monkeypatch.setattr(intelligence.canadienne, "activite", panne)
+    monkeypatch.setattr(intelligence.canadienne, "taux_directeur", panne)
+    page, faux, _, courriel = banc
+    connecter(page, faux, courriel)
+    exemple = Path(__file__).parents[2] / "donnees_test/canada/comptes-exemple.csv"
+    champs = {
+        "marche": "canada",
+        "nom": "Outils <b>Fictifs</b>",
+        "scian": "418",
+        "province": "QC",
+        "comptes": exemple.read_text("utf-8"),
+    }
+    assert "Évaluer une cible au Canada" in page.get("/entreprises").text
+    avant = page.post("/screening", data=champs)
+    assert avant.status_code == 200
+    assert "k$ CA" in avant.text
+    assert "<b>Fictifs" not in avant.text
+    with Session(moteur) as s:
+        assert not s.scalars(select(Entreprise).where(Entreprise.nom == champs["nom"])).first()
+    assert page.post("/screening", data={**champs, "leviers": "valides"}).status_code == 303
+    rapport = page.get("/rapports").text
+    assert "Marché canadien" in rapport
+    assert "€" not in rapport
+    with Session(moteur) as s:
+        e = s.scalars(select(Entreprise).where(Entreprise.nom == champs["nom"])).one()
+        assert (e.marche, e.siren) == ("canada", None)
+    faux_comptes = page.post("/screening", data={**champs, "comptes": "Poste;2025\nVentes;1"})
+    assert faux_comptes.status_code == 400

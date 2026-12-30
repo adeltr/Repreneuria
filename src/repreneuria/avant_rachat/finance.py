@@ -171,7 +171,7 @@ def _alertes(exercices: Sequence[Exercice], source: str, lu_le: date, mois: int)
 
     age = (lu_le - dernier.cloture).days / 30.4
     if age > mois:
-        ajouter("Derniers comptes publics anciens, âge en mois", round(age), "nombre")
+        ajouter("Derniers comptes anciens, âge en mois", round(age), "nombre")
     if dernier.ebitda <= 0:
         ajouter("EBITDA négatif", dernier.ebitda, "euros")
     if dernier.capitaux_propres is not None and dernier.capitaux_propres < 0:
@@ -231,7 +231,7 @@ def analyser(
         *(
             Retraitement(libelle=libelle, montant=None, justification=raison, etat="a_confirmer")
             for libelle, raison in (
-                ("Rémunération du dirigeant", "Absente des comptes publics"),
+                ("Rémunération du dirigeant", "À demander au cédant"),
                 ("Loyers versés à une société du dirigeant", "Lire les baux"),
                 ("Charges personnelles passées dans l'entreprise", "Lire le grand livre"),
                 ("Crédit-bail et locations de longue durée", "Lire l'annexe et les contrats"),
@@ -249,7 +249,7 @@ def analyser(
 
 
 def ebitda_normatif(montant: float, comptes: Sequence[ComptesAnnuels]) -> Retraitement:
-    """Remplace l'EBITDA publié par celui d'une année normale, posé par l'analyste."""
+    """Remplace l'EBITDA des comptes par celui d'une année normale, posé par l'analyste."""
     publie = lire_exercice(max(comptes, key=lambda c: c.cloture)).ebitda
     return Retraitement(
         libelle="Passage à l'EBITDA normatif",

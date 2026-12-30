@@ -7,6 +7,8 @@ from datetime import date
 from repreneuria.avant_rachat.constats import Constat, Unite
 from repreneuria.avant_rachat.finance import AnalyseFinanciere
 from repreneuria.coeur.domaine.modeles import Modele
+from repreneuria.donnees.canada import conjoncture as canadienne
+from repreneuria.donnees.canada import contrats
 from repreneuria.donnees.externe.client import ClientExterne, ErreurSource
 from repreneuria.donnees.reel import cessions, entreprises, marches_publics, ratios
 from repreneuria.donnees.reel import conjoncture as sectorielle
@@ -254,6 +256,64 @@ def _ou_a_confirmer(quoi: str, lire: Callable[[], list[Constat]]) -> list[Consta
                 source=f"non lu : {erreur}",
             )
         ]
+
+
+def etudier_canada(client: ClientExterne, nom: str, scian: str | None, lu_le: date) -> Intelligence:
+    """Sources publiques canadiennes. Ni pairs ni situation légale : voir `sources-canada.md`."""
+
+    def constat(libelle: str, valeur: float, unite: Unite, source: str) -> Constat:
+        return Constat(
+            libelle=libelle, valeur=valeur, unite=unite, etat="calcule", source=source, jour=lu_le
+        )
+
+    def federaux() -> list[Constat]:
+        c = contrats.lire_contrats(client, nom, date(lu_le.year - 3, lu_le.month, 1))
+        limite = "" if c.complet else " (au moins)"
+        titre = f"Contrats fédéraux trouvés à ce nom en 3 ans{limite}"
+        return [
+            constat(titre, c.nombre, "nombre", contrats.SOURCE),
+            *(
+                [constat("Leur montant total", c.total, "euros", contrats.SOURCE)]
+                if c.nombre
+                else []
+            ),
+        ]
+
+    def secteur() -> list[Constat]:
+        if scian is None:
+            return []
+        serie = canadienne.activite(client, scian)
+        if (evolution := serie.evolution_annuelle) is None:
+            return []
+        titre = f"{serie.libelle} sur un an (code {serie.code}, {serie.dernier_mois})"
+        return [constat(titre, evolution, "taux", canadienne.SOURCE)]
+
+    def directeur() -> list[Constat]:
+        jour, valeur = canadienne.taux_directeur(client)
+        return [constat(f"Taux directeur au {jour}", valeur, "taux", canadienne.SOURCE_TAUX)]
+
+    manque = (
+        ("Procédures d'insolvabilité", "non regardé : registre fédéral payant"),
+        ("Contrats provinciaux et municipaux", "non regardé : aucune source branchée"),
+        ("Offres d'emploi", "non regardé : l'employeur n'est pas nommé dans les données"),
+        ("Actualité", "non regardé : aucune source retenue"),
+    )
+    return Intelligence(
+        situation=(),
+        marche_local=(),
+        signaux=(
+            *_ou_a_confirmer("Contrats fédéraux", federaux),
+            *(
+                Constat(libelle=q, valeur=None, unite="texte", etat="a_confirmer", source=s)
+                for q, s in manque
+            ),
+        ),
+        conjoncture=(
+            *_ou_a_confirmer("Activité du secteur", secteur),
+            *_ou_a_confirmer("Taux directeur", directeur),
+        ),
+        pairs=None,
+    )
 
 
 def signaux_non_couverts() -> list[Constat]:

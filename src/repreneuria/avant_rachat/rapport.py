@@ -4,7 +4,8 @@ from collections.abc import Iterable, Sequence
 
 from repreneuria.avant_rachat import dependance, moats
 from repreneuria.avant_rachat.constats import Constat, Etat, Unite
-from repreneuria.avant_rachat.format import fois, k_euros, nombres_inconnus, taux
+from repreneuria.avant_rachat.format import en_monnaie, fois, k_euros, nombres_inconnus, taux
+from repreneuria.avant_rachat.marches import regles
 from repreneuria.avant_rachat.screening import Screening
 from repreneuria.coeur.domaine.modeles import Modele, TexteNonVide
 from repreneuria.coeur.modeles.client import ClientModele, ErreurModele
@@ -97,7 +98,13 @@ def _finance(s: Screening) -> list[str]:
 def _marche(s: Screening) -> list[str]:
     lignes = ["## 4. Marché, pairs et signaux externes", ""]
     pairs = s.intelligence.pairs
-    if pairs is None:
+    if s.cible.marche == "canada":
+        lignes += [
+            "**Pairs.** Aucun : au Canada, les sociétés non cotées ne publient pas leurs comptes. "
+            "Le multiple d'entrée est un repère nord-américain, à confirmer avec un évaluateur.",
+            "",
+        ]
+    elif pairs is None:
         lignes += ["**Pairs.** Pas assez d'entreprises comparables aux chiffres publics.", ""]
     else:
         taille = (
@@ -132,8 +139,14 @@ def _marche(s: Screening) -> list[str]:
         )
     return [
         *lignes,
-        *_constats("Situation légale", s.intelligence.situation),
-        *_constats("Marché local", s.intelligence.marche_local),
+        *(
+            ["**Situation légale et marché local.** Non regardés : aucune source branchée.", ""]
+            if s.cible.marche == "canada"
+            else [
+                *_constats("Situation légale", s.intelligence.situation),
+                *_constats("Marché local", s.intelligence.marche_local),
+            ]
+        ),
         *_constats("Signaux d'activité", s.intelligence.signaux),
         *_constats("Conjoncture", s.intelligence.conjoncture),
     ]
@@ -144,7 +157,7 @@ def _moats_et_dependance(s: Screening) -> list[str]:
     return [
         "## 5. MOATs",
         "",
-        "Notes de 0 à 3. Les comptes publics ne justifient jamais 3.",
+        "Notes de 0 à 3. Les comptes seuls ne justifient jamais 3.",
         "",
         *_tableau(
             ("MOAT", "Note", "État", "Faits"),
@@ -232,7 +245,7 @@ def _moic(s: Screening) -> list[str]:
         f"Hypothèses de l'analyste : entrée à {fois(h.multiple_entree)} l'EBITDA, sortie à "
         f"{fois(h.multiple_sortie)}, dette de {k_euros(h.dette)} à {taux(h.taux_interet)}, "
         f"détention de {h.duree} ans. Prix des titres : {k_euros(m.prix_des_titres)}, dette nette "
-        f"publiée déduite. Fonds propres investis : {k_euros(m.fonds_propres)}. "
+        f"des comptes déduite. Fonds propres investis : {k_euros(m.fonds_propres)}. "
         f"Flux annuel estimé : {k_euros(m.flux_annuel)}.",
         "",
         "**D'où vient le MOIC central**",
@@ -248,7 +261,14 @@ def _moic(s: Screening) -> list[str]:
 
 
 def rendre(s: Screening) -> str:
+    with en_monnaie(regles(s.cible.marche).monnaie):
+        return _rendre(s)
+
+
+def _rendre(s: Screening) -> str:
     identite = f"SIREN {s.cible.siren}" if s.cible.siren else "Entreprise fictive"
+    if s.cible.marche == "canada":
+        identite = "Marché canadien, montants en dollars canadiens"
     lignes = [
         f"# Screening — {s.cible.nom}",
         "",
@@ -280,6 +300,11 @@ class SyntheseRedigee(Modele):
 
 def rediger_synthese(client: ClientModele, s: Screening) -> Screening:
     """Le modèle rédige ; un seul nombre absent des données fait rejeter son texte."""
+    with en_monnaie(regles(s.cible.marche).monnaie):
+        return _rediger(client, s)
+
+
+def _rediger(client: ClientModele, s: Screening) -> Screening:
     reponse = client.appel_type(
         SyntheseRedigee,
         "Rédige en français une synthèse de 5 phrases au plus pour un repreneur. Recopie les "

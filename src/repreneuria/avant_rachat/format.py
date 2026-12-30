@@ -2,13 +2,27 @@
 
 import re
 from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import Any
 
-_NOMBRE = re.compile(r"-?\d(?:[\d\u202f]*\d)?(?:,\d+)?(?:\s?(?:k€|%|x|jours))?")
+_NOMBRE = re.compile(r"-?\d(?:[\d\u202f]*\d)?(?:,\d+)?(?:\s?(?:k€|k\$ CA|%|x|jours))?")
+_monnaie: ContextVar[str] = ContextVar("monnaie", default="€")
+
+
+@contextmanager
+def en_monnaie(symbole: str) -> Iterator[None]:
+    """Écrit les montants dans la monnaie des comptes. Rien n'est jamais converti."""
+    jeton = _monnaie.set(symbole)
+    try:
+        yield
+    finally:
+        _monnaie.reset(jeton)
 
 
 def k_euros(valeur: float) -> str:
-    return f"{valeur / 1000:,.0f}".replace(",", "\u202f").replace("-0", "0") + " k€"
+    """Milliers, dans la monnaie du marché en cours : euros par défaut."""
+    return f"{valeur / 1000:,.0f}".replace(",", "\u202f").replace("-0", "0") + f" k{_monnaie.get()}"
 
 
 def taux(valeur: float, decimales: int = 1) -> str:

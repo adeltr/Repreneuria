@@ -50,6 +50,7 @@ class LigneTache(Modele):
     etp_liberes: float  # scénario central, avant supervision
     valeur: dict[NomScenario, float]  # nulle sans confirmation
     priorite: float | None
+    evolution: str | None = None  # travail qui disparaît en partie sans agent, et pourquoi
 
 
 class SopCandidate(Modele):
@@ -118,7 +119,12 @@ def lignes(
         role = vue.role(vues.role_id) if vues else None
         if vues is None or role is None or v.mode is None or v.note is None:
             continue
-        libere = parametres.part_liberee[v.mode]["central"] * vues.part * role.effectif
+        libere = (
+            parametres.part_liberee[v.mode]["central"]
+            * vues.part
+            * role.effectif
+            * v.part_restante("central")
+        )
         resultat.append(
             LigneTache(
                 id=v.tache.id,
@@ -139,9 +145,21 @@ def lignes(
                 etp_liberes=libere,
                 valeur={s: _comptable(v, s) for s in SCENARIOS},
                 priorite=v.priorite(),
+                evolution=_evolution(v),
             )
         )
     return sorted(resultat, key=lambda x: (-(x.priorite or 0), -x.etp_liberes, x.libelle))
+
+
+def _evolution(v: ValeurTache) -> str | None:
+    if v.evolution is None:
+        return None
+    return (
+        f"{v.evolution.libelle} : {taux(1 - v.part_restante('central'), 0)} de « "
+        f"{v.tache.libelle} » disparaîtrait sans agent et n'est pas compté (hypothèse, "
+        f"de {taux(1 - v.part_restante('haut'), 0)} à {taux(1 - v.part_restante('bas'), 0)}). "
+        f"{v.evolution.base}"
+    )
 
 
 def _comptable(v: ValeurTache, scenario: NomScenario) -> float:
@@ -253,6 +271,7 @@ def comparer_moic(
         "Le gain par tâche suppose qu'un agent libère de 60 à 85 % du temps d'une tâche "
         "automatisée et de 20 à 40 % d'une tâche assistée. Ces parts ne sont mesurées sur aucun "
         "cas réel : tant qu'elles ne le sont pas, retenir la deuxième ligne pour décider.",
+        *(f"{texte}." for v in valorisation.taches if (texte := _evolution(v))),
     ]
     return ComparaisonMoic(
         avant=moic(avant_dep, None),

@@ -2,6 +2,7 @@
 
 from collections.abc import Mapping, Sequence
 from datetime import date
+from typing import Any
 from uuid import NAMESPACE_URL, uuid5
 
 from repreneuria.avant_rachat import dependance as dep
@@ -9,12 +10,13 @@ from repreneuria.avant_rachat import finance as fin
 from repreneuria.avant_rachat import intelligence as ext
 from repreneuria.avant_rachat import moats, potentiel, simulation
 from repreneuria.avant_rachat.constats import Constat, Etat, Question, Unite
-from repreneuria.avant_rachat.format import fois, k_euros, taux
-from repreneuria.avant_rachat.parametres import ParametresScreening, parametres_screening
+from repreneuria.avant_rachat.format import en_monnaie, fois, k_euros, taux
+from repreneuria.avant_rachat.marches import parametres_du_marche, regles
+from repreneuria.avant_rachat.parametres import ParametresScreening
 from repreneuria.coeur.domaine.modeles import Levier, Modele, TexteNonVide
 from repreneuria.coeur.organisation.depot import Depot
 from repreneuria.coeur.organisation.tables import Compte, MetriqueEntree
-from repreneuria.coeur.valeur.parametres import SCENARIOS, NomScenario, parametres_de_depart
+from repreneuria.coeur.valeur.parametres import SCENARIOS, Marche, NomScenario, parametres_de_depart
 from repreneuria.donnees.externe.client import ClientExterne
 from repreneuria.donnees.reel import comptes as source_comptes
 from repreneuria.donnees.reel.comptes import ComptesAnnuels
@@ -24,7 +26,7 @@ LIMITES = (
     "Le potentiel IA est une hypothèse. Il n'a été validé sur aucun cas réel.",
     "Les leviers sur une même métrique s'ajoutent, sans interaction entre eux.",
     "Les investissements sont supposés égaux aux amortissements de l'exercice.",
-    "La trésorerie publiée est celle du jour de clôture : elle varie dans l'année.",
+    "La trésorerie des comptes est celle du jour de clôture : elle varie dans l'année.",
 )
 
 
@@ -46,7 +48,8 @@ class Cible(Modele):
     nom: TexteNonVide
     siren: str | None
     secteur: str
-    code_naf: str | None
+    code_naf: str | None  # code SCIAN au Canada
+    marche: Marche = "france"
 
 
 class LigneChiffres(Modele):
@@ -76,9 +79,10 @@ class Screening(Modele):
     limites: tuple[str, ...] = LIMITES
 
 
-def secteur_du_naf(code_naf: str | None) -> str:
+def secteur_du_naf(code_naf: str | None, marche: Marche = "france") -> str:
     """Commerce de gros : distribution. Tout le reste : générique, faute d'extension."""
-    return "distribution" if (code_naf or "").startswith("46") else "generic"
+    gros = "46" if marche == "france" else "41"
+    return "distribution" if (code_naf or "").startswith(gros) else "generic"
 
 
 def _chiffres_cles(finance: fin.AnalyseFinanciere) -> list[LigneChiffres]:
@@ -95,7 +99,7 @@ def _chiffres_cles(finance: fin.AnalyseFinanciere) -> list[LigneChiffres]:
         ligne("Marge brute", "euros", [x.marge_brute for x in e]),
         ligne("Taux de marge brute", "taux", [x.taux_marge_brute for x in e]),
         ligne("Valeur ajoutée", "euros", [x.valeur_ajoutee for x in e]),
-        ligne("EBITDA publié", "euros", [x.ebitda for x in e]),
+        ligne("EBITDA des comptes", "euros", [x.ebitda for x in e]),
         ligne("Taux d'EBITDA", "taux", [x.taux_ebitda for x in e]),
         ligne("Résultat net", "euros", [x.resultat_net for x in e]),
         ligne("Masse salariale chargée", "euros", [x.personnel for x in e]),
@@ -108,7 +112,7 @@ def _chiffres_cles(finance: fin.AnalyseFinanciere) -> list[LigneChiffres]:
         ligne("Dette nette", "euros", [x.dette_nette for x in e]),
         ligne("Dette nette sur EBITDA", "ratio", [ratio(x.dette_nette, x.ebitda) for x in e]),
         ligne("Besoin en fonds de roulement", "euros", [x.bfr for x in e]),
-        ligne("Délai clients, TVA comprise", "jours", [x.dso for x in e]),
+        ligne("Délai clients, taxes comprises", "jours", [x.dso for x in e]),
         ligne("Rotation des stocks", "jours", [x.dio for x in e]),
         ligne("Fournisseurs sur achats consommés", "jours", [x.dpo for x in e]),
     ]
@@ -196,7 +200,7 @@ def _verdict(
         return [
             f"MOIC non calculable. {impossible}.",
             "Un expert partirait de l'actif net et d'un EBITDA normatif, celui d'une année normale"
-            + (f". Capitaux propres publiés : {k_euros(capitaux)}." if capitaux else "."),
+            + (f". Capitaux propres des comptes : {k_euros(capitaux)}." if capitaux else "."),
             "Relancer avec --ebitda-normatif pour simuler ce cas. Le reste est valable.",
         ]
     central = moic.moic["central"]
@@ -212,7 +216,13 @@ def _verdict(
     ]
 
 
-def evaluer(
+def evaluer(cible: Cible, *arguments: Any, **options: Any) -> Screening:
+    """Voir `_evaluer`. Les montants s'écrivent dans la monnaie du marché."""
+    with en_monnaie(regles(cible.marche).monnaie):
+        return _evaluer(cible, *arguments, **options)
+
+
+def _evaluer(
     cible: Cible,
     comptes: Sequence[ComptesAnnuels],
     source: str,
@@ -230,11 +240,13 @@ def evaluer(
     p: ParametresScreening | None = None,
 ) -> Screening:
     """`ajustements` remplace des hypothèses : multiple_entree, multiple_sortie, dette, duree."""
-    p = p or parametres_screening()
+    p = p or parametres_du_marche(cible.marche)
     parametres = parametres_de_depart()
     finance = fin.analyser(comptes, source, lu_le, p.anciennete_maximale_mois, retraitements)
     if intelligence is not None:
         pass
+    elif client is not None and cible.marche == "canada":
+        intelligence = ext.etudier_canada(client, cible.nom, cible.code_naf, lu_le)
     elif client is not None and fiche is not None:
         intelligence = ext.etudier(client, fiche, finance, lu_le, p.pairs_minimum)
     elif client is not None and cible.code_naf:
@@ -312,7 +324,8 @@ def evaluer(
 
 def enregistrer(depot: Depot, screening: Screening, comptes: Sequence[ComptesAnnuels]) -> None:
     """Garde comptes, entrées du gabarit et MOATs en base, tous au statut `propose`."""
-    source = f"systeme:{source_comptes.SOURCE}"
+    propre = screening.cible.marche == "canada"
+    source = "document:etats_financiers" if propre else f"systeme:{source_comptes.SOURCE}"
     # Deux clôtures dans la même année : seule la plus récente est gardée.
     par_annee = {c.cloture.year: c for c in sorted(comptes, key=lambda c: c.cloture)}
     for annee, annuel in par_annee.items():

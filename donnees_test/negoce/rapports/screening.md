@@ -31,7 +31,7 @@ Source : balance de l'entreprise de test.
 | Marge brute | 12 641 k€ | 12 778 k€ | 12 494 k€ | calculé |
 | Taux de marge brute | 27,7 % | 28,4 % | 28,3 % | calculé |
 | Valeur ajoutée | 7 690 k€ | 8 091 k€ | 7 618 k€ | calculé |
-| EBITDA publié | 1 549 k€ | 2 269 k€ | 1 950 k€ | calculé |
+| EBITDA des comptes | 1 549 k€ | 2 269 k€ | 1 950 k€ | calculé |
 | Taux d'EBITDA | 3,4 % | 5,0 % | 4,4 % | calculé |
 | Résultat net | — | — | — | calculé |
 | Masse salariale chargée | 5 748 k€ | 5 455 k€ | 5 266 k€ | calculé |
@@ -40,7 +40,7 @@ Source : balance de l'entreprise de test.
 | Dette nette | 1 023 k€ | 2 860 k€ | 1 040 k€ | calculé |
 | Dette nette sur EBITDA | 0,66x | 1,26x | 0,53x | calculé |
 | Besoin en fonds de roulement | 7 659 k€ | 8 442 k€ | 7 576 k€ | calculé |
-| Délai clients, TVA comprise | 92 jours | 95 jours | 86 jours | calculé |
+| Délai clients, taxes comprises | 92 jours | 95 jours | 86 jours | calculé |
 | Rotation des stocks | 29 jours | 32 jours | 32 jours | calculé |
 | Fournisseurs sur achats consommés | 72 jours | 70 jours | 65 jours | calculé |
 
@@ -51,7 +51,7 @@ EBITDA retenu : **1 549 k€**.
 | Retraitement | Montant | État | Justification |
 |---|---|---|---|
 | Produits et charges exceptionnels | 0 k€ | calculé | Déjà hors de l'EBITDA, qui s'arrête à l'exploitation. Résultat exceptionnel de l'exercice : 0 k€ |
-| Rémunération du dirigeant | — | à confirmer | Absente des comptes publics |
+| Rémunération du dirigeant | — | à confirmer | À demander au cédant |
 | Loyers versés à une société du dirigeant | — | à confirmer | Lire les baux |
 | Charges personnelles passées dans l'entreprise | — | à confirmer | Lire le grand livre |
 | Crédit-bail et locations de longue durée | — | à confirmer | Lire l'annexe et les contrats |
@@ -81,7 +81,7 @@ EBITDA retenu : **1 549 k€**.
 
 ## 5. MOATs
 
-Notes de 0 à 3. Les comptes publics ne justifient jamais 3.
+Notes de 0 à 3. Les comptes seuls ne justifient jamais 3.
 
 | MOAT | Note | État | Faits |
 |---|---|---|---|
@@ -141,7 +141,7 @@ Calculé par le moteur de scénarios. Leviers validés pour simulation par essai
 | EBITDA à la sortie | 1 008 k€ | 1 442 k€ | 2 178 k€ |
 | Croissance annuelle | -1,7 % | 0,3 % | 2,3 % |
 
-Hypothèses de l'analyste : entrée à 6,00x l'EBITDA, sortie à 6,00x, dette de 3 872 k€ à 5,0 %, détention de 5 ans. Prix des titres : 8 271 k€, dette nette publiée déduite. Fonds propres investis : 5 422 k€. Flux annuel estimé : 928 k€.
+Hypothèses de l'analyste : entrée à 6,00x l'EBITDA, sortie à 6,00x, dette de 3 872 k€ à 5,0 %, détention de 5 ans. Prix des titres : 8 271 k€, dette nette des comptes déduite. Fonds propres investis : 5 422 k€. Flux annuel estimé : 928 k€.
 
 **D'où vient le MOIC central**
 
@@ -192,4 +192,4 @@ Hypothèses de l'analyste : entrée à 6,00x l'EBITDA, sortie à 6,00x, dette de
 - Le potentiel IA est une hypothèse. Il n'a été validé sur aucun cas réel.
 - Les leviers sur une même métrique s'ajoutent, sans interaction entre eux.
 - Les investissements sont supposés égaux aux amortissements de l'exercice.
-- La trésorerie publiée est celle du jour de clôture : elle varie dans l'année.
+- La trésorerie des comptes est celle du jour de clôture : elle varie dans l'année.

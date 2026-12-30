@@ -6,6 +6,7 @@ Elles se lancent sur le serveur, avec le compte propriétaire de la base (`DATAB
 
 import os
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Annotated
 from uuid import UUID
 
@@ -19,11 +20,14 @@ from repreneuria.coeur.organisation.tables import Entreprise, Organisation
 from repreneuria.echelle.acces.comptes import Comptes
 from repreneuria.echelle.app import Reglages, creer_application
 from repreneuria.echelle.auth.oidc import ServiceIdentite
-from repreneuria.echelle.screening import evaluer_cible
+from repreneuria.echelle.exemple import joindre_rapports, preparer_exemple
+from repreneuria.echelle.screening import evaluer_au_canada, evaluer_cible
 from repreneuria.erreurs_cli import erreurs_lisibles
 
 app = typer.Typer(no_args_is_help=True, help="Plusieurs clients : comptes, serveur, limites.")
 UTILISATEUR_WEB = "repreneuria_web"
+NEGOCE = Path("donnees_test/negoce")
+SIREN_EXEMPLE = "000000000"
 FICHIERS = Path(os.environ.get("DOSSIER_FICHIERS", "."))
 
 
@@ -72,11 +76,16 @@ def creer_organisation(
     nom: str,
     proprietaire: Annotated[str, typer.Option(help="Nom du premier propriétaire.")],
     courriel: Annotated[str, typer.Option(help="Son courriel, vérifié à la connexion.")],
+    si_absente: Annotated[bool, typer.Option(help="Ne rien faire si elle existe.")] = False,
 ) -> None:
     """Crée un client et invite son premier propriétaire."""
     with erreurs_lisibles():
         moteur = bdd.creer_moteur()
         with bdd.ouvrir_session(moteur) as s:
+            connue = select(Organisation.id).where(Organisation.nom == nom)
+            if si_absente and s.scalars(connue).first():
+                typer.echo("Organisation déjà créée")
+                return
             o = Organisation(nom=nom)
             s.add(o)
             s.flush()
@@ -125,6 +134,28 @@ def rattacher(entreprise: UUID, organisation: str) -> None:
     typer.echo("Entreprise rattachée")
 
 
+@app.command("exemple")
+def exemple(organisation: str) -> None:
+    """Ajoute l'entreprise simulée à une organisation, pour visiter l'application."""
+    with erreurs_lisibles():
+        moteur = bdd.creer_moteur()
+        # Le parcours enregistre au fil de l'eau : la session reste ouverte jusqu'au bout.
+        with Session(moteur) as s, TemporaryDirectory() as sortie:
+            o = _organisation(s, organisation)
+            deja = s.scalars(
+                select(Entreprise.id).where(
+                    Entreprise.organisation_id == o.id, Entreprise.siren == SIREN_EXEMPLE
+                )
+            ).first()
+            if deja is None:
+                identifiant = preparer_exemple(s, NEGOCE, Path(sortie))
+                joindre_rapports(s, identifiant, NEGOCE)
+                s.get_one(Entreprise, identifiant).organisation_id = o.id
+                s.commit()
+        moteur.dispose()
+    typer.echo("Entreprise simulée prête" if deja is None else "Entreprise simulée déjà présente")
+
+
 def reglages() -> Reglages:
     adresse = _variable("ADRESSE_PUBLIQUE").rstrip("/")
     if not adresse.startswith(("https://", "http://localhost")):
@@ -140,6 +171,7 @@ def reglages() -> Reglages:
         ),
         adresse=adresse,
         evaluer=evaluer_cible(FICHIERS / "cache/externe"),
+        evaluer_canada=evaluer_au_canada(FICHIERS / "cache/externe"),
         racines=[FICHIERS / "pilotes", FICHIERS / "dossiers"],
     )
 

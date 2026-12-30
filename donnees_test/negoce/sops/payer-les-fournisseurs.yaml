@@ -86,15 +86,15 @@ volumes:
   executions_an: 11000
   origine: Fréquences validées dans l'ontologie, contrôlées par les exports
   cout_modeles_an_eur: 1100
-  temps_libere_an_h: 2784
+  temps_libere_an_h: 1688
   validation_an_h: 73
 valeur_prevue:
   taches:
-  - tache:saisir-les-factures-fournisseurs
   - tache:rapprocher-factures-et-receptions
+  - tache:saisir-les-factures-fournisseurs
   gain_net_an_eur:
-    bas: 30352
-    central: 40611
-    haut: 50431
+    bas: 14856
+    central: 24568
+    haut: 39070
   leviers_du_moteur:
   - taches:Payer les fournisseurs:OPEX:valide

@@ -53,7 +53,7 @@ class Sensibilite(Modele):
 class ResultatMoic(Modele):
     hypotheses: HypothesesAnalyste
     flux_annuel: float
-    prix_des_titres: float  # valeur d'entreprise moins la dette nette publiée
+    prix_des_titres: float  # valeur d'entreprise moins la dette nette des comptes
     fonds_propres: float
     ebitda_sortie: dict[NomScenario, float]
     moic: dict[NomScenario, float]
@@ -119,7 +119,7 @@ def preparer_leviers(
                 "confiance": 0.3,
                 "base_confiance": (
                     f"Profil de secteur « {potentiel.profil} » appliqué à la masse salariale "
-                    f"publiée ; aucune tâche observée. Montée en charge : {facteur:.0%}."
+                    f"des comptes ; aucune tâche observée. Montée en charge : {facteur:.0%}."
                 ),
             }
         ),

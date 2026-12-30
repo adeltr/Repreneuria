@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 from repreneuria.coeur.organisation.tables import Entreprise, Organisation
 from repreneuria.echelle.app import Reglages, creer_application
 from repreneuria.echelle.auth.oidc import ServiceIdentite
+from repreneuria.echelle.screening import evaluer_au_canada
 
 EMETTEUR = "https://identite.exemple/realms/essai"
 ADRESSE = "http://localhost"
@@ -101,7 +102,14 @@ def reglages(moteur: Engine, faux: FauxService, racines: tuple[Path, ...] = ()) 
             s.commit()
             return e.id
 
-    return Reglages(moteur, service(faux), ADRESSE, evaluer, racines)
+    return Reglages(
+        moteur,
+        service(faux),
+        ADRESSE,
+        evaluer,
+        evaluer_au_canada(Path("cache-inexistant")),
+        racines=racines,
+    )
 
 
 def navigateur(r: Reglages) -> TestClient:

@@ -31,6 +31,19 @@ taux_capture:
   reaffectation_vente: {bas: 0.30, central: 0.30, haut: 0.30}
   confort: {bas: 0, central: 0, haut: 0}
 
+# Travail qui disparaît sans nos agents : il ne peut pas être compté dans leur gain.
+# Hypothèse, sans mesure. Le scénario bas est le moins favorable aux agents.
+# Restent à saisir : fournisseurs étrangers, reçus, et le choix du compte et du service.
+evolutions:
+  - code: facture_electronique
+    libelle: Facture électronique
+    marche: france
+    motif: "^(saisir|enregistrer|scanner|numeriser)\\b.*\\bfactures?\\b.*\\b(fournisseurs?|achats?)\\b"
+    part_sans_agent: {bas: 0.90, central: 0.70, haut: 0.40}
+    base: >-
+      Réception obligatoire depuis le 1er septembre 2026, émission par les PME au
+      1er septembre 2027 : les données arrivent déjà structurées dans le logiciel
+
 # Euros par exécution, si la tâche n'indique rien. Le scénario bas prend le coût le plus élevé.
 cout_modele_execution: {bas: 0.10, central: 0.05, haut: 0.02}
 

@@ -1,0 +1,25 @@
+processus: Encaisser et relancer
+procedure_ecrite: false
+executions_an: 17000.0
+etapes:
+- id: lettrer-les-reglements
+  type: humain
+  tache: Lettrer les règlements
+  role: Comptable clients
+  outils:
+  - Messagerie
+  fois_par_an: 17000.0
+  minutes: 7.6
+  place: flux
+- id: relancer-les-impayes
+  type: humain
+  tache: Relancer les impayés
+  role: Comptable clients
+  fois_par_an: 2400.0
+  minutes: 30.0
+  place: exception
+questions:
+- Aucune procédure écrite, l'ordre des étapes est supposé. Est-il juste ?
+- Avec quel outil et quelles données se fait « Relancer les impayés » ?
+- 'Personne n''a raconté « Relancer les impayés » en entretien : comment cela se passe-t-il ?'
+- '« Relancer les impayés » ne concerne qu''une partie des dossiers : lesquels, et qui en décide ?'

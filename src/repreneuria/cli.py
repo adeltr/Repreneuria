@@ -26,6 +26,7 @@ from repreneuria.apres_rachat.remplissage import ranger_questionnaire
 from repreneuria.avant_rachat import screening as module_screening
 from repreneuria.avant_rachat.dependance import mesurer_ventes
 from repreneuria.avant_rachat.finance import ebitda_normatif as normatif
+from repreneuria.avant_rachat.marches import parametres_du_marche
 from repreneuria.avant_rachat.rapport import rediger_synthese, rendre
 from repreneuria.coeur import bdd
 from repreneuria.coeur.domaine.modeles import Hypothese, Levier, LevierDeScenario, Scenario
@@ -36,9 +37,11 @@ from repreneuria.coeur.organisation.depot import Depot
 from repreneuria.coeur.organisation.tables import Entreprise, Tache
 from repreneuria.coeur.organisation.valeurs import VoieCapture
 from repreneuria.coeur.organisation.valorisation import donnees_de_valeur, metriques_du_gabarit
-from repreneuria.coeur.valeur.parametres import SCENARIOS, parametres_de_depart
+from repreneuria.coeur.valeur.parametres import SCENARIOS, Marche, parametres_de_depart
 from repreneuria.coeur.valeur.valeur import valoriser
 from repreneuria.coeur.valeur.vers_leviers import leviers_des_taches
+from repreneuria.donnees.canada import comptes as comptes_canada
+from repreneuria.donnees.canada.comptes import lire_etats_financiers
 from repreneuria.donnees.externe.client import ClientExterne
 from repreneuria.donnees.externe.registre import lire_registre
 from repreneuria.donnees.pilote.importation import (
@@ -64,6 +67,7 @@ from repreneuria.donnees.synthetique.profil import lire_profil
 from repreneuria.donnees.systemes.correspondance import TypeExport
 from repreneuria.donnees.systemes.lecture import Lecture
 from repreneuria.erreurs_cli import erreurs_lisibles
+from repreneuria.sops.schema import slug
 
 app = typer.Typer(no_args_is_help=True, help="Reprise de PME et transformation par l'IA.")
 app_bdd = typer.Typer(no_args_is_help=True, help="Base de données.")
@@ -442,6 +446,13 @@ def screening(
     redaction_modele: Annotated[
         bool, typer.Option(help="Fait rédiger la synthèse par le modèle de langage.")
     ] = False,
+    marche: Annotated[Marche, typer.Option(help="Marché de la cible.")] = "france",
+    comptes: Annotated[
+        Path | None, typer.Option(help="Canada : états financiers remis par le cédant (CSV).")
+    ] = None,
+    scian: Annotated[str | None, typer.Option(help="Canada : code d'activité SCIAN.")] = None,
+    province: Annotated[str | None, typer.Option(help="Canada : QC, ON, AB ou BC.")] = None,
+    taux_impot: Annotated[float | None, typer.Option(min=0, max=1, help="Exemple : 0.265")] = None,
     enregistrer: Annotated[
         bool, typer.Option(help="Garde comptes et MOATs en base, à valider.")
     ] = False,
@@ -461,7 +472,19 @@ def screening(
     with erreurs_lisibles():
         client = ClientExterne(lire_registre(), CACHE, confidentiel=confidentiel)
         fiche, mesures = None, None
-        if cible.replace(" ", "").isdigit():
+        if marche == "france" and (comptes or scian or province):
+            raise ValueError("--comptes, --scian et --province vont avec --marche canada")
+        p = parametres_du_marche(marche, province, taux_impot)
+        if marche == "canada":
+            if comptes is None:
+                raise ValueError(
+                    "Au Canada, les comptes ne sont pas publics : les faire remplir "
+                    "(canada modele-comptes) puis les passer avec --comptes"
+                )
+            exercices = lire_etats_financiers(comptes.read_text("utf-8-sig"))
+            source, dossier = comptes_canada.SOURCE, RAPPORTS / f"canada-{slug(cible)}"
+            nom, siren, naf = cible, None, scian
+        elif cible.replace(" ", "").isdigit():
             fiche = lire_fiche(client, cible)
             exercices = lire_comptes(client, fiche.siren)
             source, dossier = "signaux-faibles", RAPPORTS / fiche.siren
@@ -477,8 +500,9 @@ def screening(
             module_screening.Cible(
                 nom=nom,
                 siren=siren,
-                secteur=secteur or module_screening.secteur_du_naf(naf),
+                secteur=secteur or module_screening.secteur_du_naf(naf, marche),
                 code_naf=naf,
+                marche=marche,
             ),
             exercices,
             source,
@@ -489,6 +513,7 @@ def screening(
             fiche=fiche,
             mesures=mesures,
             ajustements=ajustements,
+            p=p,
             retraitements=[normatif(ebitda_normatif, exercices)] if ebitda_normatif else [],
         )
         if redaction_modele:
@@ -501,7 +526,11 @@ def screening(
             moteur = bdd.creer_moteur()
             with bdd.ouvrir_session(moteur) as session:
                 entreprise = Entreprise(
-                    nom=nom, siren=siren, code_naf=naf, secteur=resultat.cible.secteur
+                    nom=nom,
+                    siren=siren,
+                    code_naf=naf,
+                    secteur=resultat.cible.secteur,
+                    marche=marche,
                 )
                 session.add(entreprise)
                 session.flush()

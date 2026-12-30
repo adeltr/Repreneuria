@@ -22,6 +22,7 @@ ORIGINE = {"origin": "http://testserver"}
 NOMS = {
     "traiter-les-commandes",
     "payer-les-fournisseurs",
+    "encaisser-et-relancer",
     "traiter-les-reclamations-et-les-retours",
 }
 

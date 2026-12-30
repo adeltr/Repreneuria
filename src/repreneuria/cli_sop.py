@@ -50,6 +50,7 @@ def valider(
 def ecrire(
     cible: Cible,
     nombre: Annotated[int | None, typer.Option(min=1, max=10)] = None,
+    processus: Annotated[str | None, typer.Option(help="Ce processus seul.")] = None,
     avec_modele: Annotated[
         bool, typer.Option(help="Laisse un modèle ajouter une précision à chaque consigne.")
     ] = False,
@@ -62,7 +63,7 @@ def ecrire(
             if avec_modele
             else None
         )
-        productions = produire(atelier, client, _sortie(cible), nombre)
+        productions = produire(atelier, client, _sortie(cible), nombre, processus)
     for x in productions:
         sop = x.ecrite.sop
         valeur = f"{sop.valeur_prevue.gain_net_an_eur['central']:,.0f}".replace(",", "\u202f")

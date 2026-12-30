@@ -404,7 +404,7 @@ def ecrire_sop(
         sop=sop,
         fiches=tuple(fiches[k] for k in sorted(fiches)),
         precisions_refusees=redacteur.refusees,
-        alertes=tuple(_alertes(sop, actuel)),
+        alertes=tuple(_alertes(sop, actuel, lignes)),
     )
 
 
@@ -533,8 +533,8 @@ def _volumes(
     )
 
 
-def _alertes(sop: Sop, actuel: ProcessusActuel) -> list[str]:
-    alertes = []
+def _alertes(sop: Sop, actuel: ProcessusActuel, lignes: Sequence[LigneTache]) -> list[str]:
+    alertes = [x.evolution for x in lignes if x.evolution]
     v = sop.volumes
     prevue = parametres_design().part_supervision * (v.temps_libere_an_h if v else 0)
     if v and v.validation_an_h > prevue:

@@ -1,0 +1,77 @@
+sop: encaisser-et-relancer
+version: 1
+entreprise: negoce-exemple-sas
+processus: Encaisser et relancer
+capacite: encaisser-a-l-echeance
+responsable: role:comptable-clients
+assemblage: chaine-de-traitement
+leviers:
+- temps-de-traitement
+- encaissement-plus-rapide
+- couverture-complete
+declencheur:
+  type: evenement
+  evenement: piece-recue-encaisser-et-relancer
+entrees:
+- nom: piece
+  source: outil:messagerie
+  schema:
+    numero: str
+    tiers: str
+    date_piece: date
+    montant: float
+etapes:
+- id: lettrer-les-reglements
+  type: agent
+  tache: Lettrer les règlements
+  agent: rapprocheur-recouvrement
+  type_agent: rapprocheur
+  consigne: >-
+    Lettrer les règlements. Compare la pièce à la référence, champ par champ. Déclare un écart dès
+    qu'une valeur diffère et dis laquelle.
+  entree: reference
+  sortie:
+    statut: conforme | ecart
+    ecart_montant: float
+    motif_ecart: str
+  autonomie: 2
+- id: relancer-les-impayes
+  type: humain
+  tache: Relancer les impayés
+  sortie:
+    decision: poursuivre | abandonner
+  role: role:comptable-clients
+  condition: statut == 'ecart'
+escalades:
+- si: numero == ''
+  vers: role:comptable-clients
+  motif: Dossier sans référence
+outils_autorises:
+- messagerie
+donnees_interdites:
+- salaires
+- donnees-personnelles-salaries
+- coordonnees-bancaires
+mesures:
+- nom: taux_acceptation_sans_correction
+  cible: 0.95
+- nom: minutes_humaines_par_dossier
+- nom: delai_moyen_reglement_jours
+  depart: 67.3
+- nom: part_de_dossiers_suivis
+volumes:
+  executions_an: 17000
+  origine: Fréquences validées dans l'ontologie, contrôlées par les exports
+  cout_modeles_an_eur: 850
+  temps_libere_an_h: 1566
+  validation_an_h: 57
+valeur_prevue:
+  taches:
+  - tache:lettrer-les-reglements
+  - tache:relancer-les-impayes
+  gain_net_an_eur:
+    bas: 19514
+    central: 27926
+    haut: 35950
+  leviers_du_moteur:
+  - taches:Encaisser et relancer:OPEX:valide

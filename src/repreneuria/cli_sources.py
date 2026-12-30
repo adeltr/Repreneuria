@@ -8,8 +8,8 @@ from typing import Annotated
 import typer
 
 from repreneuria.coeur import bdd
+from repreneuria.donnees.canada import comptes, contrats, emplois, entreprises, quebec
 from repreneuria.donnees.canada import conjoncture as conjoncture_canada
-from repreneuria.donnees.canada import contrats, emplois, entreprises, quebec
 from repreneuria.donnees.externe.client import ClientExterne
 from repreneuria.donnees.externe.registre import lire_registre
 from repreneuria.donnees.externe.series import Serie
@@ -121,6 +121,18 @@ def cibles_quebec(
     typer.echo(f"{len(trouvees)} entreprises. {quebec.MENTION}")
     for e in trouvees[:20]:
         typer.echo(f"{e.neq}  {e.nom}  |  {e.activite}  |  {e.effectif}  |  {e.ville}")
+
+
+@canada.command("modele-comptes")
+def modele_comptes(sortie: Path) -> None:
+    """Écrit le tableau à faire remplir par le cédant, sur trois exercices."""
+    with erreurs_lisibles():
+        if sortie.exists():
+            raise FileExistsError(f"{sortie} existe déjà : choisir un autre nom")
+        annee = date.today().year - 1
+        sortie.write_text(comptes.modele((annee, annee - 1, annee - 2)), "utf-8")
+    typer.echo(f"À remplir : {sortie}")
+    typer.echo(f'Puis : repreneuria screening "<nom>" --marche canada --comptes {sortie}')
 
 
 @canada.command("societe")

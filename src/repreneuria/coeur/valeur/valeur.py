@@ -8,7 +8,7 @@ from repreneuria.coeur.valeur.automatisabilite import mode_recommande, note
 from repreneuria.coeur.valeur.controle import controler
 from repreneuria.coeur.valeur.cout import CoutTache, DonneesIncompletes, couts_des_taches
 from repreneuria.coeur.valeur.donnees import DonneesValeur, TacheValeur
-from repreneuria.coeur.valeur.parametres import SCENARIOS, Mode, NomScenario, Parametres
+from repreneuria.coeur.valeur.parametres import SCENARIOS, Evolution, Mode, NomScenario, Parametres
 
 
 class Montants(Modele):
@@ -25,8 +25,13 @@ class ValeurTache(Modele):
     cout_an: float
     note: float | None
     mode: Mode | None  # None : tâche pas encore notée
+    evolution: Evolution | None = None
     potentiel: dict[NomScenario, Montants]
     """Ce que la tâche rapporterait si sa voie de capture était confirmée."""
+
+    def part_restante(self, scenario: NomScenario) -> float:
+        """Part du travail qui reste à prendre par un agent."""
+        return 1 - self.evolution.part_sans_agent[scenario] if self.evolution else 1.0
 
     @property
     def est_comptee(self) -> bool:
@@ -51,7 +56,12 @@ class Valorisation(Modele):
 
 
 def _montants(
-    tache: TacheValeur, cout: CoutTache, mode: Mode, scenario: NomScenario, p: Parametres
+    tache: TacheValeur,
+    cout: CoutTache,
+    mode: Mode,
+    scenario: NomScenario,
+    p: Parametres,
+    evolution: Evolution | None,
 ) -> Montants:
     if mode == "humain":
         return ZERO
@@ -66,8 +76,10 @@ def _montants(
             raise DonneesIncompletes(f"Aucun coût horaire pour superviser : {tache.libelle}")
         heures = tache.frequence_an * tache.supervision_min_execution / 60
         supervision = heures * cout.cout_horaire
-    fonctionnement = tache.frequence_an * cout_execution + supervision + tache.cout_outils_an
-    gain = cout.cout_an * p.part_liberee[mode][scenario] * capture.taux(tache, scenario, p)
+    reste = 1 - evolution.part_sans_agent[scenario] if evolution else 1.0
+    fonctionnement = reste * (tache.frequence_an * cout_execution + supervision)
+    fonctionnement += tache.cout_outils_an
+    gain = reste * cout.cout_an * p.part_liberee[mode][scenario] * capture.taux(tache, scenario, p)
     return Montants(
         gain_brut=gain, cout_fonctionnement=fonctionnement, valeur_nette=gain - fonctionnement
     )
@@ -85,14 +97,20 @@ def valoriser(donnees: DonneesValeur, parametres: Parametres) -> Valorisation:
             if note_tache is not None
             else None
         )
+        evolution = next(
+            (e for e in parametres.evolutions if e.concerne(tache.libelle, donnees.marche)), None
+        )
         valeurs.append(
             ValeurTache(
                 tache=tache,
                 cout_an=couts[tache.id].cout_an,
                 note=note_tache,
                 mode=mode,
+                evolution=evolution,
                 potentiel={
-                    s: _montants(tache, couts[tache.id], mode, s, parametres) if mode else ZERO
+                    s: _montants(tache, couts[tache.id], mode, s, parametres, evolution)
+                    if mode
+                    else ZERO
                     for s in SCENARIOS
                 },
             )

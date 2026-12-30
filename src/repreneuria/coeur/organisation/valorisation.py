@@ -2,6 +2,8 @@
 
 from uuid import UUID
 
+from pydantic import TypeAdapter
+
 from repreneuria.coeur.domaine.modeles import Metrique
 from repreneuria.coeur.gabarits.registre import gabarit_du_secteur
 from repreneuria.coeur.organisation.depot import Depot
@@ -24,7 +26,7 @@ from repreneuria.coeur.valeur.donnees import (
     RoleValeur,
     TacheValeur,
 )
-from repreneuria.coeur.valeur.parametres import Notes
+from repreneuria.coeur.valeur.parametres import Marche, Notes
 
 
 def _capacites_differenciantes(depot: Depot) -> set[UUID]:
@@ -95,6 +97,7 @@ def donnees_de_valeur(depot: Depot, inclure_proposes: bool = False) -> DonneesVa
         if a.tache_id in connus and (a.role_id or a.personne_id) in connus
     )
     return DonneesValeur(
+        marche=TypeAdapter(Marche).validate_python(depot.entreprise().marche),
         roles=tuple(
             RoleValeur(
                 id=r.id,

@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% block titre %}Leviers à valider{% endblock %}{% block corps %}
 <h1>Leviers à valider avant simulation</h1><p>Le MOIC se calcule avec ces hypothèses. Rien n'est simulé sans votre accord.</p>
 <ul>{% for l in leviers %}<li>{{ l.libelle }} : {{ l.delta_attendu|euros }} par an <span class="doux">({{ l.base_confiance }})</span></li>{% endfor %}</ul>
-<form method="post" action="/screening"><input type="hidden" name="siren" value="{{ siren }}"><input type="hidden" name="leviers" value="valides"><button class="principal">Valider et simuler</button> <a href="/entreprises">Annuler</a></form>
+<form method="post" action="/screening">{% for nom, valeur in champs.items() %}<input type="hidden" name="{{ nom }}" value="{{ valeur }}">{% endfor %}<input type="hidden" name="leviers" value="valides"><button class="principal">Valider et simuler</button> <a href="/entreprises">Annuler</a></form>
 {% endblock %}

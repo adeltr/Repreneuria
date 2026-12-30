@@ -7,7 +7,7 @@ from pydantic import Field, model_validator
 
 from repreneuria.coeur.domaine.modeles import Modele
 from repreneuria.coeur.organisation.valeurs import VoieCapture
-from repreneuria.coeur.valeur.parametres import Notes, Part, Positif
+from repreneuria.coeur.valeur.parametres import Marche, Notes, Part, Positif
 
 
 class RoleValeur(Modele):
@@ -73,3 +73,4 @@ class DonneesValeur(Modele):
     taches: tuple[TacheValeur, ...] = ()
     affectations: tuple[AffectationValeur, ...] = ()
     contient_non_valides: bool = False
+    marche: Marche = "france"

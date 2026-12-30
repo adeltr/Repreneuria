@@ -115,7 +115,7 @@ def test_marge_trop_faible_pour_un_multiple() -> None:
     s = evaluer(exercices=[faible])
     assert s.moic is None
     assert "inférieur à 2 % du chiffre d'affaires" in s.verdict[0]
-    assert "Capitaux propres publiés : 900\u202fk€" in s.verdict[1].replace(" k€", "\u202fk€")
+    assert "Capitaux propres des comptes : 900\u202fk€" in s.verdict[1].replace(" k€", "\u202fk€")
     normal = evaluer(exercices=[faible], retraitements=[ebitda_normatif(90_000, [faible])])
     assert normal.finance.ebitda_retraite == pytest.approx(90_000)
     assert normal.moic is not None

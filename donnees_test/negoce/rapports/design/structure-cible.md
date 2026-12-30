@@ -41,9 +41,9 @@ Chaque agent est rattaché au rôle qui fait la tâche aujourd'hui. Il passe la 
 
 | Rôle | Charge avant → après (ETP) | Confié à un agent | Assisté | Escalade |
 |---|---|---|---|---|
-| Comptable fournisseurs | 3 → 1,2 | Saisir les factures fournisseurs ; Rapprocher factures et réceptions ; Préparer les paiements | — | Direction financière |
 | Contrôleur de gestion | 1 → 0,4 | Produire le reporting mensuel ; Analyser les marges | — | Direction financière |
 | Gestionnaire de paie | 2 → 0,8 | Établir les bulletins ; Traiter les absences ; Gérer les dossiers du personnel | — | Direction des ressources humaines |
+| Comptable fournisseurs | 3 → 1,7 | Rapprocher factures et réceptions ; Saisir les factures fournisseurs ; Préparer les paiements | — | Direction financière |
 | Comptable clients | 3 → 1,7 | Lettrer les règlements | Relancer les impayés ; Préparer les écritures de clôture | Direction financière |
 | Assistanat de direction | 1 → 0,7 | Classer les contrats | Organiser les réunions et déplacements ; Rédiger les comptes rendus | Directeur général |
 | Responsable informatique | 1 → 0,7 | Extraire les données pour les services | Administrer l'ERP | Directeur général |
@@ -76,7 +76,7 @@ Chaque agent est rattaché au rôle qui fait la tâche aujourd'hui. Il passe la 
 
 Sans changement : aucun.
 
-Tâche nouvelle de ces rôles : superviser les agents, soit 3,3 ETP au total.
+Tâche nouvelle de ces rôles : superviser les agents, soit 3,2 ETP au total.
 
 ## Droits de décision
 
@@ -101,8 +101,8 @@ R recommande, A donne son accord, P exécute, I est consulté, D décide.
 
 | Vague | SOPs | Personnes concernées | Formation |
 |---|---|---|---|
-| 1, pour apprendre | Traiter les commandes ; Payer les fournisseurs ; Traiter les réclamations et les retours | 21 | Superviser et corriger un agent |
-| 2, si la première est mesurée utile | Encaisser et relancer ; Facturer ; Approvisionner ; Acheter ; Fixer les tarifs | 22 | Superviser et corriger un agent |
+| 1, pour apprendre | Traiter les commandes ; Traiter les réclamations et les retours ; Encaisser et relancer | 21 | Superviser et corriger un agent |
+| 2, si la première est mesurée utile | Facturer ; Payer les fournisseurs ; Approvisionner ; Acheter ; Fixer les tarifs | 22 | Superviser et corriger un agent |
 | 3 | Clôturer les comptes ; Répondre aux demandes de prix ; Piloter l'entreprise ; Gérer la paie et les absences ; Prospecter et suivre les clients ; Préparer les commandes ; Livrer ; Faire tourner les systèmes ; Réceptionner et ranger ; Tenir les stocks ; Recruter et former ; Tenir le catalogue ; Suivre la trésorerie | 92 | Superviser et corriger un agent |
 
 ## Points à soumettre au conseil de l'entreprise, pour le comité social et économique
@@ -121,7 +121,7 @@ Cette liste ne tranche rien : un conseil en droit social dit ce qui relève de l
 
 - Les critères, avant l'option.
 - L'option retenue et les droits de décision.
-- Comptable fournisseurs : la charge baisse de 62 %, rôle à redéfinir.
 - Contrôleur de gestion : la charge baisse de 62 %, rôle à redéfinir.
 - Gestionnaire de paie : la charge baisse de 62 %, rôle à redéfinir.
+- Comptable fournisseurs : la charge baisse de 42 %, rôle à redéfinir.
 - Comptable clients : la charge baisse de 42 %, rôle à redéfinir.

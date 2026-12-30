@@ -1,0 +1,14 @@
+# Ce qui change d'un marché à l'autre. Tout le reste du screening est commun.
+france:
+  monnaie: "€"
+  taux_impot: 0.25
+  # Entrée des LBO de moins de 50 M€ : 6,2x (France Invest / EY, 65 opérations, 2019-2024)
+  multiple: 6.0
+canada:
+  monnaie: "$ CA"
+  # Fédéral et provincial, taux général 2026 (KPMG, RCGT). Les autres provinces : --taux-impot
+  taux_impot: 0.265
+  taux_par_province: {QC: 0.265, "ON": 0.265, AB: 0.23, BC: 0.27}  # ON sans guillemets vaut « vrai »
+  # Repère nord-américain de seconde main : GF Data, opérations de 10 à 25 M$ US, 5,9x en 2025
+  # et 6,1x au premier semestre 2026. Aucune statistique propre au Canada trouvée.
+  multiple: 6.0

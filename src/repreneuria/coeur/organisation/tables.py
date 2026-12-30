@@ -60,6 +60,7 @@ class Entreprise(Base):
     code_naf: Mapped[str | None]
     secteur: Mapped[str]
     effectif: Mapped[int | None]
+    marche: Mapped[str] = mapped_column(default="france", server_default="france")
 
 
 class DansEntreprise:
