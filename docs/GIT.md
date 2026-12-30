@@ -116,7 +116,7 @@ git push origin e<n>-termine
 | E7 | `etape/e7-execution` | E7 — Exécution open source | `e7-termine` |
 | E8 | `etape/e8-outils` | E8 — Outils complémentaires | `e8-termine` |
 | E9 | `etape/e9-echelle` | E9 — Passage à l'échelle | `e9-termine` |
-| E10 | `etape/e10-microsoft` | E10 — Adaptateur Microsoft | `e10-termine` |
+| E10 | En pause, décision du 30 décembre 2026 : étude de faisabilité faite sur documentation, aucun essai Microsoft pour l'instant |
 
 ## Avancement
 
@@ -132,4 +132,4 @@ git push origin e<n>-termine
 | E7 | Terminée sur `negoce`, dossiers et valideur simulés ; reste à appliquer à un pilote |
 | E8 | Terminée : GLiNER2 intégré en option pour masquer les noms, les autres écartés |
 | E9 | Terminée, essayée en local ; restent un audit externe et l'avis d'un juriste avant un premier client |
-| E10 | En cours : étude de faisabilité faite sur documentation ; décision et environnement Microsoft attendus |
+| E10 | En pause, décision du 30 décembre 2026 : étude de faisabilité faite sur documentation, aucun essai Microsoft pour l'instant |
