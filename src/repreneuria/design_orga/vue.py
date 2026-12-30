@@ -24,6 +24,7 @@ from repreneuria.coeur.organisation.tables import (
     Unite,
 )
 from repreneuria.coeur.organisation.valeurs import ClasseCapacite, Statut
+from repreneuria.design_orga.tables import NotationTache
 from repreneuria.donnees.systemes.tables import Document
 
 
@@ -145,6 +146,7 @@ def lire_vue(depot: Depot) -> Vue:
         if a.role_id or a.personne_id in personnes:
             parts[a.tache_id] += a.part_temps
             origines[a.tache_id] = (a.source.split(":")[0], a.confiance)
+    lire(NotationTache)  # une notation non relue fait aussi du dossier un brouillon
     documents = {d.id: d for d in depot.lister(Document)}
     phrases = [
         Phrase(texte=morceau.strip(), source=documents[p.document_id].nom)
@@ -192,10 +194,7 @@ def lire_vue(depot: Depot) -> Vue:
             )
             for p in lire(Processus)
         ),
-        capacites=tuple(
-            CapaciteVue(id=c.id, nom=c.nom, classe=c.classe)
-            for c in depot.lister(Capacite, statuts)
-        ),
+        capacites=tuple(CapaciteVue(id=c.id, nom=c.nom, classe=c.classe) for c in lire(Capacite)),
         outils={o.nom: o.a_une_api for o in outils.values()},
         outils_avec_donnees=tuple(
             sorted({outils[j.outil_id].nom for j in lire(JeuDeDonnees) if j.outil_id in outils})

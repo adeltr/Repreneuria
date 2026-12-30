@@ -4,14 +4,13 @@ Le modèle rattache chaque processus à une capacité de la liste. La classe vie
 maturité de mesures de l'ontologie : aucune note n'est donnée par le modèle.
 """
 
-import json
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from repreneuria.apres_rachat.textes import normaliser, plus_proche, radicaux
+from repreneuria.apres_rachat.textes import normaliser, radicaux
 from repreneuria.avant_rachat.moats import NOMS as NOMS_MOATS
 from repreneuria.coeur.domaine.modeles import Modele
 from repreneuria.coeur.modeles.client import ClientModele
@@ -56,14 +55,8 @@ class LibelleInvalide(ValueError):
 class Rattachement(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
-    numero: int
-    capacite: str = Field(description="nom exact, pris dans la liste")
-
-
-class Rattachements(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-
-    processus: list[Rattachement]
+    raison: str = Field(description="une phrase courte")
+    capacite: int = Field(description="numéro pris dans la liste, 0 si aucune ne convient")
 
 
 class CapaciteEvaluee(Modele):
@@ -99,29 +92,28 @@ def types_de_capacites(secteur: str) -> tuple[CapaciteType, ...]:
     return (*vocabulaire_actif(secteur).extension.capacites, *COMMUNES)
 
 
-CONSIGNE = """Tu rattaches chaque processus d'une entreprise à la capacité qu'il sert le plus.
-Une capacité est ce que l'entreprise sait produire pour son client ou pour elle-même.
-Réponds pour chaque numéro par un nom recopié exactement de la liste des capacités."""
+CONSIGNE = """Tu rattaches un processus d'une entreprise à la capacité qu'il sert le plus.
+Une capacité est un résultat que l'entreprise sait produire. Lis le nom du processus et ses
+tâches, demande-toi quel résultat manquerait s'il s'arrêtait, puis donne le numéro de la capacité.
+Réponds 0 si aucune ne convient."""
 
 
-def rattacher(
-    client: ClientModele, processus: Sequence[ProcessusVu], types: Sequence[CapaciteType]
-) -> dict[UUID, str]:
-    """Un nom hors de la liste est écarté : le processus reste alors à rattacher."""
-    noms = [t.nom for t in types]
-    contenu = json.dumps(
-        {
-            "capacites": noms,
-            "processus": [{"numero": i, "nom": p.nom} for i, p in enumerate(processus, start=1)],
-        },
-        ensure_ascii=False,
-    )
-    dits = client.appel_type(Rattachements, CONSIGNE, contenu, etape=ETAPE)
+def rattacher(client: ClientModele, vue: Vue, types: Sequence[CapaciteType]) -> dict[UUID, str]:
+    """Un appel par processus : un petit modèle se trompe quand on les groupe.
+
+    Un numéro hors de la liste laisse le processus à rattacher par un humain.
+    """
+    liste = "\n".join(f"{i}. {t.nom}" for i, t in enumerate(types, start=1))
     resultat = {}
-    for d in dits.processus:
-        nom = plus_proche(d.capacite, noms, 0.9)
-        if 1 <= d.numero <= len(processus) and nom:
-            resultat[processus[d.numero - 1].id] = nom
+    for p in vue.processus:
+        taches = sorted(t.libelle for t in vue.taches if t.processus_id == p.id)
+        contenu = (
+            f"Capacités :\n{liste}\n\nProcessus : {p.nom}\n"
+            f"Tâches : {' ; '.join(taches) or 'aucune connue'}"
+        )
+        dit = client.appel_type(Rattachement, CONSIGNE, contenu, etape=ETAPE)
+        if 1 <= dit.capacite <= len(types):
+            resultat[p.id] = types[dit.capacite - 1].nom
     return resultat
 
 
@@ -196,6 +188,7 @@ def evaluer(
     rattachements: Mapping[UUID, str],
     moats: Mapping[str, tuple[int, str]],
     p: ParametresDesign,
+    classes_validees: Mapping[str, ClasseCapacite] | None = None,
 ) -> list[CapaciteEvaluee]:
     """Les écarts les plus grands d'abord, capacités différenciantes en tête."""
     par_nom: dict[str, list[ProcessusVu]] = defaultdict(list)
@@ -208,6 +201,8 @@ def evaluer(
         if not (processus := par_nom.get(t.nom)):
             continue
         classe, raison, _ = classer(t, moats, p.moat_minimum)
+        if (validee := (classes_validees or {}).get(t.nom)) and validee != classe:
+            classe, raison = validee, "Classe fixée par un humain"
         maturite, faits = mesurer_maturite(vue, processus)
         ids = {x.id for x in processus}
         resultat.append(
@@ -262,6 +257,14 @@ def enregistrer(
         )
         for nom in c.processus:
             processus[nom].capacite_id = fait.id
+
+
+def actualiser(depot: Depot, capacites: Sequence[CapaciteEvaluee]) -> None:
+    """Après la revue : la maturité suit les processus rattachés ; la classe validée reste."""
+    par_nom = {c.nom: c for c in capacites}
+    for fait in depot.lister(Capacite, ["valide", "propose"]):
+        if evaluee := par_nom.get(fait.nom):
+            fait.maturite_actuelle = evaluee.maturite.model_dump()
 
 
 def alertes(capacites: Sequence[CapaciteEvaluee], p: ParametresDesign) -> list[str]:

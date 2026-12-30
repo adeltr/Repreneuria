@@ -16,9 +16,17 @@ from sqlalchemy.orm import Session
 from repreneuria.coeur.modeles.client import ClientModele
 from repreneuria.coeur.organisation import valeurs as v
 from repreneuria.coeur.organisation.depot import Depot
-from repreneuria.coeur.organisation.tables import Outil, Processus, Role, Tache, TacheOutil
-from repreneuria.coeur.valeur.automatisabilite import note
+from repreneuria.coeur.organisation.tables import (
+    Capacite,
+    Outil,
+    Processus,
+    Role,
+    Tache,
+    TacheOutil,
+)
+from repreneuria.coeur.valeur.automatisabilite import mode_recommande, note
 from repreneuria.coeur.valeur.parametres import Notes, Parametres, parametres_de_depart
+from repreneuria.design_orga.libelles import agent_pour, service_pour
 from repreneuria.design_orga.parametres import parametres_design
 from repreneuria.design_orga.tables import NotationTache, Service, TypeAgent
 
@@ -186,7 +194,7 @@ def noter_taches(
             ensure_ascii=False,
         )
         dits = client.appel_type(AttributsDuRole, CONSIGNE, contenu, etape=ETAPE)
-        nombre += _enregistrer(depot, role, taches, dits.taches, parts)
+        nombre += _enregistrer(depot, role, taches, dits.taches, parts, processus)
         session.commit()
     return nombre
 
@@ -197,13 +205,19 @@ def _enregistrer(
     taches: Sequence[Tache],
     dits: Sequence[AttributsDits],
     parts: Mapping[UUID, float],
+    processus: Mapping[UUID, str],
 ) -> int:
     par_numero = {d.numero: d for d in dits if 1 <= d.numero <= len(taches)}
     for numero, d in par_numero.items():
         tache = taches[numero - 1]
         valeurs, refusees = _ou_prudent(d)
-        if valeurs["nature"] == "physique":
-            valeurs["type_agent"] = None
+        nom_processus = processus.get(tache.processus_id, "") if tache.processus_id else ""
+        valeurs["service"] = service_pour(nom_processus, valeurs["service"])
+        valeurs["type_agent"] = (
+            None
+            if valeurs["nature"] == "physique"
+            else agent_pour(tache.libelle, valeurs["type_agent"])
+        )
         justification = d.justification.strip()[:300] or "Sans justification"
         if refusees:
             justification += f" [À revoir, réponse hors liste : {', '.join(refusees)}]"
@@ -222,6 +236,16 @@ def _enregistrer(
     return len(par_numero)
 
 
+def est_differenciante(depot: Depot, tache: Tache) -> bool:
+    """La tâche sert une capacité qui distingue l'entreprise : un agent n'y est jamais seul."""
+    if tache.processus_id is None:
+        return False
+    capacite_id = depot.obtenir(Processus, tache.processus_id).capacite_id
+    return capacite_id is not None and (
+        depot.obtenir(Capacite, capacite_id).classe == "differenciante"
+    )
+
+
 def appliquer(depot: Depot, notation: NotationTache, auteur: str) -> None:
     """Recopie une notation validée sur sa tâche. La capture n'est confirmée que si un humain
     l'a cochée."""
@@ -229,7 +253,6 @@ def appliquer(depot: Depot, notation: NotationTache, auteur: str) -> None:
         raise ValueError("Une notation s'applique après validation")
     tache = depot.obtenir(Tache, notation.tache_id)
     p, v_p = parametres_design(), parametres_de_depart()
-    seuil = v_p.seuil_automatise
     notes = notes_depuis(
         notation.entrees,
         notation.regles,
@@ -237,6 +260,7 @@ def appliquer(depot: Depot, notation: NotationTache, auteur: str) -> None:
         notation.tolerance_erreur,
         notation.donnees_disponibles,
     )
+    mode = mode_recommande(note(notes, v_p), est_differenciante(depot, tache), v_p)
     champs = {
         "entrees": notation.entrees,
         "regles": notation.regles,
@@ -244,8 +268,12 @@ def appliquer(depot: Depot, notation: NotationTache, auteur: str) -> None:
         "tolerance_erreur": notation.tolerance_erreur,
         "donnees_disponibles": notation.donnees_disponibles,
         "notes_automatisabilite": notes.model_dump(),
+        # La supervision reprend une part du temps libéré : elle se déduit de la valeur.
+        "supervision_min_execution": p.part_supervision
+        * v_p.part_liberee[mode]["central"]
+        * (tache.duree_min or 0),
         "risque": p.risque[notation.tolerance_erreur],
-        "effort_jours": p.effort_jours["automatise" if note(notes, v_p) > seuil else "augmente"],
+        "effort_jours": p.effort_jours["automatise" if mode == "automatise" else "augmente"],
     }
     depot.modifier(tache, auteur, **champs)
     if notation.capture_confirmee:

@@ -7,6 +7,7 @@ d'une mesure comparée entre options.
 import re
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
+from math import ceil
 from typing import Literal
 from uuid import UUID
 
@@ -17,6 +18,7 @@ from repreneuria.coeur.organisation.depot import Depot
 from repreneuria.coeur.organisation.tables import Decision, DecisionRole
 from repreneuria.coeur.organisation.valeurs import LettreRapid
 from repreneuria.design_orga.diagnostic import Diagnostic
+from repreneuria.design_orga.libelles import AGENTS
 from repreneuria.design_orga.parametres import ParametresDesign
 from repreneuria.design_orga.scoring import LigneTache
 from repreneuria.design_orga.vue import RoleVu, Vue
@@ -25,9 +27,9 @@ CleCritere = Literal["transferts", "responsable", "etendue", "taille", "continui
 CRITERES: Mapping[CleCritere, str] = {
     "transferts": "Peu de passages de main entre la demande du client et l'encaissement",
     "responsable": "Un seul responsable par capacité différenciante",
-    "etendue": "Aucun encadrant au-delà du repère",
+    "etendue": "Une charge d'encadrement répartie",
     "taille": "Des unités assez grandes pour absorber une absence",
-    "continuite": "Peu de personnes changent de responsable",
+    "continuite": "Des équipes actuelles qui restent ensemble",
 }
 # Constat du diagnostic qui appelle le critère
 _APPEL: Mapping[CleCritere, str] = {
@@ -46,7 +48,7 @@ PARCOURS_CLIENT = (
 UNITE_MINIMALE = 3  # ETP
 _VERBES_DECISION = re.compile(
     r"^(valider|arbitrer|choisir|negocier|calculer les prix|debloquer|repartir|traiter les litiges|"
-    r"organiser les|planifier|animer|conduire les recrutements|superviser)"
+    r"planifier|conduire les recrutements)"
 )
 
 
@@ -93,6 +95,7 @@ class Structure(Modele):
     options: tuple[Option, ...]
     roles: tuple[RoleCible, ...]
     decisions: tuple[DecisionCible, ...]
+    relais: tuple[str, ...]
     controles: tuple[str, ...]
     contient_non_valides: bool
 
@@ -189,12 +192,12 @@ def construire_options(
             for c in differenciantes
         )
         # Dans une unité, l'équipe se répartit entre les encadrants qui s'y trouvent.
-        larges = 0
+        larges = 0.0
         for roles_du_groupe in groupes.values():
             chefs = [r for r in roles_du_groupe if vue.subordonnes(r)]
             equipe = sum(r.effectif for r in roles_du_groupe) - sum(r.effectif for r in chefs)
             nombre = max(1.0, sum(r.effectif for r in chefs))
-            larges += equipe / nombre > p.etendue_maximale
+            larges = max(larges, equipe / nombre)
         petites = sum(sum(r.effectif for r in g) < UNITE_MINIMALE for g in groupes.values())
         bougent = _deplaces(vue, place)
         bruts.append(
@@ -209,10 +212,10 @@ def construire_options(
         textes.append(
             {
                 "transferts": f"{len(etapes)} unités traversées",
-                "responsable": f"{partagees} capacité(s) différenciante(s) partagée(s)",
-                "etendue": f"{larges} unité(s) au-delà du repère",
-                "taille": f"{petites} unité(s) de moins de {UNITE_MINIMALE} personnes",
-                "continuite": f"{bougent:.0f} personnes changent d'unité",
+                "responsable": f"{partagees} à cheval sur plusieurs unités",
+                "etendue": f"{larges:.0f} personnes par encadrant dans l'unité la plus chargée",
+                "taille": f"{petites} sous {UNITE_MINIMALE} personnes",
+                "continuite": f"{bougent:.0f} personnes séparées de leur équipe actuelle",
             }
         )
     options = []
@@ -287,12 +290,31 @@ def roles_cibles(vue: Vue, taches: Sequence[LigneTache], p: ParametresDesign) ->
     return sorted(resultat, key=lambda r: r.charge_apres / r.effectif)
 
 
+def relais_a_nommer(vue: Vue, p: ParametresDesign) -> list[str]:
+    """Aucune option ne réduit une équipe trop large : il y faut des relais."""
+    resultat = []
+    for r in vue.roles:
+        equipe = vue.subordonnes(r)
+        if equipe > p.etendue_maximale:
+            nombre = ceil(equipe / p.etendue_maximale)
+            resultat.append(
+                f"{r.intitule} : {equipe:g} personnes. Nommer {nombre} chefs d'équipe, soit "
+                f"{ceil(equipe / nombre)} personnes chacun au plus. Le coût n'est pas compté ici"
+            )
+    return resultat
+
+
 def decisions(vue: Vue, taches: Sequence[LigneTache], p: ParametresDesign) -> list[DecisionCible]:
     """Un agent recommande ou exécute ; la lettre D est toujours celle d'un humain."""
     vues = {t.id: t for t in vue.taches}
     racines = {r.id for r in vue.racines}
     candidates = [t for t in taches if _VERBES_DECISION.match(normaliser(t.libelle))]
-    candidates.sort(key=lambda t: -t.cout)
+
+    def a_deleguer(t: LigneTache) -> bool:
+        x = vues[t.id]
+        return x.role_id in racines and (x.frequence_an or 0) > p.frequence_a_deleguer_an
+
+    candidates.sort(key=lambda t: (not a_deleguer(t), -t.cout))
     resultat = []
     for t in candidates[: p.decisions_maximum]:
         tache = vues[t.id]
@@ -311,7 +333,7 @@ def decisions(vue: Vue, taches: Sequence[LigneTache], p: ParametresDesign) -> li
         )
         lettres: dict[LettreRapid, str] = {"D": role.intitule}
         note = "Inchangée"
-        if role.id in racines and (tache.frequence_an or 0) > p.frequence_a_deleguer_an:
+        if a_deleguer(t):
             # Le dirigeant ne garde que les cas hors règle.
             delegue = next(
                 (
@@ -323,11 +345,12 @@ def decisions(vue: Vue, taches: Sequence[LigneTache], p: ParametresDesign) -> li
             )
             if delegue:
                 lettres = {"D": delegue, "A": role.intitule}
-                note = f"À déléguer : {tache.frequence_an:.0f} fois par an. Fixer un plafond"
+                note = f"À déléguer sous un plafond ({tache.frequence_an:.0f} fois par an)"
                 voisins = [v for v in voisins if v != delegue]
         elif chef:
             lettres["A"] = chef.intitule
-        lettres["R"] = f"Agent {t.type_agent}" if t.type_agent else lettres["D"]
+        voisins = [v for v in voisins if v not in lettres.values()]
+        lettres["R"] = f"Agent {AGENTS[t.type_agent]}" if t.type_agent else lettres["D"]
         if voisins:
             lettres["P"] = voisins[0]
             if len(voisins) > 1:
@@ -445,6 +468,10 @@ def rendre(s: Structure, vagues: Sequence[tuple[str, tuple[str, ...], float]]) -
         for u in r.unites
     ]
     corps += [
+        "",
+        "Encadrement, quelle que soit l'option :",
+        "",
+        *(f"- {x}." for x in s.relais or ("Aucune équipe au-delà du repère",)),
         "",
         "## Rôles cibles",
         "",

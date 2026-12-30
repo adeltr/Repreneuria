@@ -96,7 +96,10 @@ class Depot:
         """Correction humaine : le fait devient une saisie validée."""
         self._controler(fait)
         colonnes = {c.key for c in inspect(type(fait)).column_attrs}
-        interdits = set(champs) - (colonnes - _RESERVES - _CAPTURE - {"source", "confiance"})
+        reserves = _RESERVES | {"source", "confiance"}
+        if isinstance(fait, Tache):
+            reserves |= _CAPTURE
+        interdits = set(champs) - (colonnes - reserves)
         if interdits:
             raise RegleOntologie(f"Champs non modifiables ici : {sorted(interdits)}")
         avant = {champ: getattr(fait, champ) for champ in champs}

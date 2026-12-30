@@ -6,6 +6,7 @@ from repreneuria.coeur.valeur.automatisabilite import note
 from repreneuria.coeur.valeur.parametres import parametres_de_depart
 from repreneuria.design_orga import structure as struc
 from repreneuria.design_orga.diagnostic import diagnostiquer
+from repreneuria.design_orga.libelles import agent_pour, service_pour
 from repreneuria.design_orga.parametres import parametres_design
 from repreneuria.design_orga.scoring import sops_candidates
 from repreneuria.design_orga.taches import AttributsDits, _ou_prudent, notes_depuis, voie_proposee
@@ -135,3 +136,18 @@ def test_categorie_hors_liste_remplacee_par_la_plus_prudente() -> None:
     assert refusees == ["entrees", "type_agent"]
     assert (valeurs["entrees"], valeurs["type_agent"]) == ("non_structurees", None)
     assert (valeurs["regles"], valeurs["service"]) == ("explicites", "achats")
+
+
+def test_agent_et_service_par_regles() -> None:
+    assert agent_pour("Lettrer les règlements", "verificateur") == "rapprocheur"
+    assert agent_pour("Relancer les impayés", None) == "coordinateur"
+    assert agent_pour("Méditer", "analyste") == "analyste"  # aucune règle : avis du modèle
+    assert service_pour("Payer les fournisseurs", "achats") == "comptabilite_fournisseurs"
+    assert service_pour("Répondre aux demandes de prix", None) == "devis"
+    assert service_pour("Approvisionner", None) == "achats"
+
+
+def test_relais_pour_une_equipe_trop_large() -> None:
+    (relais,) = struc.relais_a_nommer(vue(), P)
+    assert relais.startswith("Chef du dépôt nord : 20 personnes. Nommer 2 chefs d'équipe")
+    assert "10 personnes chacun" in relais

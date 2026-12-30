@@ -29,6 +29,7 @@ from repreneuria.design_orga import capacites as cap
 from repreneuria.design_orga import diagnostic as diag
 from repreneuria.design_orga import scoring as sco
 from repreneuria.design_orga import structure as struc
+from repreneuria.design_orga.libelles import AGENTS
 from repreneuria.design_orga.parametres import parametres_design
 from repreneuria.design_orga.tables import NotationTache
 from repreneuria.design_orga.taches import noter_taches, notes_depuis
@@ -61,6 +62,11 @@ class Atelier:
         tables = (Role, Unite, Processus, Tache, Affectation)
         exiger_valides(self.depot, tables, self._brouillon)
 
+    def _exiger_notations(self) -> None:
+        exiger_valides(self.depot, (Capacite, NotationTache), self._brouillon)
+        if not self.depot.lister(NotationTache):
+            raise ValueError("Aucune tâche classée : lancer d'abord `design taches`")
+
     def _finance(self) -> fin.AnalyseFinanciere:
         comptes = sco.comptes_annuels(self.depot)
         return fin.analyser(comptes, "balance de l'entreprise", comptes[0].cloture, 999)
@@ -77,18 +83,23 @@ class Atelier:
     def capacites(self, client: ClientModele) -> list[cap.CapaciteEvaluee]:
         self._exiger_ontologie()
         exiger_valides(self.depot, (Moat,), self._brouillon)
+        if not self._brouillon and not self.depot.lister(Moat):
+            raise ValueError(
+                "Aucun MOAT noté : la classe des capacités en dépend. Les noter dans la revue"
+            )
         vue = lire_vue(self.depot)
         types = cap.types_de_capacites(self.depot.entreprise().secteur)
         moats = {k: (m.note, m.justification) for k, m in cap.lire_moats(self.depot).items()}
         nouvelles = not self.depot.lister(Capacite)
-        if nouvelles:
-            liens = cap.rattacher(client, vue.processus, types)
-        else:
-            liens = self._liens_existants(vue)
-        evaluees = cap.evaluer(vue, types, liens, moats, self._p)
+        liens = cap.rattacher(client, vue, types) if nouvelles else self._liens_existants(vue)
+        # Une carte déjà relue garde ses classes, même si un MOAT change ensuite.
+        classes = {} if nouvelles else {c.nom: c.classe for c in vue.capacites if c.classe}
+        evaluees = cap.evaluer(vue, types, liens, moats, self._p, classes)
         if nouvelles:
             cap.enregistrer(self.depot, evaluees, types, self._p.moat_minimum)
             self.session.commit()
+        else:
+            cap.actualiser(self.depot, evaluees)
         orphelins = [x.nom for x in vue.processus if x.id not in liens]
         self._ecrire("capacites.md", cap.rendre(evaluees, orphelins, self._p))
         return evaluees
@@ -108,7 +119,7 @@ class Atelier:
 
     def structure(self, diagnostic: diag.Diagnostic | None = None) -> struc.Structure:
         self._exiger_ontologie()
-        exiger_valides(self.depot, (Capacite, NotationTache), self._brouillon)
+        self._exiger_notations()
         vue = lire_vue(self.depot)
         _, lignes = self._valoriser(vue)
         types = {t.nom: t.domaine for t in cap.types_de_capacites(self.depot.entreprise().secteur)}
@@ -122,16 +133,18 @@ class Atelier:
             options=tuple(struc.construire_options(vue, types, differenciantes, self._p)),
             roles=tuple(roles),
             decisions=tuple(cibles),
+            relais=tuple(struc.relais_a_nommer(vue, self._p)),
             controles=tuple(struc.controler(roles, cibles, lignes, processus, vue, self._p)),
             contient_non_valides=vue.contient_non_valides,
         )
-        struc.enregistrer_decisions(self.depot, cibles, vue)
+        if not self._brouillon:
+            struc.enregistrer_decisions(self.depot, cibles, vue)
         self._ecrire("structure-cible.md", struc.rendre(resultat, self._vagues(lignes, vue)))
         return resultat
 
     def scoring(self) -> sco.Scoring:
         self._exiger_ontologie()
-        exiger_valides(self.depot, (Capacite, NotationTache), self._brouillon)
+        self._exiger_notations()
         vue = lire_vue(self.depot)
         valorisation, lignes = self._valoriser(vue)
         finance = self._finance()
@@ -300,7 +313,12 @@ def rendre_synthese(
         f"- Des agents sur {aides} tâches des {len(v.taches)}, pour {etp(liberes)} ETP de temps "
         "libéré en scénario central, avant supervision."
     )
-    corps += [f"- {x.libelle} : {x.note.lower()}." for x in s.decisions if x.note != "Inchangée"]
+    corps += [f"- {x}." for x in s.relais]
+    corps += [
+        f"- {x.libelle} : {x.note[0].lower()}{x.note[1:]}."
+        for x in s.decisions
+        if x.note != "Inchangée"
+    ]
     corps += ["", "## Ce que cela vaut", ""]
     confirmees = sum(t.confirmee for t in v.taches)
     corps.append(
@@ -310,12 +328,15 @@ def rendre_synthese(
     )
     if c := v.comparaison:
         corps.append(
-            f"- MOIC central : {fois(c.apres['central'])}, contre {fois(c.avant['central'])} "
-            "estimés avant rachat."
+            f"- MOIC central : {fois(c.avant['central'])} avant rachat, "
+            f"{fois(c.dependance_seule['central'])} avec la dépendance mesurée, "
+            f"{fois(c.apres['central'])} si les gains par tâche se confirment. Aucun cas réel ne "
+            "les a encore mesurés."
         )
     corps += ["", "## Par où commencer", ""]
     corps += [
-        f"{i}. {x.processus} : {', '.join(x.agents)}." for i, x in enumerate(v.sops[:3], start=1)
+        f"{i}. {x.processus} : {', '.join(AGENTS[a] for a in x.agents)}."
+        for i, x in enumerate(v.sops[:3], start=1)
     ]
     corps += [
         "",

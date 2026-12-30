@@ -117,15 +117,7 @@ def test_maturite_la_plus_basse() -> None:
 
 
 def test_le_modele_ne_sort_pas_de_la_liste() -> None:
-    reponse = {
-        "processus": [
-            {"numero": 1, "capacite": "garder les clients"},
-            {"numero": 2, "capacite": "Dominer le marché"},
-            {"numero": 9, "capacite": "Garder les clients"},
-        ]
-    }
-    client = ClientModele(
-        TransportFactice({cap.ETAPE: [json.dumps(reponse)]}), "factice", lambda _: None
-    )
+    reponses = [json.dumps({"raison": "x", "capacite": n}) for n in (1, 0, 9)]
+    client = ClientModele(TransportFactice({cap.ETAPE: reponses}), "factice", lambda _: None)
     types = [CapaciteType("Garder les clients", "Vendre et fidéliser")]
-    assert cap.rattacher(client, PROCESSUS, types) == {ref("Vendre"): "Garder les clients"}
+    assert cap.rattacher(client, vue(), types) == {ref("Vendre"): "Garder les clients"}

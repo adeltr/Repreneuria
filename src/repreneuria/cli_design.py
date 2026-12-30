@@ -111,10 +111,10 @@ def relire_essai(cible: Cible) -> None:
         if not depot.lister(Moat):
             essai.poser_moats(depot, dossier / "moats.yaml")
             typer.echo("MOATs posés")
-        if depot.lister(Capacite, ["propose"]):
-            essai.valider_capacites(depot)
-            typer.echo("Capacités validées")
         verite = json.loads((dossier / "verite.json").read_text("utf-8"))
+        if depot.lister(Capacite, ["propose"]):
+            part = essai.relire_capacites(depot, verite)
+            typer.echo(f"Capacités relues. Rattachements justes du modèle : {part:.0%}")
         accord = essai.relire_notations(depot, verite)
     if accord.taches:
         detail = ", ".join(f"{a} {n:.0%}" for a, n in accord.par_attribut.items())

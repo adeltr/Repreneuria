@@ -21,6 +21,7 @@ from repreneuria.coeur.valeur.leviers import EncaissementPlusRapide
 from repreneuria.coeur.valeur.parametres import SCENARIOS, Mode, NomScenario, Parametres
 from repreneuria.coeur.valeur.valeur import ValeurTache, Valorisation
 from repreneuria.coeur.valeur.vers_leviers import leviers_des_taches
+from repreneuria.design_orga.libelles import AGENTS, SERVICES, VOIES
 from repreneuria.design_orga.parametres import ParametresDesign
 from repreneuria.design_orga.tables import NotationTache
 from repreneuria.design_orga.vue import Vue
@@ -64,6 +65,7 @@ class SopCandidate(Modele):
 
 class ComparaisonMoic(Modele):
     avant: dict[NomScenario, float]
+    dependance_seule: dict[NomScenario, float]
     apres: dict[NomScenario, float]
     gain_ia_avant: float
     gain_ia_apres: float
@@ -243,9 +245,13 @@ def comparer_moic(
         "confirmée. Les autres valent zéro, même si un agent leur fait gagner du temps.",
         f"Le score de dépendance passe de {avant_dep.score:.0f} à {apres_dep.score:.0f} sur 100 : "
         "les données de l'entreprise remplacent des valeurs prudentes.",
+        "Le gain par tâche suppose qu'un agent libère de 60 à 85 % du temps d'une tâche "
+        "automatisée et de 20 à 40 % d'une tâche assistée. Ces parts ne sont mesurées sur aucun "
+        "cas réel : tant qu'elles ne le sont pas, retenir la deuxième ligne pour décider.",
     ]
     return ComparaisonMoic(
         avant=moic(avant_dep, None),
+        dependance_seule=moic(apres_dep, None),
         apres=moic(apres_dep, gains),
         gain_ia_avant=estime.gain_net["central"],
         gain_ia_apres=-gains["central"],
@@ -255,7 +261,11 @@ def comparer_moic(
     )
 
 
-def rendre(s: Scoring, seuil_etp: float = 0.5) -> str:
+def _agents(types: Sequence[str]) -> str:
+    return ", ".join(AGENTS[a] for a in types) or "—"
+
+
+def rendre(s: Scoring, seuil_etp: float = 1.0) -> str:
     def euros(t: LigneTache | SopCandidate, scenario: NomScenario) -> str:
         if isinstance(t, LigneTache) and not t.confirmee:
             return "à confirmer"
@@ -274,13 +284,16 @@ def rendre(s: Scoring, seuil_etp: float = 0.5) -> str:
             "| Estimation d'avant rachat | "
             + " | ".join(fois(c.avant[x]) for x in SCENARIOS)
             + " |",
+            "| Dépendance mesurée, gain IA inchangé | "
+            + " | ".join(fois(c.dependance_seule[x]) for x in SCENARIOS)
+            + " |",
             "| Avec les tâches et les données de l'entreprise | "
             + " | ".join(fois(c.apres[x]) for x in SCENARIOS)
             + " |",
             "",
             *(f"- {x}" for x in c.explications),
-            "- Les deux lignes partagent prix, dette, durée et croissance : seuls le gain IA et la "
-            "dépendance changent.",
+            "- Les trois lignes partagent prix, dette, durée et croissance : seuls le gain IA et "
+            "la dépendance changent.",
             "",
         ]
     else:
@@ -317,7 +330,7 @@ def rendre(s: Scoring, seuil_etp: float = 0.5) -> str:
         "|---|---|---|---|---|---|",
     ]
     corps += [
-        f"| {x.processus} | {' ; '.join(x.taches)} | {', '.join(x.agents) or '—'} | "
+        f"| {x.processus} | {' ; '.join(x.taches)} | {_agents(x.agents)} | "
         f"{etp(x.etp_liberes)} | {euros(x, 'central')} | {x.a_confirmer or 'non'} |"
         for x in s.sops
     ]
@@ -333,8 +346,8 @@ def rendre(s: Scoring, seuil_etp: float = 0.5) -> str:
         "|---|---|---|---|",
     ]
     corps += [
-        f"| {nom.replace('_', ' ').capitalize()} | "
-        f"{', '.join(sorted({t.type_agent for t in groupe if t.type_agent}))} | {len(groupe)} | "
+        f"| {SERVICES[nom]} | "
+        f"{_agents(sorted({t.type_agent for t in groupe if t.type_agent}))} | {len(groupe)} | "
         f"{etp(sum(t.etp_liberes for t in groupe))} |"
         for nom, groupe in sorted(
             par_service.items(), key=lambda x: -sum(t.etp_liberes for t in x[1])
@@ -348,8 +361,9 @@ def rendre(s: Scoring, seuil_etp: float = 0.5) -> str:
         "|---|---|---|---|---|---|---|",
     ]
     corps += [
-        f"| {t.libelle} | {t.role} | {taux(t.note, 0)} | {MODES[t.mode]} | {t.type_agent or '—'} | "
-        f"{t.voie.replace('_', ' ')} | {euros(t, 'central')} |"
+        f"| {t.libelle} | {t.role} | {taux(t.note, 0)} | {MODES[t.mode]} | "
+        f"{_agents([t.type_agent] if t.type_agent else [])} | "
+        f"{VOIES[t.voie]} | {euros(t, 'central')} |"
         for t in s.taches
         if t.mode != "humain"
     ]
@@ -369,7 +383,7 @@ def rendre(s: Scoring, seuil_etp: float = 0.5) -> str:
     ]
     if fragiles:
         corps.append(
-            f"- **Moins d'un demi-poste libéré** : {', '.join(fragiles)}. Un départ non remplacé "
+            f"- **Moins d'un poste libéré** : {', '.join(fragiles)}. Un départ non remplacé "
             "n'y est pas crédible tel quel."
         )
     if s.contient_non_valides:
