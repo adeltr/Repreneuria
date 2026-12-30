@@ -16,6 +16,8 @@ from repreneuria.execution.agents.base import (
     nombres,
     nombres_connus,
 )
+from repreneuria.execution.agents.previsions import MOIS_MINIMUM, prevoir
+from repreneuria.sops.schema import slug
 from repreneuria.sops.validation import choix_de
 
 TOLERANCE_EUR = 0.01
@@ -45,7 +47,13 @@ class Extracteur(Agent):
 
     def executer(self, travail: Travail) -> Resultat:
         document = str(travail.donnees.get("document", ""))
-        sortie = self._demander(travail, DEBUT + document + FIN, facultatif=True)
+        ajout = ""
+        if "tiers" in travail.etape.sortie and travail.entreprise:
+            ajout = (
+                "« tiers » est l'entreprise qui a émis le document, jamais "
+                f"{travail.entreprise.replace('-', ' ')}, qui le reçoit."
+            )
+        sortie = self._demander(travail, DEBUT + document + FIN, facultatif=True, ajout=ajout)
         if not re.search(r"\d", str(sortie.get("numero") or "0")):
             sortie["numero"] = None  # un nom pris pour un numéro
         manquants, signalements, confiances = [], [], {}
@@ -66,6 +74,11 @@ class Extracteur(Agent):
                 signalements.append(f"« {champ} » est dans le futur : {valeur.isoformat()}")
             if isinstance(valeur, float) and valeur <= 0:
                 signalements.append(f"« {champ} » est nul ou négatif : {valeur}")
+        if tiers := str(sortie.get("tiers") or ""):
+            if travail.entreprise and slug(tiers) == travail.entreprise:
+                signalements.append(f"« tiers » vaut {tiers} : c'est notre propre entreprise")
+            elif re.search(r"\d{3}", tiers):
+                signalements.append(f"« tiers » ressemble à un code : {tiers}")
         signalements += _totaux(document)
         sortie["champs_manquants"] = ", ".join(manquants)
         return Resultat(sortie, signalements, confiances)
@@ -212,6 +225,11 @@ class Analyste(Agent):
             for c, serie in series.items()
             for nom, calcul in self.CALCULS.items()
         }
+        for c, serie in series.items():
+            # Le nom du champ dit que la série est mensuelle : le code ne le devine pas.
+            if c.endswith("_mensuel") and len(serie) >= MOIS_MINIMUM and min(serie) > 0:
+                total = sum(prevoir(serie))
+                resultats[f"prévision de {c}, douze mois à venir"] = round(total, 2)
         sortie = self._demander(travail, _dossier(resultats) or _dossier(travail.donnees))
         texte = " ".join(str(v) for v in sortie.values() if isinstance(v, str))
         inconnus = nombres(texte) - nombres_connus({**travail.donnees, **resultats})

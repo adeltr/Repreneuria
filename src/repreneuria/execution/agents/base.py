@@ -85,6 +85,7 @@ class Travail:
     donnees: Mapping[str, Any]
     reference: Mapping[str, Any] | None = None
     corrections: tuple[str, ...] = ()  # mémoire : ce que des humains ont déjà corrigé
+    entreprise: str = ""  # celle qui exécute : un modèle la prend parfois pour l'autre partie
     aujourd_hui: date = field(default_factory=date.today)
 
 

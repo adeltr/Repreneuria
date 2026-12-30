@@ -153,6 +153,7 @@ class Traducteur:
                     donnees=donnees,
                     reference=self._reference(etape, donnees, c),
                     corrections=self._corrections(etape.agent, c),
+                    entreprise=self.sop.entreprise,
                     aujourd_hui=c.maintenant().date(),
                 )
             )

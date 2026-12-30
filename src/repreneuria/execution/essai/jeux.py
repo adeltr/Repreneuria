@@ -68,6 +68,7 @@ def jouer(type_agent: str, jeu: Jeu, cas: Cas, client: ClientModele) -> Resultat
         fiche=fiche,
         donnees=cas.donnees,
         reference=cas.reference,
+        entreprise="negoce-exemple-sas",
         aujourd_hui=date(2026, 1, 1),
     )
     return CLASSES[type_agent](client).executer(travail)

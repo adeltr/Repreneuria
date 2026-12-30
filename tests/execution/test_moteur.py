@@ -43,7 +43,7 @@ from repreneuria.execution.validation.service import (
     suppleer,
 )
 from repreneuria.sops.validation import ReferencesSop, controler
-from tests.execution.outils import Horloge, Modele, atelier, installer, sop
+from tests.execution.outils import Consignes, Horloge, Modele, atelier, installer, sop
 
 FACTURE = {"document": "Gants Pro, facture F-1, montant 80,00 €"}
 LUE = {"numero": "F-1", "montant": 80.0}
@@ -325,6 +325,28 @@ def test_correction_envoyee_et_retenue(moteur: Engine, en_attente: tuple[UUID, H
         assert envoi.contenu["message"] == "Bonjour, merci de régler F-1."
         m = s.scalars(select(Memoire).where(Memoire.entreprise_id == e)).one()
         assert m.corrige.startswith("Bonjour, merci")
+
+
+def test_la_memoire_reste_dans_son_entreprise(moteur: Engine) -> None:
+    """Même agent, même SOP, deux entreprises : la correction de l'une est invisible à l'autre."""
+    secret = "Bonjour, merci de régler F-1 chez Dupuis."
+    recues: dict[UUID, list[str]] = {}
+    entreprises = [installer(moteur, sop("redaction")) for _ in range(2)]
+    for tour in ("d1", "d2"):
+        for e in entreprises:
+            modele = Consignes(redacteur=TEXTE, verificateur=CONFORME)
+            a = atelier(moteur, e, modele)
+            with Session(moteur) as s:
+                deposer(s, e, "relancer-client", [(tour, RELANCE)])
+                s.commit()
+                traiter(a)
+                if tour == "d1" and e == entreprises[0]:
+                    d = demande(s, e)
+                    decider(a, s, d.id, "Ana", "corriger", {"message": secret})
+                    s.commit()
+            recues[e] = modele.consignes
+    assert any(secret in c for c in recues[entreprises[0]])
+    assert not any("Dupuis" in c for c in recues[entreprises[1]])
 
 
 def test_echeance_depassee(moteur: Engine, en_attente: tuple[UUID, Horloge]) -> None:

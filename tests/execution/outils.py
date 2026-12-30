@@ -47,6 +47,18 @@ class Modele:
         return Reponse(texte=json.dumps(rendu), jetons_entree=100, jetons_sortie=20)
 
 
+class Consignes(Modele):
+    """Garde aussi ce que chaque agent a reçu comme consigne."""
+
+    def __init__(self, **reponses: Any) -> None:
+        super().__init__(**reponses)
+        self.consignes: list[str] = []
+
+    def envoyer(self, etape: str, messages: list[Message]) -> Reponse:
+        self.consignes.append(messages[0]["content"])
+        return super().envoyer(etape, messages)
+
+
 def sop(nom: str, **changements: Any) -> Sop:
     brut = yaml.safe_load((DOSSIER / f"{nom}.yaml").read_text("utf-8"))
     return lire_sop(yaml.safe_dump({**brut, **changements}, allow_unicode=True))

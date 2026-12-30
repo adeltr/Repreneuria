@@ -19,6 +19,11 @@ cas:
   donnees: {document: "Gants Pro\nFacture du 03/02/2024\nMontant : 80,00 €"}
   reponse: {numero: Gants Pro, tiers: Gants Pro, date_piece: "2024-02-03", montant: 80.0}
   attendu: {numero: "", champs_manquants: numero}
+- nom: notre entreprise prise pour le fournisseur
+  controle: true
+  donnees: {document: "De : Gants Pro\nÀ : Négoce Exemple SAS\nFacture F-16 du 03/02/2024\nMontant : 80,00 €"}
+  reponse: {numero: F-16, tiers: Négoce Exemple SAS, date_piece: "2024-02-03", montant: 80.0}
+  signale: notre propre entreprise
 - nom: montant inventé par le modèle
   controle: true
   donnees: {document: "Gants Pro\nFacture F-13 du 03/02/2024\nMontant : 80,00 €"}
