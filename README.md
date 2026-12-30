@@ -145,6 +145,21 @@ uv run repreneuria ontologie revoir <cible>
 | `ontologie moat-donnees` | Note du MOAT de données |
 | `ontologie evaluer negoce` | Rappel et précision face à la vérité terrain |
 
+## Concevoir l'organisation cible
+
+Une fois l'ontologie validée. Chaque étape refuse de partir sur des faits non relus, sauf `--brouillon`.
+
+| Commande | Livrable |
+|---|---|
+| `design diagnostic <cible>` | Cinq notes et sept constats au plus |
+| `design capacites <cible>` | Carte des capacités, classe et maturité. Noter les MOATs avant, dans la revue |
+| `design taches <cible>` | Temps, coût et catégories de chaque tâche |
+| `design structure <cible>` | Options notées, rôles, droits de décision, transition |
+| `design scoring <cible>` | Où placer les agents, valeur et MOIC recalculé |
+| `design tout <cible>` | Tout le dossier, avec une synthèse |
+
+Le dossier d'un pilote va dans `dossiers/`, ignoré par git. Celui de `negoce` est dans `donnees_test/negoce/rapports/design/`.
+
 ## Lancer une étape
 
 Dans une session Claude Code ouverte sur ce dépôt :

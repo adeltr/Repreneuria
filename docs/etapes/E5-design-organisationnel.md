@@ -110,17 +110,38 @@ Commande : `repreneuria design scoring <entreprise>`.
 
 ## Critères d'acceptation
 
-- [ ] `repreneuria design tout negoce --brouillon` enchaîne les 5 sous-étapes et produit les 5 livrables.
-- [ ] Sans `--brouillon`, une sous-étape refuse de démarrer si la précédente a des faits non validés.
-- [ ] Les défauts volontaires de `donnees_test/negoce/defauts.md` apparaissent dans les constats du diagnostic.
-- [ ] La carte compte entre 3 et 6 capacités différenciantes, chacune reliée à un MOAT.
-- [ ] Les mesures du diagnostic et les contrôles du design structurel sont testés sur un jeu écrit à la main.
-- [ ] Aucune valeur en euros n'apparaît pour une tâche sans voie de capture confirmée.
-- [ ] `scoring.md` contient l'écart entre le MOIC de E3 et le MOIC recalculé, avec son explication.
-- [ ] Le dossier de `negoce` est commité dans `donnees_test/negoce/rapports/design/`.
-- [ ] Chaque SOP candidate a ses leviers ; le MOIC recalculé vient du moteur de scénarios.
-- [ ] Le plan de transition contient la liste des points à soumettre au conseil pour le comité social et économique.
-- [ ] Le dossier complet fait moins de 30 pages.
+- [x] `repreneuria design tout negoce --brouillon` enchaîne les 5 sous-étapes et produit les 5 livrables.
+- [x] Sans `--brouillon`, une sous-étape refuse de démarrer si la précédente a des faits non validés.
+- [x] Les défauts volontaires de `donnees_test/negoce/defauts.md` apparaissent dans les constats du diagnostic.
+- [x] La carte compte entre 3 et 6 capacités différenciantes, chacune reliée à un MOAT.
+- [x] Les mesures du diagnostic et les contrôles du design structurel sont testés sur un jeu écrit à la main.
+- [x] Aucune valeur en euros n'apparaît pour une tâche sans voie de capture confirmée.
+- [x] `scoring.md` contient l'écart entre le MOIC de E3 et le MOIC recalculé, avec son explication.
+- [x] Le dossier de `negoce` est commité dans `donnees_test/negoce/rapports/design/`.
+- [x] Chaque SOP candidate a ses leviers ; le MOIC recalculé vient du moteur de scénarios.
+- [x] Le plan de transition contient la liste des points à soumettre au conseil pour le comité social et économique.
+- [x] Le dossier complet fait moins de 30 pages.
+
+Mesuré sur `negoce`, avec Qwen3-4B et une relecture humaine **simulée** (`relire-essai`). Pour refaire le dossier :
+
+```bash
+LLM_BASE_URL=factice://donnees_test/negoce/reponses_modele.json uv run repreneuria ontologie remplir negoce
+```
+
+```bash
+uv run repreneuria ontologie relire-essai negoce
+```
+
+Puis, avec `LLM_BASE_URL=factice://donnees_test/negoce/reponses_design.json`, dans cet ordre : `design relire-essai`, `design capacites`, `design relire-essai`, `design taches`, `design relire-essai`, `design tout`.
+
+Écarts assumés avec la fiche :
+
+- **Le modèle ne donne aucun chiffre.** Il range les tâches dans des catégories ; les notes d'automatisabilité, de maturité et de diagnostic sont calculées.
+- **Le type d'agent et le service viennent de règles** (verbe de la tâche, nom du processus) : le petit modèle s'y trompait trop souvent.
+- **Critères et options de structure sont calculés**, pas proposés par le modèle.
+- **Les tâches de référence d'un métier ne sont pas ajoutées** : le référentiel chargé est en anglais, et ROME n'est pas encore vérifié (E2).
+
+Ce que vaut Qwen3-4B face à la vérité terrain de `negoce`, avant relecture : 57 % des processus rattachés à la bonne capacité, 27 à 71 % des catégories justes selon l'attribut, et le même mode recommandé dans 43 % des cas. **Un modèle de cette taille ne suffit pas pour noter les tâches** : refaire l'essai avec un modèle plus grand avant un pilote.
 
 ## Hors périmètre
 

@@ -127,7 +127,7 @@ git push origin e<n>-termine
 | E2 | En cours : E2.3 et E2.4 terminées ; restent des sources (ROME, APQC, adresses, marchés publics, offres d'emploi, conjoncture) |
 | E3 | Terminée |
 | E4 | Terminée sur `negoce` ; reste à appliquer à un pilote |
-| E5 | À faire |
+| E5 | Terminée sur `negoce`, relecture humaine simulée ; reste à appliquer à un pilote |
 | E6 | À faire |
 | E7 | À faire |
 | E8 | À faire |
