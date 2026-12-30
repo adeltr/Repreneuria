@@ -9,7 +9,7 @@ import os
 import time
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Protocol, Self
+from typing import Any, Literal, Protocol, Self, get_args
 
 import httpx
 from pydantic import BaseModel, Field, ValidationError
@@ -19,6 +19,9 @@ from repreneuria.coeur.domaine.modeles import Modele
 
 PREFIXE_FACTICE = "factice://"
 RELANCES = 2
+# Façon de contraindre la réponse, selon le serveur : JSON libre ; schéma à la manière d'OpenAI
+# (vLLM, Ollama) ; schéma à la manière de llama.cpp.
+FormatReponse = Literal["json_object", "json_schema", "json_object_schema"]
 Message = dict[str, str]
 
 
@@ -48,18 +51,39 @@ class Transport(Protocol):
 
 
 class TransportHttp:
-    def __init__(self, url: str, modele: str, cle: str, client: httpx.Client | None = None) -> None:
+    def __init__(
+        self,
+        url: str,
+        modele: str,
+        cle: str,
+        client: httpx.Client | None = None,
+        forme: FormatReponse = "json_object",
+    ) -> None:
+        self._forme = forme
         self._url = f"{url.rstrip('/')}/chat/completions"
         self._modele = modele
         self._entetes = {"Authorization": f"Bearer {cle}"} if cle else {}
         self._client = client or httpx.Client(timeout=600)
 
     def envoyer(self, etape: str, messages: list[Message]) -> Reponse:
+        return self.envoyer_avec_schema(etape, messages, None)
+
+    def _format(self, schema: dict[str, Any] | None) -> dict[str, Any]:
+        if schema is None or self._forme == "json_object":
+            return {"type": "json_object"}
+        if self._forme == "json_schema":
+            detail = {"name": "reponse", "schema": schema, "strict": True}
+            return {"type": "json_schema", "json_schema": detail}
+        return {"type": "json_object", "schema": schema}
+
+    def envoyer_avec_schema(
+        self, etape: str, messages: list[Message], schema: dict[str, Any] | None
+    ) -> Reponse:
         corps = {
             "model": self._modele,
             "messages": messages,
             "temperature": 0,
-            "response_format": {"type": "json_object"},
+            "response_format": self._format(schema),
         }
         try:
             reponse = self._client.post(self._url, json=corps, headers=self._entetes)
@@ -126,7 +150,14 @@ class ClientModele:
             return cls(TransportFactice(reponses), "factice", journal)
         if not url or not modele:
             raise ConfigurationManquante("LLM_BASE_URL et LLM_MODEL sont obligatoires.")
-        return cls(TransportHttp(url, modele, os.environ.get("LLM_API_KEY", "")), modele, journal)
+        forme = os.environ.get("LLM_FORMAT", "").strip() or "json_object"
+        if forme not in get_args(FormatReponse):
+            raise ConfigurationManquante(
+                f"LLM_FORMAT vaut {forme!r}. Au choix : {', '.join(get_args(FormatReponse))}"
+            )
+        cle = os.environ.get("LLM_API_KEY", "")
+        transport = TransportHttp(url, modele, cle, forme=forme)  # type: ignore[arg-type]
+        return cls(transport, modele, journal)
 
     def enregistrer_dans(self, fichier: Path) -> None:
         self._transport = TransportEnregistreur(self._transport, fichier)
@@ -135,7 +166,8 @@ class ClientModele:
         self, schema: type[T], consigne: str, contenu: str, *, etape: str
     ) -> T:
         """Rend un objet conforme à `schema`, ou échoue après deux relances."""
-        attendu = json.dumps(schema.model_json_schema(), ensure_ascii=False)
+        forme = schema.model_json_schema()
+        attendu = json.dumps(forme, ensure_ascii=False)
         messages: list[Message] = [
             {
                 "role": "system",
@@ -146,7 +178,7 @@ class ClientModele:
             {"role": "user", "content": contenu},
         ]
         for tentative in range(RELANCES + 1):
-            texte = self._envoyer(etape, messages)
+            texte = self._envoyer(etape, messages, forme)
             try:
                 return schema.model_validate_json(_sans_cloture(texte))
             except ValidationError as erreur:
@@ -165,11 +197,15 @@ class ClientModele:
                 ]
         raise AssertionError("inatteignable")
 
-    def _envoyer(self, etape: str, messages: list[Message]) -> str:
+    def _envoyer(self, etape: str, messages: list[Message], schema: dict[str, Any]) -> str:
         debut = time.monotonic()
         reponse: Reponse | None = None
         try:
-            reponse = self._transport.envoyer(etape, messages)
+            # Le schéma part avec la requête quand le transport sait s'en servir.
+            if isinstance(self._transport, TransportHttp):
+                reponse = self._transport.envoyer_avec_schema(etape, messages, schema)
+            else:
+                reponse = self._transport.envoyer(etape, messages)
             return reponse.texte
         finally:
             self._journal(

@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from typing import Any
 
 import httpx
 import pytest
@@ -12,6 +13,7 @@ from repreneuria.coeur.modeles.client import (
     Appel,
     ClientModele,
     ErreurModele,
+    FormatReponse,
     TransportFactice,
     TransportHttp,
 )
@@ -77,6 +79,26 @@ def test_transport_http() -> None:
     assert recues[0].headers["Authorization"] == "Bearer cle"
     assert json.loads(recues[0].content)["model"] == "un-modele"
     assert (appels[0].jetons_entree, appels[0].jetons_sortie) == (12, 5)
+
+
+@pytest.mark.parametrize(
+    ("forme", "attendu"),
+    [
+        ("json_object", {"type": "json_object"}),
+        ("json_schema", "json_schema"),
+        ("json_object_schema", "schema"),
+    ],
+)
+def test_le_serveur_recoit_le_schema(forme: FormatReponse, attendu: object) -> None:
+    recus: list[dict[str, Any]] = []
+
+    def repondre(requete: httpx.Request) -> httpx.Response:
+        recus.append(json.loads(requete.content)["response_format"])
+        return httpx.Response(200, json={"choices": [{"message": {"content": BON}}]})
+
+    faux = httpx.Client(transport=httpx.MockTransport(repondre))
+    demander(ClientModele(TransportHttp("http://l", "m", "", faux, forme), "m", lambda _: None))
+    assert recus[0] == attendu or attendu in recus[0]
 
 
 @pytest.mark.parametrize("reponse", [httpx.Response(500), httpx.Response(200, json={})])

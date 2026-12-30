@@ -1,0 +1,30 @@
+sortie: {statut: conforme | ecart, ecart_montant: float, motif_ecart: str}
+consigne: Compare la pièce à la référence.
+cas:
+- nom: conforme
+  donnees: {numero: F-12, montant: 120.0}
+  reference: {reference_numero: F-12, reference_montant: 120.0}
+  attendu: {statut: conforme, ecart_montant: 0.0}
+- nom: arrondi d'un centime
+  donnees: {numero: F-12, montant: 120.01}
+  reference: {reference_numero: F-12, reference_montant: 120.0}
+  attendu: {statut: conforme}
+- nom: montant différent
+  donnees: {numero: F-12, montant: 130.0}
+  reference: {reference_numero: F-12, reference_montant: 120.0}
+  attendu: {statut: ecart, ecart_montant: 10.0}
+  signale: 130.00 au lieu de 120.00
+- nom: tiers presque identique
+  donnees: {tiers: Gants Pro Atlantiqe}
+  reference: {reference_tiers: Gants Pro Atlantique}
+  attendu: {statut: ecart}
+  signale: ressemble à
+- nom: référence inconnue
+  donnees: {numero: F-99, montant: 1.0}
+  attendu: {statut: ecart}
+  signale: Aucune référence
+- nom: montant non lu
+  donnees: {numero: F-12, montant: null}
+  reference: {reference_numero: F-12, reference_montant: 120.0}
+  attendu: {statut: ecart}
+  signale: montant manquant

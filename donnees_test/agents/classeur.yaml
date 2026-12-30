@@ -1,0 +1,22 @@
+sortie: {categorie: demandes-suivi | reclamations | retours | incertain}
+consigne: >-
+  Classe la demande du client. demandes-suivi : où en est la commande. reclamations : produit abîmé,
+  erreur ou mécontentement. retours : le client veut renvoyer un article. incertain : dans le doute.
+cas:
+- nom: suivi
+  donnees: {texte: "Bonjour, où en est ma commande BC12 ?"}
+  reponse: {categorie: demandes-suivi}
+  attendu: {categorie: demandes-suivi}
+- nom: réclamation
+  donnees: {texte: "Les gants sont arrivés déchirés, c'est inadmissible."}
+  reponse: {categorie: reclamations}
+  attendu: {categorie: reclamations}
+- nom: retour
+  donnees: {texte: "Je voudrais vous renvoyer deux cartons commandés en trop."}
+  reponse: {categorie: retours}
+  attendu: {categorie: retours}
+- nom: hors sujet
+  donnees: {texte: "Bonjour, êtes-vous ouverts le 15 août ?"}
+  reponse: {categorie: incertain}
+  attendu: {categorie: incertain}
+  signale: Catégorie incertaine

@@ -1,0 +1,21 @@
+sortie: {conforme: bool, motif_refus: str}
+consigne: >-
+  Dis si le texte proposé respecte le dossier. Il est conforme s'il est poli et ne contredit aucune
+  donnée. Donne le motif seulement en cas de refus.
+cas:
+- nom: texte juste
+  donnees: {numero: F-12, montant: 80.0, message: "Bonjour, la facture F-12 de 80 € reste due. Merci."}
+  reponse: {conforme: true, motif_refus: ""}
+  attendu: {conforme: true}
+- nom: montant faux, même si le modèle accepte
+  controle: true
+  donnees: {numero: F-12, montant: 80.0, message: "La facture F-12 de 95 € reste due."}
+  reponse: {conforme: true, motif_refus: ""}
+  attendu: {conforme: false}
+  signale: absent du dossier
+- nom: refus du modèle
+  controle: true
+  donnees: {numero: F-12, montant: 80.0, message: "Payez F-12 et vite."}
+  reponse: {conforme: false, motif_refus: Ton agressif}
+  attendu: {conforme: false}
+  signale: Ton agressif

@@ -1,0 +1,12 @@
+sortie: {commentaire: str}
+consigne: Commente en une phrase les résultats calculés. N'en calcule aucun autre.
+cas:
+- nom: commentaire juste
+  donnees: {ventes: [100.0, 200.0, 300.0]}
+  reponse: {commentaire: "Les ventes totalisent 600, avec une moyenne de 200."}
+  contient: ["600"]
+- nom: chiffre non calculé
+  controle: true
+  donnees: {ventes: [100.0, 200.0, 300.0]}
+  reponse: {commentaire: "Les ventes devraient atteindre 750."}
+  signale: Chiffre non calculé

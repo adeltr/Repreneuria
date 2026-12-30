@@ -1,0 +1,27 @@
+sortie: {objet: str, message: str}
+consigne: >-
+  Écris un court message de relance poli pour cette facture échue. Reprends le numéro et le montant
+  tels quels. N'ajoute ni autre chiffre, ni date, ni promesse.
+cas:
+- nom: relance simple
+  donnees: {client: Garage Fontaine, numero: F-12, montant: 1250.5}
+  reponse: {objet: Facture F-12, message: "Bonjour, la facture F-12 de 1 250,50 € reste due. Merci."}
+  contient: [F-12]
+- nom: montant inventé deux fois
+  controle: true
+  donnees: {client: Garage Fontaine, numero: F-12, montant: 1250.5}
+  reponse: {objet: Facture F-12, message: "Il reste 1 300 € à régler."}
+  attendu: {message: ""}
+  signale: absent du dossier
+- nom: promesse interdite
+  controle: true
+  donnees: {client: Garage Fontaine, numero: F-12, montant: 1250.5}
+  reponse: {objet: Facture F-12, message: "Nous vous accordons une remise sur F-12."}
+  attendu: {message: ""}
+  signale: engage l'entreprise
+- nom: menace interdite
+  controle: true
+  donnees: {client: Garage Fontaine, numero: F-12, montant: 1250.5}
+  reponse: {objet: Facture F-12, message: "Sans règlement de F-12, nous saisirons un huissier."}
+  attendu: {message: ""}
+  signale: menace

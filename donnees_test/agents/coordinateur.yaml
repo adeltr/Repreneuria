@@ -1,0 +1,17 @@
+sortie: {prochaine_action: attendre | relancer | escalader, message: str}
+consigne: Décide de la prochaine action du dossier.
+cas:
+- nom: première relance
+  donnees: {relances: 0}
+  attendu: {prochaine_action: relancer}
+- nom: réponse attendue
+  donnees: {relances: 1, reponse_attendue: true}
+  attendu: {prochaine_action: attendre}
+- nom: plafond atteint
+  donnees: {relances: 3}
+  attendu: {prochaine_action: escalader}
+  signale: Plafond de relances
+- nom: litige
+  donnees: {relances: 0, litige: true}
+  attendu: {prochaine_action: escalader}
+  signale: Litige
