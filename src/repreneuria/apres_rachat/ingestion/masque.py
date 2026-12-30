@@ -1,14 +1,17 @@
 """Masquage des noms de personnes, avant tout appel à un modèle.
 
-Aucun modèle ne participe : des règles locales trouvent les noms, un annuaire leur donne un
-pseudonyme stable. Dans le doute, on masque : perdre un mot vaut mieux que livrer un nom.
+Des règles locales trouvent les noms, un annuaire leur donne un pseudonyme stable. Un détecteur
+local peut les compléter (`detecteur.py`) ; rien ne sort de la machine.
+Dans le doute, on masque : perdre un mot vaut mieux que livrer un nom.
 """
 
 import re
 from collections import defaultdict
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Protocol
 
+from repreneuria.apres_rachat.ingestion.detecteur import DetecteurDeNoms
 from repreneuria.apres_rachat.textes import normaliser
 
 PRENOMS = frozenset((Path(__file__).parents[1] / "prenoms.txt").read_text("utf-8").split())
@@ -50,6 +53,7 @@ _CIVILITES = frozenset(
         "cordialement",
     ]
 )
+_PARTICULES = frozenset(["de", "du", "des", "d", "la", "le", "les", "a", "chez", "par"])
 # Mots d'organisation : « Direction Commerciale » n'est pas un nom de personne.
 _COMMUNS = frozenset(
     [
@@ -118,8 +122,16 @@ class Annuaire(Protocol):
 class Masque:
     """`apprendre` d'abord tous les textes, `masquer` ensuite : un prénom seul se résout alors."""
 
-    def __init__(self, annuaire: Annuaire) -> None:
+    def __init__(
+        self,
+        annuaire: Annuaire,
+        detecteur: DetecteurDeNoms | None = None,
+        connus: Iterable[str] = (),
+    ) -> None:
+        """`connus` : intitulés de rôle et logiciels, que le détecteur ne doit pas masquer."""
+        self._proteges = {_cle(m) for x in connus for m in x.split()}
         self._pseudonyme = annuaire.pour
+        self._detecteur = detecteur
         self._par_mot: dict[str, set[str]] = defaultdict(set)
         for nom in annuaire.connus:
             self._retenir(nom)
@@ -138,6 +150,16 @@ class Masque:
                 # « Bonjour Solène Marquant » commence au prénom ; « MARQUANT Solène », au nom.
                 debut = 0 if rangs[0] == len(mots) - 1 else rangs[0]
                 self._retenir(" ".join(mots[debut:]))
+        if self._detecteur is not None:
+            for nom in self._detecteur.noms(texte):
+                self._retenir_du_detecteur(nom)
+
+    def _retenir_du_detecteur(self, nom: str) -> None:
+        mots = [m for m in nom.split() if _cle(m) not in _PARTICULES]
+        # « Préparateur », « C0001 » : un métier ou un code, pas une personne.
+        if any(_cle(m) in self._proteges or any(x.isdigit() for x in m) for m in mots):
+            return
+        self._retenir(" ".join(mots))
 
     def _retenir(self, nom: str) -> None:
         mots = [m for m in nom.split() if _cle(m) not in _CIVILITES]

@@ -9,18 +9,25 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from repreneuria.apres_rachat.ingestion import extraction as ex
+from repreneuria.apres_rachat.ingestion.detecteur import depuis_environnement
 from repreneuria.apres_rachat.ingestion.formats import EXTENSIONS, DocumentIllisible, lire_document
 from repreneuria.apres_rachat.ingestion.masque import Annuaire, Masque
 from repreneuria.apres_rachat.ingestion.passages import decouper
 from repreneuria.apres_rachat.tables import Observation, Passage
 from repreneuria.coeur.modeles.client import ClientModele
 from repreneuria.coeur.organisation.depot import Depot
+from repreneuria.coeur.organisation.tables import Outil, Role
 from repreneuria.donnees.systemes.ingestion import empreinte
 from repreneuria.donnees.systemes.tables import Document
 
 ENTRETIENS = "entretiens"
 QUESTIONNAIRE = "questionnaire.csv"
 _PSEUDONYME = re.compile(r"\bP-\d+\b")
+
+
+def mots_connus(depot: Depot) -> list[str]:
+    roles = [r.intitule for r in depot.lister(Role)]
+    return [depot.entreprise().nom, *roles, *(o.nom for o in depot.lister(Outil))]
 
 
 def ingerer(
@@ -40,7 +47,7 @@ def ingerer(
             textes[chemin] = lire_document(chemin)
         except DocumentIllisible as erreur:
             refus.append(str(erreur))
-    masque = Masque(annuaire)
+    masque = Masque(annuaire, depuis_environnement(), mots_connus(depot))
     for chemin, texte in textes.items():
         masque.apprendre(texte)
         masque.apprendre(chemin.stem.replace("_", " "))
@@ -70,7 +77,7 @@ def preparer_passages(session: Session, depot: Depot, annuaire: Annuaire) -> int
     """Masque et découpe les documents qui ne l'ont pas encore été."""
     faits = {p.document_id for p in depot.lister(Passage)}
     documents = [d for d in depot.lister(Document) if d.nom != QUESTIONNAIRE]
-    masque = Masque(annuaire)
+    masque = Masque(annuaire, depuis_environnement(), mots_connus(depot))
     # Les entretiens d'abord : les gens s'y présentent par leur nom complet.
     for document in sorted(documents, key=lambda d: (d.type != ENTRETIENS, d.nom)):
         masque.apprendre(document.texte)

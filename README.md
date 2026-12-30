@@ -147,6 +147,26 @@ uv run repreneuria ontologie revoir <cible>
 | `ontologie moat-donnees` | Note du MOAT de données |
 | `ontologie evaluer negoce` | Rappel et précision face à la vérité terrain |
 
+### Renforcer le masquage des noms (conseillé pour un pilote)
+
+Les règles de base laissent passer des noms rares écrits sans prénom ni civilité. GLiNER2, un petit modèle local, les repère ; rien ne sort de la machine. Installer d'abord PyTorch dans sa version processeur : la version standard contient des composants propriétaires.
+
+```bash
+uv pip install torch --index-url https://download.pytorch.org/whl/cpu
+```
+
+```bash
+uv pip install "gliner2[local]"
+```
+
+Télécharger le modèle `fastino/gliner2-multi-v1` (1,2 Go) depuis Hugging Face dans un dossier, puis :
+
+```bash
+export DETECTEUR_NOMS=<dossier du modèle>
+```
+
+La première commande n'a pas pu être essayée ici : le site de PyTorch n'est pas accessible depuis l'environnement de développement. Sans `DETECTEUR_NOMS`, seules les règles s'appliquent.
+
 ## Concevoir l'organisation cible
 
 Une fois l'ontologie validée. Chaque étape refuse de partir sur des faits non relus, sauf `--brouillon`.

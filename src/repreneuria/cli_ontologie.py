@@ -18,7 +18,8 @@ from repreneuria.apres_rachat.entretiens.agent import Guide, mener, transcrire
 from repreneuria.apres_rachat.entretiens.plan import RoleAEntendre, proposer_plan
 from repreneuria.apres_rachat.evaluation import Evaluation, evaluer
 from repreneuria.apres_rachat.evaluation import Note as NoteObjet
-from repreneuria.apres_rachat.ingestion.lecture import ENTRETIENS
+from repreneuria.apres_rachat.ingestion.detecteur import depuis_environnement
+from repreneuria.apres_rachat.ingestion.lecture import ENTRETIENS, mots_connus
 from repreneuria.apres_rachat.ingestion.masque import AnnuaireEphemere, Masque
 from repreneuria.apres_rachat.questionnaire import modele_vierge
 from repreneuria.apres_rachat.revue.app import creer_app
@@ -195,7 +196,7 @@ def entretien(cible: Cible, role: Annotated[str, typer.Option(help="Intitulé ex
             else Pseudonymes(dossier_du_pilote(RACINE_PILOTES, cible))
         )
         texte = transcrire(role, mener(guide, lambda question: str(typer.prompt(question))))
-        masque = Masque(annuaire)
+        masque = Masque(annuaire, depuis_environnement(), mots_connus(depot))
         masque.apprendre(texte)
         texte = masque.masquer(texte)
         rang = sum(1 for d in depot.lister(Document) if d.type == ENTRETIENS) + 1
