@@ -1,0 +1,39 @@
+sop: relancer-client
+processus: Relancer
+assemblage: redaction-controlee
+version: 1
+entreprise: essai
+capacite: essai
+responsable: role:comptable
+leviers: [temps-de-traitement]
+donnees_interdites: [salaires, coordonnees-bancaires]
+mesures:
+  - {nom: taux_acceptation, cible: 0.9}
+valeur_prevue:
+  taches: [tache:essai]
+  gain_net_an_eur: {bas: 0, central: 0, haut: 0}
+declencheur: {type: manuel}
+entrees:
+  - {nom: facture, source: outil:gestion-commerciale, schema: {numero: str, client: str, montant: float}}
+etapes:
+  - id: rediger
+    type: agent
+    agent: relanceur
+    type_agent: redacteur
+    consigne: Rédiger la relance
+    entree: facture
+    sortie: {message: str}
+    autonomie: 2
+  - id: verifier
+    type: agent
+    agent: verificateur-relance
+    type_agent: verificateur
+    consigne: Contrôler le texte
+    sortie: {conforme: bool, motif_refus: str}
+    autonomie: 1
+    exterieur: true
+    validation: {par: role:comptable, delai_max: 24h}
+  - {id: envoyer, type: outil, outil: messagerie, action: envoyer, condition: validation.acceptee}
+escalades:
+  - {si: montant > 5000, vers: role:dirigeant, motif: Montant élevé}
+outils_autorises: [gestion-commerciale, messagerie]

@@ -203,8 +203,8 @@
   <g font-size="14" fill="#334155">
     <text x="78" y="1146" font-weight="700" fill="#0f172a">LangGraph</text>
     <text x="250" y="1146">enchaîne les étapes d'une SOP, reprend après arrêt</text>
-    <text x="78" y="1170" font-weight="700" fill="#0f172a">PydanticAI</text>
-    <text x="250" y="1170">fait tourner chaque agent avec des sorties typées</text>
+    <text x="78" y="1170" font-weight="700" fill="#0f172a">Huit types d'agents</text>
+    <text x="250" y="1170">sorties typées, contrôlées par le code</text>
     <text x="78" y="1194" font-weight="700" fill="#0f172a">File de validation</text>
     <text x="250" y="1194">l'humain approuve, corrige ou refuse</text>
     <text x="78" y="1218" font-weight="700" fill="#0f172a">Traces</text>

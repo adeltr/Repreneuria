@@ -20,7 +20,7 @@ from repreneuria.coeur.organisation.tables import Compte
 from repreneuria.coeur.valeur.leviers import EncaissementPlusRapide
 from repreneuria.coeur.valeur.parametres import SCENARIOS, Mode, NomScenario, Parametres
 from repreneuria.coeur.valeur.valeur import ValeurTache, Valorisation
-from repreneuria.coeur.valeur.vers_leviers import leviers_des_taches
+from repreneuria.coeur.valeur.vers_leviers import leviers_des_taches, montee_en_charge
 from repreneuria.design_orga.libelles import AGENTS, SERVICES, VOIES
 from repreneuria.design_orga.parametres import ParametresDesign
 from repreneuria.design_orga.tables import NotationTache
@@ -196,8 +196,11 @@ def comparer_moic(
     parametres: Parametres,
     ps: ParametresScreening,
     analyste: str,
+    realise: Mapping[str, float] | None = None,
 ) -> ComparaisonMoic:
-    """Mêmes hypothèses financières avant et après : seuls le gain IA et la dépendance changent."""
+    """`realise` : par processus, valeur annuelle mesurée (E7.4), qui remplace la prévision.
+
+    Mêmes hypothèses financières avant et après : seuls le gain IA et la dépendance changent."""
     h = simulation.hypotheses_par_defaut(finance, None, ps)
     dernier = finance.dernier
     exposee = dernier.marge_brute if secteur == "distribution" else dernier.valeur_ajoutee
@@ -228,7 +231,9 @@ def comparer_moic(
 
     gains = {
         s: sum(
-            x.delta_attendu
+            -mesuree * montee_en_charge(h.duree, parametres)
+            if (mesuree := (realise or {}).get(x.id.split(":")[1])) is not None
+            else x.delta_attendu
             for x in leviers_des_taches(valorisation, s, h.duree, parametres)
             if x.statut == "valide"
         )

@@ -46,7 +46,7 @@ Toute violation est un échec de tâche, même si les tests passent.
 - PostgreSQL 16, SQLAlchemy 2, migrations Alembic
 - Pydantic v2 pour tous les schémas
 - FastAPI pour l'API, Typer pour la ligne de commande `repreneuria`
-- LangGraph et PydanticAI pour l'exécution, dans `execution/` seulement
+- LangGraph pour l'exécution, dans `execution/` seulement ; les agents passent par `coeur/modeles`
 - pytest, ruff (lint et format), mypy en mode strict sur `coeur/`
 
 Les outils complémentaires (GLiNER2, Auto-Ontology, TimesFM, LangWatch…) n'entrent qu'en E8, après comparaison avec la solution de base.

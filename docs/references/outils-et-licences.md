@@ -15,7 +15,7 @@ Le système se construit sans les outils complémentaires. Chacun est évalué e
 | Outil | Dépôt | Licence | Usage | Étape |
 |---|---|---|---|---|
 | LangGraph | `langchain-ai/langgraph` | MIT | Workflows avec reprise après arrêt | E7 |
-| PydanticAI | `pydantic/pydantic-ai` | MIT | Agents à sorties typées | E7 |
+| PydanticAI | `pydantic/pydantic-ai` | MIT | Agents à sorties typées. Non retenu en E7 : `coeur/modeles` le fait déjà | — |
 | Agency Agents | `msitarzewski/agency-agents` | MIT | Fiches d'agents à adapter : plus de 230 annoncées, une trentaine utiles à la gestion d'une entreprise, en anglais et pour un contexte américain | E6 |
 | Public APIs | `public-apis/public-apis` | MIT pour la liste | Annuaire pour découvrir des sources externes. Chaque API a ses propres conditions | E2 |
 | pg8000 | `tlocke/pg8000` | BSD 3 clauses | Pilote PostgreSQL. Remplace `psycopg`, sous LGPL | E0 |
@@ -65,7 +65,7 @@ Le protocole de comparaison est dans `docs/etapes/E8-outils-complementaires.md`.
 | MCP Pennylane | Aucun dépôt dans la source | À rechercher en E8 si une PME pilote utilise ce logiciel |
 | Poids des modèles | Seule la licence du code a été lue | Vérifier la licence des poids de GLiNER2, ScaleDown et TimesFM en E8, avant tout essai |
 | LLM open source | Choisi le 29 décembre 2026 : Mistral Small 3.2 24B (`mistralai/Mistral-Small-3.2-24B-Instruct-2506`). Licence Apache 2.0 déclarée sur sa page Hugging Face | Pas encore exécuté : à éprouver en français sur les documents d'essai en E4 |
-| Dépendances indirectes sous MPL 2.0 | `certifi` (tirée par `httpx`) et `pathspec` (développement). MPL 2.0 permet la vente et l'hébergement tant que leurs fichiers ne sont pas modifiés, mais la règle 12 ne la cite pas | Décision du porteur du projet : admettre MPL 2.0 en dépendance non modifiée, ou remplacer `httpx` |
+| Dépendances indirectes sous MPL 2.0 | `certifi` (tirée par `httpx`), `meteorjson` (tirée par LangGraph depuis E7) et `pathspec` (développement). MPL 2.0 permet la vente et l'hébergement tant que leurs fichiers ne sont pas modifiés, mais la règle 12 ne la cite pas | Décision du porteur du projet : admettre MPL 2.0 en dépendance non modifiée, ou remplacer `httpx` |
 
 ## Sources de données
 

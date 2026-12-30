@@ -71,7 +71,9 @@ vllm serve mistralai/Mistral-Small-3.2-24B-Instruct-2506
 export LLM_BASE_URL=http://localhost:8000/v1 LLM_MODEL=mistralai/Mistral-Small-3.2-24B-Instruct-2506
 ```
 
-Ces commandes n'ont pas encore été essayées sur ce projet : les tests utilisent un modèle factice.
+Ajouter `LLM_FORMAT=json_schema` avec ces deux serveurs, `json_object_schema` avec llama.cpp : le serveur impose alors la forme de la réponse. Sans cela, un petit modèle peut rendre un objet vide.
+
+Mistral, Ollama et vLLM n'ont pas encore été essayés sur ce projet. Les essais réels ont été faits avec Qwen3-4B et llama.cpp ; les tests utilisent un modèle factice.
 
 ## Essayer le cœur
 
@@ -172,6 +174,30 @@ La commande écrit en brouillon les trois procédures les mieux classées, leurs
 
 ```bash
 uv run repreneuria sop valider <fichier.yaml> --entreprise <cible>
+```
+
+## Faire tourner les SOPs
+
+Sur l'entreprise de test seulement : aucun connecteur vers de vrais logiciels n'existe encore. Les dossiers, le modèle et le valideur sont simulés.
+
+```bash
+uv run repreneuria execution essayer negoce payer-les-fournisseurs --nombre 60 --laisser
+```
+
+```bash
+uv run repreneuria execution revoir negoce
+```
+
+`--laisser` garde les demandes ouvertes, pour les trancher vous-même dans la page Validations. La page Agents compare valeur prévue et valeur mesurée, et porte l'arrêt d'urgence. Le MOIC recalculé avec les valeurs mesurées :
+
+```bash
+uv run repreneuria execution mesurer negoce
+```
+
+Arrêter tous les agents depuis le terminal :
+
+```bash
+uv run repreneuria execution arreter negoce --auteur "<votre nom>" --motif "<pourquoi>"
 ```
 
 ## Lancer une étape

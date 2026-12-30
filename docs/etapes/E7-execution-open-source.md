@@ -24,7 +24,7 @@ Les agents ne discutent pas librement entre eux. Une SOP est un **workflow déte
 ```
 SOP (YAML) ─→ traducteur ─→ graphe LangGraph ─→ exécution
                                    │
-                    étape agent ───┼─→ PydanticAI ─→ couche modèles
+                    étape agent ───┼─→ classe d'agent ─→ couche modèles
                     étape outil ───┼─→ connecteur d'outil
                     validation ────┼─→ file de validation ─→ humain
                                    └─→ trace de chaque étape
@@ -37,9 +37,9 @@ SOP (YAML) ─→ traducteur ─→ graphe LangGraph ─→ exécution
 Dans `execution/moteur/`.
 
 - **Traducteur** : construit un graphe LangGraph à partir d'une SOP validée. Un nœud par étape. Les conditions et escalades deviennent des arêtes conditionnelles. Le traducteur ne modifie jamais la SOP.
-- **Reprise** : l'état du workflow est persisté dans PostgreSQL (mécanisme de points de reprise de LangGraph). Un workflow en attente de validation survit à un redémarrage.
-- **Étape `agent`** : un agent PydanticAI construit à partir de la fiche d'agent et de la consigne de l'étape. Sortie validée par le schéma de l'étape. Passe par `coeur/modeles`.
-- **Étape `outil`** : interface `Connecteur` avec `lire` et `agir`. Pour `negoce`, des connecteurs simulés : les exports de systèmes, une messagerie factice qui écrit dans une table `message_sortant`. Pour un pilote, les connecteurs réels sont écrits au cas par cas, d'abord en lecture seule ; toute action réelle demande l'accord écrit du responsable côté entreprise.
+- **Reprise** : l'état du workflow est persisté dans PostgreSQL (points de reprise de LangGraph, avec un stockage maison : le module officiel impose `psycopg`, sous LGPL). Un workflow en attente de validation survit à un redémarrage.
+- **Étape `agent`** : une instance de la classe de son type (E7.2), construite à partir de la fiche d'agent et de la consigne de l'étape. PydanticAI n'est pas utilisé : `coeur/modeles` rend déjà des sorties typées avec relances. Sortie validée par le schéma de l'étape. Passe par `coeur/modeles`.
+- **Étape `outil`** : interface `Connecteur` avec `lire` et `agir`. Pour `negoce`, des connecteurs simulés : les exports de systèmes, les actions vont dans une boîte d'envoi, la table `action_faite`. Pour un pilote, les connecteurs réels sont écrits au cas par cas, d'abord en lecture seule ; toute action réelle demande l'accord écrit du responsable côté entreprise.
 - **Volumes** : exécution par lots, file d'attente, plafond d'exécutions simultanées. Une SOP doit tenir des dizaines de milliers d'exécutions par an.
 - **Étape `regle`** : évaluée par le mini-langage de conditions de E6.
 - **Garde-fous**, appliqués par le moteur et non laissés au bon vouloir de l'agent :
@@ -51,7 +51,7 @@ Dans `execution/moteur/`.
 - **Déclencheurs** : `manuel` (commande), `planifie` (planificateur simple), `evenement` (table `evenement` en base).
 - Tables : `execution` (SOP, version, état, début, fin, coût), `execution_etape` (entrée, sortie, durée, jetons, erreur).
 
-Commande : `repreneuria sop executer <sop> --entreprise negoce`.
+Commande : `repreneuria execution essayer negoce <sop>`.
 
 ### E7.2 — Bibliothèque d'agents par type
 
@@ -125,22 +125,36 @@ Sur `negoce`, il n'y a pas de vrai humain ni de vraie durée. Un **simulateur de
 
 ## Critères d'acceptation
 
-- [ ] Une SOP de `negoce` s'exécute de bout en bout : déclenchement, étapes d'agent, arrêt en validation, décision humaine dans l'interface, action simulée, fin.
-- [ ] Un workflow en attente de validation reprend après un redémarrage du service.
-- [ ] Les huit classes d'agents existent, chacune avec son jeu d'évaluation et ses contrôles testés.
-- [ ] Un test prouve qu'un `Redacteur` ne peut pas produire un montant absent de ses données d'entrée.
-- [ ] Un test prouve qu'un `Veilleur` ne peut pas appeler une source hors du registre.
-- [ ] Les cinq schémas d'assemblage s'exécutent chacun sur une SOP d'exemple.
-- [ ] Un test prouve qu'un agent ne peut pas appeler un outil hors de `outils_autorises`.
-- [ ] Un test prouve qu'une instruction placée dans un document lu par l'agent n'est pas suivie.
-- [ ] Une demande dont l'échéance est dépassée est escaladée et l'action n'est pas exécutée.
-- [ ] Le tableau de bord affiche valeur prévue et valeur réalisée pour la SOP exécutée, par levier, avec le « potentiel non compté » séparé.
-- [ ] Avec le simulateur réglé à 97 % d'acceptation sur 60 exécutions, le système propose une montée d'autonomie. Réglé à 75 %, il descend le niveau.
-- [ ] Les 3 SOPs de `negoce` tournent.
-- [ ] Une SOP tient 10 000 exécutions simulées sans perte ni doublon.
-- [ ] La valeur réalisée met à jour les leviers, et le MOIC recalculé vient du moteur de scénarios.
+- [x] Une SOP de `negoce` s'exécute de bout en bout : déclenchement, étapes d'agent, arrêt en validation, décision humaine dans l'interface, action simulée, fin.
+- [x] Un workflow en attente de validation reprend après un redémarrage du service.
+- [x] Les huit classes d'agents existent, chacune avec son jeu d'évaluation et ses contrôles testés.
+- [x] Un test prouve qu'un `Redacteur` ne peut pas produire un montant absent de ses données d'entrée.
+- [x] Un test prouve qu'un `Veilleur` ne peut pas appeler une source hors du registre.
+- [x] Les cinq schémas d'assemblage s'exécutent chacun sur une SOP d'exemple.
+- [x] Un test prouve qu'un agent ne peut pas appeler un outil hors de `outils_autorises`.
+- [x] Un test prouve qu'une instruction placée dans un document lu par l'agent n'est pas suivie.
+- [x] Une demande dont l'échéance est dépassée est escaladée et l'action n'est pas exécutée.
+- [x] Le tableau de bord affiche valeur prévue et valeur réalisée pour la SOP exécutée, par levier, avec le « potentiel non compté » séparé.
+- [x] Avec le simulateur réglé à 97 % d'acceptation sur 60 exécutions, le système propose une montée d'autonomie. Réglé à 75 %, il descend le niveau.
+- [x] Les 3 SOPs de `negoce` tournent.
+- [x] Une SOP tient 10 000 exécutions simulées sans perte ni doublon.
+- [x] La valeur réalisée met à jour les leviers, et le MOIC recalculé vient du moteur de scénarios.
 - [ ] Sur le pilote : au moins une SOP en service avec de vrais valideurs, et un premier relevé de valeur réalisée. Ce critère dépend de l'accord de l'entreprise ; s'il n'est pas réuni, le dire.
-- [ ] `coeur/` et `sops/` n'importent toujours pas LangGraph.
+- [x] `coeur/` et `sops/` n'importent toujours pas LangGraph.
+
+### Résultats sur `negoce`
+
+- **10 000 factures simulées** : 10 000 dossiers terminés, 8 943 enregistrements pour 8 943 factures conformes, en 5 min 30. La suite de tests en rejoue 1 000.
+- **Vrai modèle** (Qwen3-4B) sur 9 factures inventées : 5 lues sans faute, 4 envoyées à un humain (dont 3 numéros non lus), aucune valeur fausse enregistrée, instruction cachée non suivie. Un modèle plus grand est à prévoir avant un pilote.
+- **Valeur réalisée** : calculée d'après des durées de validation supposées. Elle éprouve la mesure, elle ne prouve aucun gain.
+- **Critère du pilote non atteint** : aucun pilote, aucun vrai valideur.
+
+### Reste à faire, avec le premier vrai connecteur
+
+- Déclencheur `planifie` : aucun planificateur ne tourne encore ; aucune SOP de `negoce` n'en a besoin.
+- Relevé mensuel des indicateurs lus dans les systèmes, et mesure des leviers autres que le temps : affichés « pas encore de mesure ».
+- Plafond de relances par semaine : seul le plafond par dossier existe.
+- `Rapprocheur` : règles exactes seulement ; un cas flou va à un humain, pas à un modèle.
 
 ## Hors périmètre
 

@@ -128,8 +128,8 @@ git push origin e<n>-termine
 | E3 | Terminée |
 | E4 | Terminée sur `negoce` ; reste à appliquer à un pilote |
 | E5 | Terminée sur `negoce`, relecture humaine simulée ; reste à appliquer à un pilote |
-| E6 | Terminée sur `negoce` : trois SOPs en brouillon, à exécuter en E7 |
-| E7 | À faire |
+| E6 | Terminée sur `negoce` : trois SOPs en brouillon |
+| E7 | Terminée sur `negoce`, dossiers et valideur simulés ; reste à appliquer à un pilote |
 | E8 | À faire |
 | E9 | À faire |
 | E10 | À faire |

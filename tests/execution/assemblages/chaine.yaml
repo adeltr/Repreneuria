@@ -1,0 +1,42 @@
+sop: payer-facture
+processus: Payer
+assemblage: chaine-de-traitement
+version: 1
+entreprise: essai
+capacite: essai
+responsable: role:comptable
+leviers: [temps-de-traitement]
+donnees_interdites: [salaires, coordonnees-bancaires]
+mesures:
+  - {nom: taux_acceptation, cible: 0.9}
+valeur_prevue:
+  taches: [tache:essai]
+  gain_net_an_eur: {bas: 0, central: 0, haut: 0}
+declencheur: {type: evenement, evenement: facture-recue}
+entrees:
+  - {nom: piece, source: outil:messagerie, schema: {document: str}}
+  - {nom: reference, source: outil:erp, schema: {reference_numero: str, reference_montant: float}}
+etapes:
+  - id: saisir
+    type: agent
+    agent: extracteur-factures
+    type_agent: extracteur
+    consigne: Lire la facture
+    entree: piece
+    sortie: {numero: str, montant: float, champs_manquants: str}
+    autonomie: 3
+    justification_autonomie: Mesurée à l'essai
+  - id: rapprocher
+    type: agent
+    agent: rapprocheur-factures
+    type_agent: rapprocheur
+    consigne: Comparer
+    entree: reference
+    sortie: {statut: conforme | ecart, ecart_montant: float, motif_ecart: str}
+    autonomie: 3
+    justification_autonomie: Mesurée à l'essai
+  - {id: enregistrer, type: outil, outil: erp, action: enregistrer, condition: statut == 'conforme'}
+escalades:
+  - {si: statut == 'ecart', vers: role:comptable, motif: Écart}
+  - {si: montant > 5000, vers: role:dirigeant, motif: Montant élevé}
+outils_autorises: [erp, messagerie]

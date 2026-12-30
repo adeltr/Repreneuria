@@ -12,7 +12,7 @@ import yaml
 from cryptography.fernet import Fernet
 from sqlalchemy import select
 
-from repreneuria import __version__, cli_design, cli_ontologie, cli_sop
+from repreneuria import __version__, cli_design, cli_execution, cli_ontologie, cli_sop
 from repreneuria.apres_rachat.ingestion.lecture import QUESTIONNAIRE, ingerer
 from repreneuria.apres_rachat.remplissage import ranger_questionnaire
 from repreneuria.avant_rachat import screening as module_screening
@@ -65,6 +65,7 @@ app.add_typer(app_organisation, name="organisation")
 app.add_typer(cli_ontologie.app, name="ontologie")
 app.add_typer(cli_design.app, name="design")
 app.add_typer(cli_sop.app, name="sop")
+app.add_typer(cli_execution.app, name="execution")
 app_valeur = typer.Typer(no_args_is_help=True, help="Valeur des tâches.")
 app.add_typer(app_valeur, name="valeur")
 app_scenario = typer.Typer(no_args_is_help=True, help="Simulation du MOIC.")

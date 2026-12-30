@@ -140,7 +140,7 @@ Le détail est dans `docs/references/agents.md`.
 
 ## 10. Outils
 
-**Socle, dès le départ** : Python, PostgreSQL, un LLM open source servi par une API compatible OpenAI, LangGraph et PydanticAI pour l'exécution, Agency Agents comme source de fiches d'agents, l'annuaire Public APIs pour découvrir des sources.
+**Socle, dès le départ** : Python, PostgreSQL, un LLM open source servi par une API compatible OpenAI, LangGraph pour l'exécution, Agency Agents comme source de fiches d'agents, l'annuaire Public APIs pour découvrir des sources.
 
 **Complémentaires, évalués en E8** : GLiNER2, ScaleDown, Auto-Ontology, TimesFM, LangWatch, Agent Memory, Company Brain, AgenticOS, ZeroAuthy. Chacun n'entre que s'il bat la solution de base sur une mesure.
 

@@ -1,0 +1,30 @@
+sop: surveiller-clients
+processus: Surveiller
+assemblage: veille-puis-declenchement
+version: 1
+entreprise: essai
+capacite: essai
+responsable: role:comptable
+leviers: [temps-de-traitement]
+donnees_interdites: [salaires, coordonnees-bancaires]
+mesures:
+  - {nom: taux_acceptation, cible: 0.9}
+valeur_prevue:
+  taches: [tache:essai]
+  gain_net_an_eur: {bas: 0, central: 0, haut: 0}
+declencheur: {type: planifie, frequence: chaque jour 7h}
+entrees:
+  - {nom: client, source: outil:crm, schema: {siren: str}}
+etapes:
+  - id: veiller
+    type: agent
+    agent: veilleur-solvabilite
+    type_agent: veilleur
+    consigne: Surveiller les annonces
+    entree: client
+    sortie: {alerte: str, source: str}
+    autonomie: 3
+    justification_autonomie: Informe sans agir
+escalades:
+  - {si: alerte != '', vers: role:comptable, motif: Client en procédure}
+outils_autorises: [crm]

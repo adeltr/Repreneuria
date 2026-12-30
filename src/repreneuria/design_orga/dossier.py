@@ -183,6 +183,21 @@ class Atelier:
         self._ecrire("scoring.md", sco.rendre(resultat))
         return resultat
 
+    def moic_realise(self, realise: dict[str, float]) -> sco.ComparaisonMoic:
+        """MOIC avec les valeurs mesurées à la place des prévisions, par le même moteur."""
+        vue, _ = self.lignes_de_taches()
+        return sco.comparer_moic(
+            self.depot.entreprise_id,
+            self.depot.entreprise().secteur,
+            self._finance(),
+            self._valoriser(vue)[0],
+            self._dependance(vue),
+            self._parametres,
+            parametres_screening(),
+            "mesure des SOPs",
+            realise,
+        )
+
     def tout(self, client: ClientModele) -> None:
         diagnostic = self.diagnostic()
         capacites = self.capacites(client)

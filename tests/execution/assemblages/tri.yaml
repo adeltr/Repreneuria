@@ -1,0 +1,37 @@
+sop: trier-demande
+processus: Trier
+assemblage: tri-puis-orientation
+version: 1
+entreprise: essai
+capacite: essai
+responsable: role:comptable
+leviers: [temps-de-traitement]
+donnees_interdites: [salaires, coordonnees-bancaires]
+mesures:
+  - {nom: taux_acceptation, cible: 0.9}
+valeur_prevue:
+  taches: [tache:essai]
+  gain_net_an_eur: {bas: 0, central: 0, haut: 0}
+declencheur: {type: evenement, evenement: demande-recue}
+entrees:
+  - {nom: demande, source: outil:messagerie, schema: {texte: str}}
+etapes:
+  - id: trier
+    type: agent
+    agent: classeur-demandes
+    type_agent: classeur
+    consigne: Classer
+    entree: demande
+    sortie: {categorie: simple | litige | incertain}
+    autonomie: 3
+    justification_autonomie: Mesurée à l'essai
+  - {id: ranger, type: outil, outil: crm, action: enregistrer, condition: categorie == 'simple'}
+  - id: traiter-litige
+    type: humain
+    role: role:dirigeant
+    tache: Traiter le litige
+    sortie: {suite: str}
+    condition: categorie == 'litige'
+escalades:
+  - {si: categorie == 'incertain', vers: role:comptable, motif: Doute}
+outils_autorises: [crm, messagerie]

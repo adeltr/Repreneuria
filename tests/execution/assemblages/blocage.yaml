@@ -1,0 +1,31 @@
+sop: bloquer-credit
+processus: Bloquer
+assemblage: suivi-de-dossier
+version: 1
+entreprise: essai
+capacite: essai
+responsable: role:comptable
+leviers: [temps-de-traitement]
+donnees_interdites: [salaires, coordonnees-bancaires]
+mesures:
+  - {nom: taux_acceptation, cible: 0.9}
+valeur_prevue:
+  taches: [tache:essai]
+  gain_net_an_eur: {bas: 0, central: 0, haut: 0}
+declencheur: {type: evenement, evenement: fin-surveiller-clients}
+entrees:
+  - {nom: alerte, source: sop:surveiller-clients, schema: {siren: str, alerte: str}}
+etapes:
+  - id: suivre
+    type: agent
+    agent: coordinateur-credit
+    type_agent: coordinateur
+    consigne: Suivre le dossier
+    entree: alerte
+    sortie: {prochaine_action: attendre | relancer | escalader, message: str}
+    autonomie: 1
+    validation: {par: role:comptable, delai_max: 24h}
+  - {id: noter, type: outil, outil: crm, action: enregistrer, condition: prochaine_action == 'relancer'}
+escalades:
+  - {si: prochaine_action == 'escalader', vers: role:dirigeant, motif: Dossier bloqué}
+outils_autorises: [crm]
