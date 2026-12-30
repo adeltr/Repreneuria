@@ -1,0 +1,66 @@
+processus: Traiter les commandes
+procedure_ecrite: true
+executions_an: 18000.0
+etapes:
+- id: ouvrir-et-distribuer-le-courrier
+  type: humain
+  tache: Ouvrir et distribuer le courrier
+  role: Accueil et standard
+  outils:
+  - Messagerie
+  fois_par_an: 12000.0
+  minutes: 4.8
+  place: flux
+- id: saisir-les-commandes-dans-l-erp
+  type: humain
+  tache: Saisir les commandes dans l'ERP
+  role: Administration des ventes
+  outils:
+  - ERP
+  - Messagerie
+  fois_par_an: 18000.0
+  minutes: 19.2
+  place: flux
+  remarques:
+  - Ressaisie possible entre ERP et Messagerie
+  - 'Attente possible : le dossier passe de Accueil et standard à Administration des ventes'
+- id: controler-les-prix-et-les-remises
+  type: humain
+  tache: Contrôler les prix et les remises
+  role: Administration des ventes
+  outils:
+  - ERP
+  - Messagerie
+  fois_par_an: 18000.0
+  minutes: 7.2
+  place: flux
+- id: confirmer-les-delais-aux-clients
+  type: humain
+  tache: Confirmer les délais aux clients
+  role: Administration des ventes
+  outils:
+  - Messagerie
+  fois_par_an: 12000.0
+  minutes: 14.4
+  place: flux
+- id: debloquer-les-commandes-en-litige
+  type: humain
+  tache: Débloquer les commandes en litige
+  role: Responsable de l'administration des ventes
+  outils:
+  - Messagerie
+  fois_par_an: 900.0
+  minutes: 37.3
+  place: exception
+- id: repartir-le-travail-de-l-equipe
+  type: humain
+  tache: Répartir le travail de l'équipe
+  role: Responsable de l'administration des ventes
+  outils:
+  - ERP
+  fois_par_an: 230.0
+  minutes: 167.0
+  place: autre_rythme
+questions:
+- '« Débloquer les commandes en litige » ne concerne qu''une partie des dossiers : lesquels, et qui
+  en décide ?'

@@ -1,0 +1,172 @@
+sop: traiter-les-commandes
+version: 1
+entreprise: negoce-exemple-sas
+processus: Traiter les commandes
+capacite: repondre-vite-a-une-demande-de-prix
+differenciante: true
+responsable: role:administration-des-ventes
+assemblage: chaine-de-traitement
+leviers:
+- temps-de-traitement
+- erreurs-et-reprises
+declencheur:
+  type: evenement
+  evenement: piece-recue-traiter-les-commandes
+entrees:
+- nom: piece
+  source: outil:messagerie
+  schema:
+    document: str
+- nom: reference
+  source: outil:erp
+  schema:
+    reference_numero: str
+    reference_montant: float
+etapes:
+- id: ouvrir-et-distribuer-le-courrier
+  type: agent
+  tache: Ouvrir et distribuer le courrier
+  agent: classeur-administration-des-ventes
+  type_agent: classeur
+  consigne: >-
+    Ouvrir et distribuer le courrier. Choisis la catégorie qui correspond. Au moindre doute, choisis
+    « incertain ».
+  entree: piece
+  sortie:
+    categorie: a-traiter | autre | incertain
+    motif_tri: str
+  autonomie: 1
+  validation:
+    par: role:accueil-et-standard
+    delai_max: 24h
+- id: saisir-les-commandes-dans-l-erp
+  type: agent
+  tache: Saisir les commandes dans l'ERP
+  agent: extracteur-administration-des-ventes
+  type_agent: extracteur
+  consigne: >-
+    Saisir les commandes dans l'ERP. Lis le document et remplis chaque champ avec ce qui y est écrit.
+    Laisse vide un champ absent.
+  entree: piece
+  sortie:
+    numero: str
+    client: str
+    date_piece: date
+    montant: float
+    champs_manquants: str
+  autonomie: 1
+  validation:
+    par: role:administration-des-ventes
+    delai_max: 24h
+  condition: categorie == 'a-traiter'
+- id: controler-les-prix-et-les-remises
+  type: agent
+  tache: Contrôler les prix et les remises
+  agent: rapprocheur-administration-des-ventes
+  type_agent: rapprocheur
+  consigne: >-
+    Contrôler les prix et les remises. Compare la pièce à la référence, champ par champ. Déclare un
+    écart dès qu'une valeur diffère et dis laquelle.
+  entree: reference
+  sortie:
+    statut: conforme | ecart
+    ecart_montant: float
+    motif_ecart: str
+  autonomie: 1
+  validation:
+    par: role:administration-des-ventes
+    delai_max: 24h
+  condition: categorie == 'a-traiter'
+- id: debloquer-les-commandes-en-litige
+  type: humain
+  tache: Débloquer les commandes en litige
+  sortie:
+    decision: poursuivre | abandonner
+  role: role:responsable-de-l-administration-des-ventes
+  condition: statut == 'ecart'
+- id: enregistrer
+  type: outil
+  outil: erp
+  action: enregistrer
+  interface: fichier
+  condition: statut == 'conforme' ou decision == 'poursuivre'
+- id: confirmer-les-delais-aux-clients
+  type: agent
+  tache: Confirmer les délais aux clients
+  agent: coordinateur-administration-des-ventes
+  type_agent: coordinateur
+  consigne: >-
+    Confirmer les délais aux clients. Rédige une réponse courte et polie. N'utilise que les données
+    du dossier et ne promets rien.
+  entree: piece
+  sortie:
+    objet: str
+    message: str
+  autonomie: 1
+  exterieur: true
+  condition: statut == 'conforme' ou decision == 'poursuivre'
+- id: controler-confirmer-les-delais-aux-clients
+  type: agent
+  agent: verificateur-administration-des-ventes
+  type_agent: verificateur
+  consigne: >-
+    Vérifie que chaque chiffre et chaque engagement du texte figure dans le dossier. Donne le motif
+    d'un refus.
+  entree: piece
+  sortie:
+    conforme: bool
+    motif_refus: str
+  autonomie: 1
+  validation:
+    par: role:administration-des-ventes
+    delai_max: 24h
+  condition: statut == 'conforme' ou decision == 'poursuivre'
+- id: envoyer-confirmer-les-delais-aux-clients
+  type: outil
+  exterieur: true
+  outil: messagerie
+  action: envoyer
+  interface: api
+  condition: validation.acceptee
+escalades:
+- si: categorie == 'incertain'
+  vers: role:administration-des-ventes
+  motif: Demande à trier à la main
+- si: champs_manquants != ''
+  vers: role:administration-des-ventes
+  motif: Document incomplet
+- si: montant > 13000
+  vers: role:responsable-de-l-administration-des-ventes
+  motif: Montant élevé. Seuil de départ, à fixer par le responsable
+- si: conforme == faux
+  vers: role:administration-des-ventes
+  motif: Texte refusé au contrôle
+outils_autorises:
+- erp
+- messagerie
+donnees_interdites:
+- salaires
+- donnees-personnelles-salaries
+- coordonnees-bancaires
+mesures:
+- nom: taux_acceptation_sans_correction
+  cible: 0.95
+- nom: minutes_humaines_par_dossier
+- nom: part_de_dossiers_repris
+volumes:
+  executions_an: 18000
+  origine: Fréquences validées dans l'ontologie, contrôlées par les exports
+  cout_modeles_an_eur: 3600
+  temps_libere_an_h: 3528
+  validation_an_h: 1000
+valeur_prevue:
+  taches:
+  - tache:saisir-les-commandes-dans-l-erp
+  - tache:confirmer-les-delais-aux-clients
+  - tache:controler-les-prix-et-les-remises
+  gain_net_an_eur:
+    bas: 20505
+    central: 41551
+    haut: 61637
+  leviers_du_moteur:
+  - taches:Traiter les commandes:OPEX:valide

@@ -1,0 +1,160 @@
+sop: traiter-les-reclamations-et-les-retours
+version: 1
+entreprise: negoce-exemple-sas
+processus: Traiter les réclamations et les retours
+capacite: garder-les-clients-reguliers
+differenciante: true
+responsable: role:conseiller-du-service-client
+assemblage: suivi-de-dossier
+leviers:
+- temps-de-traitement
+- delai-de-reponse
+- couverture-complete
+declencheur:
+  type: evenement
+  evenement: piece-recue-traiter-les-reclamations-et-les-retours
+entrees:
+- nom: piece
+  source: outil:crm
+  schema:
+    numero: str
+    client: str
+    date_piece: date
+    texte: str
+etapes:
+- id: orienter-les-appels
+  type: humain
+  tache: Orienter les appels
+  sortie:
+    categorie: demandes-suivi | reclamations | retours | incertain
+  role: role:accueil-et-standard
+- id: repondre-aux-demandes-de-suivi
+  type: agent
+  tache: Répondre aux demandes de suivi
+  agent: redacteur-service-client
+  type_agent: redacteur
+  consigne: >-
+    Répondre aux demandes de suivi. Rédige une réponse courte et polie. N'utilise que les données
+    du dossier et ne promets rien.
+  entree: piece
+  sortie:
+    objet: str
+    message: str
+  autonomie: 1
+  exterieur: true
+  condition: categorie == 'demandes-suivi'
+- id: controler-repondre-aux-demandes-de-suivi
+  type: agent
+  agent: verificateur-service-client
+  type_agent: verificateur
+  consigne: >-
+    Vérifie que chaque chiffre et chaque engagement du texte figure dans le dossier. Donne le motif
+    d'un refus.
+  entree: piece
+  sortie:
+    conforme: bool
+    motif_refus: str
+  autonomie: 1
+  validation:
+    par: role:conseiller-du-service-client
+    delai_max: 24h
+  condition: categorie == 'demandes-suivi'
+- id: envoyer-repondre-aux-demandes-de-suivi
+  type: outil
+  exterieur: true
+  outil: messagerie
+  action: envoyer
+  interface: api
+  condition: validation.acceptee
+- id: instruire-les-reclamations
+  type: agent
+  tache: Instruire les réclamations
+  agent: coordinateur-service-client
+  type_agent: coordinateur
+  consigne: >-
+    Instruire les réclamations. Rédige une réponse courte et polie. N'utilise que les données du dossier
+    et ne promets rien.
+  entree: piece
+  sortie:
+    objet: str
+    message: str
+  autonomie: 1
+  exterieur: true
+  condition: categorie == 'reclamations'
+- id: controler-instruire-les-reclamations
+  type: agent
+  agent: verificateur-service-client
+  type_agent: verificateur
+  consigne: >-
+    Vérifie que chaque chiffre et chaque engagement du texte figure dans le dossier. Donne le motif
+    d'un refus.
+  entree: piece
+  sortie:
+    conforme: bool
+    motif_refus: str
+  autonomie: 1
+  validation:
+    par: role:conseiller-du-service-client
+    delai_max: 24h
+  condition: categorie == 'reclamations'
+- id: envoyer-instruire-les-reclamations
+  type: outil
+  exterieur: true
+  outil: messagerie
+  action: envoyer
+  interface: api
+  condition: validation.acceptee
+- id: organiser-les-retours
+  type: agent
+  tache: Organiser les retours
+  agent: coordinateur-service-client
+  type_agent: coordinateur
+  consigne: >-
+    Organiser les retours. Regarde l'état du dossier et propose la prochaine action. N'insiste pas
+    au-delà des relances permises.
+  entree: piece
+  sortie:
+    prochaine_action: relancer | attendre | escalader
+    message: str
+  autonomie: 1
+  validation:
+    par: role:conseiller-du-service-client
+    delai_max: 24h
+  condition: categorie == 'retours'
+escalades:
+- si: categorie == 'incertain'
+  vers: role:conseiller-du-service-client
+  motif: Demande à trier à la main
+- si: conforme == faux
+  vers: role:conseiller-du-service-client
+  motif: Texte refusé au contrôle
+outils_autorises:
+- crm
+- messagerie
+donnees_interdites:
+- salaires
+- donnees-personnelles-salaries
+- coordonnees-bancaires
+mesures:
+- nom: taux_acceptation_sans_correction
+  cible: 0.95
+- nom: minutes_humaines_par_dossier
+- nom: delai_moyen_reponse_heures
+- nom: part_de_dossiers_suivis
+volumes:
+  executions_an: 30000
+  origine: Fréquences validées dans l'ontologie, contrôlées par les exports
+  cout_modeles_an_eur: 1935
+  temps_libere_an_h: 2400
+  validation_an_h: 335
+valeur_prevue:
+  taches:
+  - tache:repondre-aux-demandes-de-suivi
+  - tache:instruire-les-reclamations
+  - tache:organiser-les-retours
+  gain_net_an_eur:
+    bas: 16735
+    central: 31552
+    haut: 45967
+  leviers_du_moteur:
+  - taches:Traiter les réclamations et les retours:OPEX:valide

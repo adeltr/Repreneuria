@@ -1,0 +1,66 @@
+processus: Traiter les réclamations et les retours
+procedure_ecrite: false
+executions_an: 30000.0
+etapes:
+- id: orienter-les-appels
+  type: humain
+  tache: Orienter les appels
+  role: Accueil et standard
+  outils:
+  - CRM
+  fois_par_an: 30000.0
+  minutes: 4.5
+  place: flux
+- id: repondre-aux-demandes-de-suivi
+  type: humain
+  tache: Répondre aux demandes de suivi
+  role: Conseiller du service client
+  outils:
+  - CRM
+  fois_par_an: 16000.0
+  minutes: 13.5
+  place: flux
+  remarques:
+  - 'Attente possible : le dossier passe de Accueil et standard à Conseiller du service client'
+- id: instruire-les-reclamations
+  type: humain
+  tache: Instruire les réclamations
+  role: Conseiller du service client
+  outils:
+  - CRM
+  fois_par_an: 2600.0
+  minutes: 64.6
+  place: exception
+- id: organiser-les-retours
+  type: humain
+  tache: Organiser les retours
+  role: Conseiller du service client
+  fois_par_an: 1500.0
+  minutes: 64.0
+  place: exception
+- id: suivre-les-causes-de-reclamation
+  type: humain
+  tache: Suivre les causes de réclamation
+  role: Responsable du service client
+  outils:
+  - ERP
+  fois_par_an: 52.0
+  minutes: 923.1
+  place: autre_rythme
+- id: traiter-les-litiges-importants
+  type: humain
+  tache: Traiter les litiges importants
+  role: Responsable du service client
+  outils:
+  - Messagerie
+  fois_par_an: 180.0
+  minutes: 266.7
+  place: autre_rythme
+questions:
+- Aucune procédure écrite, l'ordre des étapes est supposé. Est-il juste ?
+- Avec quel outil et quelles données se fait « Organiser les retours » ?
+- 'Personne n''a raconté « Organiser les retours » en entretien : comment cela se passe-t-il ?'
+- '« Instruire les réclamations » ne concerne qu''une partie des dossiers : lesquels, et qui en décide
+  ?'
+- '« Organiser les retours » ne concerne qu''une partie des dossiers : lesquels, et qui en décide
+  ?'

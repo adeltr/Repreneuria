@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from repreneuria.apres_rachat.revue.service import Revue
 from repreneuria.apres_rachat.textes import normaliser
 from repreneuria.coeur.organisation.depot import Depot
-from repreneuria.coeur.organisation.tables import Processus, Role, Tache, Unite
+from repreneuria.coeur.organisation.tables import Outil, Processus, Role, Tache, Unite
 
 AUTEUR = "relecture d'essai"
 
@@ -25,6 +25,10 @@ def relire(session: Session, depot: Depot, verite: Mapping[str, Any]) -> int:
     for type_fait in ("compte", "personne", "outil", "jeu_de_donnees", "indicateur", "processus"):
         for e in revue.file(type_fait):
             revue.valider(e.fait, AUTEUR)
+
+    apis = {normaliser(x["nom"]): x["a_une_api"] for x in verite["outil"]}
+    for outil in depot.lister(Outil, ["valide"]):
+        revue.corriger(outil, AUTEUR, {"a_une_api": apis.get(normaliser(outil.nom))})
 
     unites = {normaliser(u.nom): u for u in depot.lister(Unite)}
     for x in verite["unite"]:

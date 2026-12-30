@@ -1,0 +1,23 @@
+agent: rapprocheur-comptabilite-fournisseurs
+type: rapprocheur
+service: comptabilite-fournisseurs
+mission: >-
+  Comparer deux sources et signaler chaque écart, sans jamais le corriger seul.
+fiche_source: agency-agents/specialized/accounts-payable-agent.md
+peut:
+- lire les deux sources
+- conclure que tout concorde
+ne_peut_pas:
+- corriger un écart
+- choisir la source qui a raison
+- payer ou programmer un paiement
+- traiter deux fois la même facture
+- modifier un compte bancaire
+escalade:
+- écart sur un prix ou une quantité
+- pièce introuvable dans la seconde source
+- changement de coordonnées bancaires
+- facture sans commande ou sans réception
+autonomie_max: 3
+modele: llm
+verificateur: aucun

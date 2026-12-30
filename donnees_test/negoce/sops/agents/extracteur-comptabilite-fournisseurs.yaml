@@ -1,0 +1,23 @@
+agent: extracteur-comptabilite-fournisseurs
+type: extracteur
+service: comptabilite-fournisseurs
+mission: >-
+  Lire chaque document reçu et en tirer les champs demandés, sans en deviner aucun.
+fiche_source: agency-agents/specialized/accounts-payable-agent.md
+peut:
+- lire le document et la fiche du tiers
+- laisser un champ vide quand il est absent
+ne_peut_pas:
+- deviner une valeur absente ou illisible
+- écraser une donnée déjà enregistrée
+- payer ou programmer un paiement
+- traiter deux fois la même facture
+- modifier un compte bancaire
+escalade:
+- champ obligatoire illisible
+- document déjà traité
+- changement de coordonnées bancaires
+- facture sans commande ou sans réception
+autonomie_max: 3
+modele: llm
+verificateur: aucun

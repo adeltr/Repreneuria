@@ -1,0 +1,100 @@
+sop: payer-les-fournisseurs
+version: 1
+entreprise: negoce-exemple-sas
+processus: Payer les fournisseurs
+capacite: tenir-des-comptes-justes
+responsable: role:comptable-fournisseurs
+assemblage: chaine-de-traitement
+leviers:
+- temps-de-traitement
+- erreurs-et-reprises
+- penalites-et-escomptes
+declencheur:
+  type: evenement
+  evenement: piece-recue-payer-les-fournisseurs
+entrees:
+- nom: piece
+  source: outil:messagerie
+  schema:
+    document: str
+- nom: reference
+  source: outil:erp
+  schema:
+    reference_numero: str
+    reference_montant: float
+etapes:
+- id: saisir-les-factures-fournisseurs
+  type: agent
+  tache: Saisir les factures fournisseurs
+  agent: extracteur-comptabilite-fournisseurs
+  type_agent: extracteur
+  consigne: >-
+    Saisir les factures fournisseurs. Lis le document et remplis chaque champ avec ce qui y est écrit.
+    Laisse vide un champ absent.
+  entree: piece
+  sortie:
+    numero: str
+    tiers: str
+    date_piece: date
+    montant: float
+    champs_manquants: str
+  autonomie: 2
+- id: rapprocher-factures-et-receptions
+  type: agent
+  tache: Rapprocher factures et réceptions
+  agent: rapprocheur-comptabilite-fournisseurs
+  type_agent: rapprocheur
+  consigne: >-
+    Rapprocher factures et réceptions. Compare la pièce à la référence, champ par champ. Déclare un
+    écart dès qu'une valeur diffère et dis laquelle.
+  entree: reference
+  sortie:
+    statut: conforme | ecart
+    ecart_montant: float
+    motif_ecart: str
+  autonomie: 2
+- id: enregistrer
+  type: outil
+  outil: erp
+  action: enregistrer
+  interface: fichier
+  condition: statut == 'conforme'
+escalades:
+- si: statut == 'ecart'
+  vers: role:comptable-fournisseurs
+  motif: Écart entre deux sources
+- si: champs_manquants != ''
+  vers: role:comptable-fournisseurs
+  motif: Document incomplet
+- si: montant > 13000
+  vers: role:direction-financiere
+  motif: Montant élevé. Seuil de départ, à fixer par le responsable
+outils_autorises:
+- erp
+- messagerie
+donnees_interdites:
+- salaires
+- donnees-personnelles-salaries
+- coordonnees-bancaires
+mesures:
+- nom: taux_acceptation_sans_correction
+  cible: 0.95
+- nom: minutes_humaines_par_dossier
+- nom: part_de_dossiers_repris
+- nom: penalites_payees_eur
+volumes:
+  executions_an: 11000
+  origine: Fréquences validées dans l'ontologie, contrôlées par les exports
+  cout_modeles_an_eur: 1100
+  temps_libere_an_h: 2784
+  validation_an_h: 73
+valeur_prevue:
+  taches:
+  - tache:saisir-les-factures-fournisseurs
+  - tache:rapprocher-factures-et-receptions
+  gain_net_an_eur:
+    bas: 30352
+    central: 40611
+    haut: 50431
+  leviers_du_moteur:
+  - taches:Payer les fournisseurs:OPEX:valide

@@ -1,0 +1,32 @@
+processus: Payer les fournisseurs
+procedure_ecrite: true
+executions_an: 11000.0
+etapes:
+- id: saisir-les-factures-fournisseurs
+  type: humain
+  tache: Saisir les factures fournisseurs
+  role: Comptable fournisseurs
+  outils:
+  - Messagerie
+  fois_par_an: 11000.0
+  minutes: 11.8
+  place: flux
+- id: rapprocher-factures-et-receptions
+  type: humain
+  tache: Rapprocher factures et réceptions
+  role: Comptable fournisseurs
+  outils:
+  - ERP
+  fois_par_an: 11000.0
+  minutes: 9.2
+  place: flux
+- id: preparer-les-paiements
+  type: humain
+  tache: Préparer les paiements
+  role: Comptable fournisseurs
+  fois_par_an: 48.0
+  minutes: 1200.0
+  place: autre_rythme
+questions:
+- Avec quel outil et quelles données se fait « Préparer les paiements » ?
+- 'Personne n''a raconté « Préparer les paiements » en entretien : comment cela se passe-t-il ?'
