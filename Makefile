@@ -1,4 +1,4 @@
-.PHONY: installer base migrer tester verifier
+.PHONY: installer base migrer tester verifier local
 
 installer: ## Installe le projet et ses dépendances
 	uv sync
@@ -8,6 +8,9 @@ base: ## Démarre PostgreSQL et attend qu'il réponde
 
 migrer: ## Applique les migrations à DATABASE_URL
 	uv run repreneuria bdd migrer
+
+local: ## Ouvre l'application sur ce poste : make local COURRIEL=vous@exemple.fr
+	./deploiement/local.sh "$(COURRIEL)"
 
 tester:
 	uv run pytest

@@ -34,17 +34,25 @@ Les délais des séquences sont des valeurs de départ, sans preuve chiffrée da
 - **Prospection à froid, tri de boîte mail, comptes rendus de réunion** : hors des procédures retenues aujourd'hui. À reprendre si le scoring d'un pilote les fait sortir.
 - **Le module de pénalités de retard** : le taux légal change chaque semestre. À faire avec une source officielle admise au registre.
 
-## À vérifier : la facture électronique
+## La facture électronique
 
-Le guide indique que toutes les entreprises doivent pouvoir recevoir des factures électroniques depuis le 1er septembre 2026, et que les PME devront en émettre au 1er septembre 2027. [Service-Public](https://entreprendre.service-public.gouv.fr/actualites/A15683) confirme une entrée progressive à partir du 1er septembre 2026. Pour les entreprises de taille intermédiaire, les sources commerciales se contredisent.
+Toutes les entreprises doivent pouvoir recevoir des factures électroniques depuis le 1er septembre 2026 ; les PME doivent en émettre au 1er septembre 2027 ([DGFiP](https://www.impots.gouv.fr/professionnel/questions/partir-de-quand-suis-je-concerne-par-la-reforme-de-la-facturation)). Les données arrivent alors déjà structurées.
 
-**C'est important pour nous.** Une facture électronique arrive avec ses données déjà structurées :
+**Corrigé le 30 décembre 2026.** Une partie de la saisie disparaît sans nos agents : elle n'est plus comptée dans leur gain. La règle est dans `coeur/valeur/parametres.yaml`, section `evolutions`.
 
-- la procédure « Payer les fournisseurs » devra lire ces données d'abord, et ne passer par l'extracteur que pour les autres documents ;
-- **le gain prévu sur la saisie des factures baissera**, car une partie disparaîtra sans nous. Le rapprochement et le traitement des écarts restent utiles ;
-- le chiffre actuel, 41 k€ par an sur `negoce`, est donc à revoir avant d'être montré à un repreneur.
+| Sur `negoce`, par an | Avant | Après |
+|---|---|---|
+| « Payer les fournisseurs », central | 41 k€ | 25 k€ (de 15 à 39) |
+| Toutes les tâches, central | 217 k€ | 201 k€ |
+| MOIC central | 1,87x | 1,85x |
 
-À faire avec le premier pilote : demander sa plateforme agréée et la part de factures déjà reçues sous cette forme.
+- **La part de 70 % (de 40 à 90 %) est une hypothèse**, posée sans mesure. Restent à saisir les fournisseurs étrangers, les reçus, et le choix du compte et du service.
+- « Payer les fournisseurs » passe du deuxième au cinquième rang. « Encaisser et relancer » entre dans les trois premières SOPs.
+- « Émettre les factures » n'est pas touché : le logiciel les produit déjà, seul le canal change. À vérifier chez un pilote.
+- L'estimation d'avant rachat, faite par métier, n'applique pas cette règle : elle ne distingue pas les tâches.
+- Reste à faire : lire directement ces factures structurées, sans passer par l'extracteur.
+
+À demander au premier pilote : sa plateforme agréée et la part de factures déjà reçues sous cette forme.
 
 ## Déployer chez un pilote
 

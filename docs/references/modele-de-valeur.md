@@ -94,6 +94,10 @@ priorite(t) = valeur_nette(t) × (1 − risque(t)) / effort(t)
 - `risque` de 0 à 1 : conséquence d'une erreur et exposition réglementaire.
 - `effort` en jours de mise en place : écriture de la SOP, connexion aux outils, période de validation.
 
+### Travail qui disparaît sans agent
+
+Une évolution extérieure peut supprimer une partie d'une tâche, que des agents soient là ou non. Le gain, la supervision et le coût du modèle se calculent alors sur la part restante : `gain × (1 − part sans agent)`. Seule règle posée : la facture électronique, en France (`guide-pme.md`). Une telle règle ne fait que baisser un gain ; elle s'affiche dans le scoring.
+
 ## 4. Estimation avant rachat (E3)
 
 Avant le rachat, les tâches ne sont pas connues. L'estimation part de la structure des charges et d'un profil de secteur.

@@ -25,6 +25,16 @@ Le code avance étape par étape ; l'avancement est suivi dans `docs/GIT.md`.
 | [`docs/references/intelligence-externe.md`](docs/references/intelligence-externe.md) | API publiques : registre des sources, analyses avant rachat, usage par les agents |
 | [`docs/references/outils-et-licences.md`](docs/references/outils-et-licences.md) | Outils retenus et écartés, licences vérifiées, sources de données |
 
+## Se connecter sur son ordinateur
+
+Il faut Docker, `uv` et un terminal Mac, Linux ou WSL sous Windows.
+
+```bash
+make local COURRIEL=<votre courriel>
+```
+
+La commande prépare tout, charge l'entreprise simulée et affiche un mot de passe provisoire. Ouvrir ensuite <http://localhost:8000>. La relancer garde les données et le mot de passe. L'accès est limité à cet ordinateur ; pour un serveur, voir `docs/exploitation.md`.
+
 ## Développer
 
 Il faut `uv` et Docker.
@@ -90,6 +100,10 @@ uv run repreneuria screening <siren> --valide-par "<qui>"
 ```
 
 Le rapport est écrit dans `rapports/<siren>/`, ignoré par git. Sans `--valide-par`, la commande montre les leviers et refuse de simuler. `--multiple-entree`, `--dette`, `--duree` et `--ebitda-normatif` posent les hypothèses ; `--confidentiel` n'interroge que des sources officielles.
+
+### Marché canadien
+
+Ajouter `--marche canada`, avec les comptes remis par le cédant : `docs/references/sources-canada.md`.
 
 ### Autres sources publiques
 
@@ -202,7 +216,7 @@ Une fois le design validé :
 uv run repreneuria sop ecrire <cible>
 ```
 
-La commande écrit en brouillon les trois procédures les mieux classées, leurs fiches d'agent et la description du processus actuel. Elles se relisent, se modifient et se valident dans `ontologie revoir <cible>`, page SOPs. Pour contrôler un fichier :
+La commande écrit en brouillon les trois procédures les mieux classées (ou une seule, avec `--processus "<nom>"`), leurs fiches d'agent et la description du processus actuel. Elles se relisent, se modifient et se valident dans `ontologie revoir <cible>`, page SOPs. Pour contrôler un fichier :
 
 ```bash
 uv run repreneuria sop valider <fichier.yaml> --entreprise <cible>

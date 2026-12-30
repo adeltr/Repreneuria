@@ -16,5 +16,23 @@ services:
       timeout: 3s
       retries: 15
 
+  # Connexion sur ce poste seulement : `make local`. Jamais sur un serveur.
+  identite:
+    image: keycloak/keycloak:26.8
+    profiles: [local]
+    command: ["start-dev", "--import-realm", "--http-port=8180"]
+    environment:
+      KC_HOSTNAME: http://localhost:8180
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${MOT_DE_PASSE_ADMIN_LOCAL:-inutilise}
+      ADRESSE_APP: http://localhost:8000
+      OIDC_SECRET: ${OIDC_SECRET_LOCAL:-inutilise}
+    ports:
+      - "127.0.0.1:8180:8180"
+    volumes:
+      - ./deploiement/keycloak:/opt/keycloak/data/import:ro
+      - donnees_identite:/opt/keycloak/data
+
 volumes:
+  donnees_identite:
   donnees_base:

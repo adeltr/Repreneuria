@@ -13,3 +13,4 @@ __pycache__/
 
 /deploiement/sauvegardes/
 /deploiement/modeles/
+.env.local
