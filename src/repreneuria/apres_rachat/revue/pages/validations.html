@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titre %}Validations{% endblock %}
+{% block corps %}
+<h1>{{ demandes|length }} demandes en attente</h1>
+<form class="ligne" method="get"><label>Rôle<select name="role"><option value="">Tous</option>{% for r, n in charge %}<option value="{{ r }}" {{ "selected" if r == role }}>{{ r|role(roles) }} ({{ n }})</option>{% endfor %}</select></label><button>Filtrer</button></form>
+<div class="large"><table><thead><tr><th>Étape</th><th>Pourquoi</th><th>Pour</th><th>À traiter avant</th></tr></thead><tbody>
+{% for d in demandes[:200] %}<tr><td><a href="{{ base }}/validations/{{ d.id }}">{{ d.etape|replace("-", " ")|capitalize }}</a></td><td>{{ d.motifs|join(" ; ") or {"validation": "Validation prévue", "echantillon": "Relecture d'un échantillon", "humain": "Étape humaine", "escalade": "Cas signalé"}[d.genre] }}</td><td>{{ d.role|role(roles) }}</td><td>{{ d.echeance.strftime("%d/%m à %H:%M") }}</td></tr>
+{% else %}<tr><td colspan="4">Rien à valider.</td></tr>{% endfor %}
+</tbody></table></div>
+{% if demandes|length > 200 %}<p class="doux">Les 200 plus urgentes sont affichées.</p>{% endif %}
+{% endblock %}

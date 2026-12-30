@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% from "champs.html" import champ %}
+{% block titre %}Validation{% endblock %}
+{% block corps %}
+<h1>{{ d.etape|replace("-", " ")|capitalize }}</h1>
+<p class="doux">{{ d.role|role(roles) }}, avant le {{ d.echeance.strftime("%d/%m/%Y à %H:%M") }}.{% if d.genre == "echantillon" %} Relecture après coup : le dossier a déjà continué.{% endif %}</p>
+{% if d.motifs %}<ul>{% for m in d.motifs %}<li class="alerte">{{ m }}</li>{% endfor %}</ul>{% endif %}
+{% if document %}<h2>Document reçu</h2><pre>{{ document }}</pre>{% endif %}
+<h2>Dossier</h2><table><tbody>{% for k, v in d.contexte.items() if k not in d.champs and k != "document" and v not in (none, "") %}<tr><th>{{ k|replace("_", " ")|capitalize }}</th><td>{{ v }}</td></tr>{% endfor %}</tbody></table>
+<h2>{{ "À décider" if d.genre == "humain" else "Proposition de l'agent" }}</h2>
+{% if d.statut == "ouverte" %}<form method="post"><input type="hidden" name="ouvert" value="{{ ouvert }}">
+<div class="champs">{% for nom, declare in d.champs.items() %}{% if nom == "message" %}<label>Message<textarea name="champ.message" rows="8">{{ valeurs[nom] or "" }}</textarea></label>{% else %}{{ champ("champ." ~ nom, noms.get(nom, nom|replace("_", " ")|capitalize), "choix:" ~ declare|replace(" | ", ",") if "|" in declare else "oui_non" if declare == "bool" else "texte", valeurs[nom], {}, false) }}{% endif %}{% endfor %}
+<label>Motif, en cas de refus<input name="motif"></label><label>Votre nom<input name="auteur" required value="{{ auteur }}"></label></div>
+<div class="actions"><button class="principal" name="action" value="accepter">Accepter tel quel</button><button name="action" value="corriger">Enregistrer mes corrections</button><button name="action" value="refuser">Refuser</button></div></form>
+{% else %}<p>{{ d.statut|capitalize }} par {{ d.auteur }}. {{ d.motif_decision or "" }}</p>{% endif %}
+{% endblock %}

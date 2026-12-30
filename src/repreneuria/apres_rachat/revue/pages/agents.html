@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titre %}Agents{% endblock %}
+{% block corps %}
+<h1>Agents en service</h1>
+{% if simule %}<p class="alerte">Essai simulé : ces chiffres montrent que la mesure fonctionne, pas qu'un gain existe.</p>{% endif %}
+{% for p in pauses %}<p class="alerte">En pause : {{ p or "tous les agents" }}.</p>{% endfor %}
+{% for x in sops %}
+<section><h2>{{ x.sop.processus }}</h2>
+<p>{% for etat, n in x.etats.items() %}{{ n|entier }} {{ {"en_file": "en file", "en_attente": "en attente d'un humain", "terminee": "terminés", "refusee": "refusés", "en_erreur": "en erreur"}[etat] }}{{ ", " if not loop.last }}{% endfor %}.</p>
+<div class="large"><table><thead><tr><th></th><th class="n">Prévu</th><th class="n">Réalisé</th></tr></thead><tbody>
+<tr><td>Temps, sur {{ x.valeur.dossiers|entier }} dossiers</td><td class="n">{{ x.valeur.prevue_eur|entier }} €</td><td class="n">{{ x.valeur.valeur_eur|entier }} €</td></tr>
+<tr><td>Ramené à l'année</td><td class="n">{{ x.valeur.prevue_an_eur|entier }} €</td><td class="n">{{ x.valeur.annualisee_eur|entier }} €</td></tr>
+<tr><td>Coût des modèles</td><td class="n">—</td><td class="n">{{ "%.2f"|format(x.valeur.cout_modeles_eur)|replace(".", ",") }} €</td></tr>
+{% for l in x.leviers %}<tr><td>{{ l.nom }}</td><td class="n" colspan="2">{{ l.etat }}</td></tr>{% endfor %}
+</tbody></table></div>
+<h3>Par étape</h3>
+<div class="large"><table><thead><tr><th>Étape</th><th>Agent</th><th class="n">Niveau</th><th class="n">Exécutions</th><th class="n">Acceptées sans correction</th><th class="n">Cas signalés</th><th class="n">Minutes humaines</th></tr></thead><tbody>
+{% for m in x.etapes %}<tr><td>{{ m.etape|replace("-", " ")|capitalize }}</td><td>{{ m.type_agent or "humain" }}</td><td class="n">{{ m.niveau if m.type_agent else "—" }}</td><td class="n">{{ m.executions|entier }}</td><td class="n">{{ "%.0f %%"|format(m.taux_acceptation * 100) if m.taux_acceptation is not none else "—" }}</td><td class="n">{{ m.escalades|entier }}</td><td class="n">{{ m.minutes_humaines|entier }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% for p in x.propositions %}
+<form class="ligne" method="post" action="{{ base }}/agents/autonomie"><input type="hidden" name="sop" value="{{ p.sop }}"><input type="hidden" name="etape" value="{{ p.etape }}"><input type="hidden" name="niveau" value="{{ p.vers }}"><p>« {{ p.etape|replace("-", " ")|capitalize }} » peut passer du niveau {{ p.de }} au niveau {{ p.vers }} : {{ p.motif }}.</p><label>Votre nom<input name="auteur" required value="{{ auteur }}"></label><button>Donner plus d'autonomie</button></form>{% endfor %}
+</section>
+{% else %}<p>Aucune SOP en service.</p>{% endfor %}
+<h2>Qui valide</h2><ul>{% for r, n in charge %}<li>{{ r|role(roles) }} : {{ n|entier }} en attente</li>{% else %}<li>Aucune demande en attente.</li>{% endfor %}</ul>
+<h2>Arrêt d'urgence</h2>
+<form class="ligne" method="post" action="{{ base }}/agents/pause"><label>Motif<input name="motif"></label><label>Votre nom<input name="auteur" required value="{{ auteur }}"></label>{% if none in pauses %}<button name="action" value="reprendre">Relancer les agents</button>{% else %}<button name="action" value="arreter">Arrêter tous les agents</button>{% endif %}</form>
+{% endblock %}

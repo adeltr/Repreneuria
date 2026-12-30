@@ -1,8 +1,9 @@
 """Pages web de la revue humaine. Mono-utilisateur, sans authentification (E9) : local."""
 
 from collections import defaultdict
-from collections.abc import Iterator, Mapping
+from collections.abc import Awaitable, Callable, Iterator, Mapping
 from contextlib import contextmanager
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qsl, quote, unquote, urlsplit
@@ -121,6 +122,14 @@ def lire_champs(
     return champs
 
 
+@dataclass(frozen=True)
+class Pages:
+    ouvrir: Callable[[], Any]
+    page: Callable[..., HTMLResponse]
+    suite: Callable[[str, str, str], Response]
+    formulaire: Callable[[Request], Awaitable[dict[str, str]]]
+
+
 def creer_app(moteur: Engine, entreprise_id: UUID) -> FastAPI:
     app = FastAPI(title="Revue", docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=HOTES)
@@ -141,6 +150,7 @@ def creer_app(moteur: Engine, entreprise_id: UUID) -> FastAPI:
             "base": "",
             "message": requete.query_params.get("message", ""),
             "auteur": unquote(requete.cookies.get("auteur", "")),
+            "execution": getattr(app.state, "execution", False),
         }
         contenu = gabarits.get_template(nom).render({**communs, **valeurs})
         return HTMLResponse(contenu, statut)
@@ -169,6 +179,8 @@ def creer_app(moteur: Engine, entreprise_id: UUID) -> FastAPI:
         return reponse
 
     @app.exception_handler(ValueError)
+    @app.exception_handler(PermissionError)
+    @app.exception_handler(RuntimeError)
     @app.exception_handler(LookupError)
     @app.exception_handler(DBAPIError)
     async def erreur_lisible(requete: Request, erreur: Exception) -> HTMLResponse:
@@ -539,4 +551,6 @@ def creer_app(moteur: Engine, entreprise_id: UUID) -> FastAPI:
             lignes = revue.depot.lister(JournalValidation)[::-1][:JOURNAL_MAX]
             return page(requete, revue, "journal.html", journal=lignes)
 
+    # Pour les pages d'exécution (E7), ajoutées de l'extérieur : ce module ignore les agents.
+    app.state.pages = Pages(ouvrir=ouvrir, page=page, suite=suite, formulaire=formulaire)
     return app
