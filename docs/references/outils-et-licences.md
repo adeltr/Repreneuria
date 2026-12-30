@@ -2,6 +2,12 @@
 
 Règle : seules les licences MIT, Apache 2.0 et BSD sont admises, parce que le produit sera hébergé pour des tiers et vendu.
 
+## Projet académique, pour l'instant
+
+Le projet est académique (décision du 30 décembre 2026). Une **source de données** dont la licence interdit un usage commercial est donc permise, avec le statut `academique` au registre. Elle ne s'ouvre que si `PROJET_ACADEMIQUE=oui`, et jamais dans l'application servie à des clients. **Le jour où l'outil est vendu, vider ce réglage** : ces sources se ferment d'elles-mêmes.
+
+Les **dépendances du code** restent sous MIT, Apache 2.0 ou BSD : en changer plus tard coûterait cher.
+
 ## Ce qui a été vérifié
 
 Le fichier de licence de chaque dépôt a été lu sur GitHub le 17 novembre 2026. La qualité, l'activité et le bon fonctionnement des projets n'ont **pas** été vérifiés.
@@ -105,9 +111,14 @@ Machine d'essai : 4 processeurs, sans carte graphique. Licences relues dans chaq
 | API Recherche d'entreprises | Fiche d'entreprise, chiffre d'affaires et résultat du dernier exercice | Ouverte, sans clé. **Admise le 29 décembre 2026** : 7 appels par seconde au plus | — |
 | SIRENE (INSEE) | Établissements, effectifs par tranche, code d'activité | Ouverte, clé gratuite | — |
 | BODACC | Annonces légales, dont cessions et procédures collectives | **Admise le 29 décembre 2026** : Licence Ouverte, 20 000 appels par jour | — |
-| ROME 4.0 (France Travail) | Métiers, compétences, activités | Données ouvertes | Licence de réutilisation |
+| ROME 4.0 (France Travail) | 60 517 liens entre métiers et savoir-faire, en français | **Admise le 30 décembre 2026** : Licence Ouverte, sans compte | Version 63 ; relu chaque trimestre |
+| Commande publique (DECP) | Marchés gagnés, par SIREN | **Admise le 30 décembre 2026** : Licence Ouverte 2.0. Remplace le BOAMP, qui ne donne pas le SIRET du gagnant de façon fiable | Montants souvent plafonds |
+| Eurostat | Activité, prix, défaillances par secteur en France | **Admise le 30 décembre 2026** : réutilisation commerciale autorisée, source à citer. Remplace l'API de l'INSEE, qui demande un compte | — |
+| Base adresse nationale | Adresse d'un site | **Admise le 30 décembre 2026** : Licence Ouverte 2.0 | — |
+| Offres d'emploi (France Travail) | Offres par activité et commune | Compte obligatoire (401 constaté) : reste candidate | Créer un compte sur francetravail.io, puis lire les conditions |
+| Sources canadiennes | Voir `sources-canada.md` | Admises le 30 décembre 2026, sauf le registre du Québec : **non commercial**, donc réservé à l'usage académique | — |
 | O\*NET | 18 838 tâches détaillées par occupation (version 31.1) | **Admise le 29 décembre 2026** : CC BY 4.0, mention obligatoire de l'USDOL/ETA | En anglais : à traduire avant usage dans un entretien |
-| APQC PCF | Classification des processus | Téléchargement après inscription | Conditions de réutilisation dans un produit commercial |
+| APQC PCF | Classification des processus | Site fermé aux accès automatiques, conditions non lues : reste candidate. Les processus types de l'extension de secteur suffisent aujourd'hui | À télécharger à la main, puis lire la licence |
 
 Le registre des sources externes et son contrôle d'admission sont décrits dans `docs/references/intelligence-externe.md`.
 

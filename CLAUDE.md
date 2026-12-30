@@ -36,7 +36,7 @@ Toute violation est un échec de tâche, même si les tests passent.
 8. **Les modèles sont appelés par une interface compatible OpenAI**, configurée par `LLM_BASE_URL` et `LLM_MODEL`. Aucun nom de modèle en dur.
 9. **Les SOPs sont en YAML neutre.** Les adaptateurs les traduisent ; ils ne les modifient jamais.
 10. **Tout agent a un type** parmi les huit de `docs/references/agents.md`, et un responsable humain.
-11. **Aucune API externe hors registre.** Une source ne s'appelle que si elle est `admise` dans `donnees/externe/registre.yaml`. Aucune donnée personnelle ni confidentielle n'est envoyée à une API tierce.
+11. **Aucune API externe hors registre.** Une source ne s'appelle que si elle est `admise` dans `donnees/externe/registre.yaml`. Une source à licence non commerciale a le statut `academique` et ne s'ouvre qu'avec `PROJET_ACADEMIQUE=oui`. Aucune donnée personnelle ni confidentielle n'est envoyée à une API tierce.
 12. **Aucune dépendance sous licence restrictive.** Seules MIT, Apache 2.0 et BSD sont admises. Voir `docs/references/outils-et-licences.md`.
 13. **Aucun secret et aucune donnée réelle d'un pilote dans le dépôt.** Les clés vont dans `.env` ; les données de pilote dans `pilotes/`. Les deux sont ignorés par git.
 

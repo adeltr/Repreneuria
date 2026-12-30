@@ -54,7 +54,7 @@ Fichier `donnees/externe/registre.yaml`. Une source absente du registre ne peut 
   donnees_envoyees: adresse postale   # ce qu'on transmet à la source
   donnees_personnelles: non
   verifiee_le: null                   # date de lecture des conditions
-  statut: candidate                   # candidate | admise | refusee
+  statut: candidate                   # candidate | admise | academique | refusee
   repli: aucun
 ```
 
@@ -75,7 +75,7 @@ Interroger une API sur une entreprise révèle à son éditeur qu'on s'y intére
 
 ## 5. Sources candidates
 
-Aucune n'a encore été vérifiée. Toutes sont au statut `candidate` ; la vérification est la première tâche de E2.2.
+Liste de départ. L'état réel est dans `registre.yaml` : `repreneuria externe sources`. Bilan au 30 décembre 2026 dans `outils-et-licences.md`, et `sources-canada.md` pour le Canada.
 
 | Besoin | Source candidate | Officielle | Vue dans l'annuaire |
 |---|---|---|---|

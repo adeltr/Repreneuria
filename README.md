@@ -91,6 +91,18 @@ uv run repreneuria screening <siren> --valide-par "<qui>"
 
 Le rapport est écrit dans `rapports/<siren>/`, ignoré par git. Sans `--valide-par`, la commande montre les leviers et refuse de simuler. `--multiple-entree`, `--dette`, `--duree` et `--ebitda-normatif` posent les hypothèses ; `--confidentiel` n'interroge que des sources officielles.
 
+### Autres sources publiques
+
+```bash
+uv run repreneuria donnees conjoncture 46.69B
+```
+
+```bash
+uv run repreneuria donnees marches <siren>
+```
+
+`donnees metier "<intitulé>"` propose des métiers ROME ; sur `negoce`, le bon figure parmi les trois premiers dans 17 cas sur 32, donc un humain choisit. Pour le Canada : `docs/references/sources-canada.md`.
+
 ## Importer une PME pilote
 
 Il faut l'accord écrit de l'entreprise. Ses fichiers restent dans `pilotes/<code>/`, ignoré par git.
