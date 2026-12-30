@@ -62,6 +62,8 @@ class Atelier:
     fabrique: Fabrique = fabrique_par_defaut
     maintenant: Callable[[], datetime] = lambda: datetime.now(UTC)
     plafonds: Plafonds = field(default_factory=Plafonds)
+    # Appelée avant chaque dossier ; lève une erreur pour tout suspendre (limites d'un client).
+    garde: Callable[[Session], None] = lambda session: None
     _graphes: dict[tuple[str, int], tuple[Sop, Any]] = field(default_factory=dict)
     _verrou: threading.Lock = field(default_factory=threading.Lock)
 
@@ -285,6 +287,7 @@ def _un_dossier(atelier: Atelier, nom: str | None) -> bool:
         pauses = en_pause(session, atelier.entreprise_id)
         if None in pauses or nom in pauses:
             raise EnPause("Agents en pause : lever l'arrêt d'urgence d'abord")
+        atelier.garde(session)
         requete = select(Execution).where(
             Execution.entreprise_id == atelier.entreprise_id, Execution.etat == "en_file"
         )

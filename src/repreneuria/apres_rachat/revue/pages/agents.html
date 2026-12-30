@@ -17,11 +17,12 @@
 <div class="large"><table><thead><tr><th>Étape</th><th>Agent</th><th class="n">Niveau</th><th class="n">Exécutions</th><th class="n">Acceptées sans correction</th><th class="n">Cas signalés</th><th class="n">Minutes humaines</th></tr></thead><tbody>
 {% for m in x.etapes %}<tr><td>{{ m.etape|replace("-", " ")|capitalize }}</td><td>{{ m.type_agent or "humain" }}</td><td class="n">{{ m.niveau if m.type_agent else "—" }}</td><td class="n">{{ m.executions|entier }}</td><td class="n">{{ "%.0f %%"|format(m.taux_acceptation * 100) if m.taux_acceptation is not none else "—" }}</td><td class="n">{{ m.escalades|entier }}</td><td class="n">{{ m.minutes_humaines|entier }}</td></tr>{% endfor %}
 </tbody></table></div>
-{% for p in x.propositions %}
-<form class="ligne" method="post" action="{{ base }}/agents/autonomie"><input type="hidden" name="sop" value="{{ p.sop }}"><input type="hidden" name="etape" value="{{ p.etape }}"><input type="hidden" name="niveau" value="{{ p.vers }}"><p>« {{ p.etape|replace("-", " ")|capitalize }} » peut passer du niveau {{ p.de }} au niveau {{ p.vers }} : {{ p.motif }}.</p><label>Votre nom<input name="auteur" required value="{{ auteur }}"></label><button>Donner plus d'autonomie</button></form>{% endfor %}
+{% for p in x.propositions if peut("autonomie") %}
+<form class="ligne" method="post" action="{{ base }}/agents/autonomie"><input type="hidden" name="sop" value="{{ p.sop }}"><input type="hidden" name="etape" value="{{ p.etape }}"><input type="hidden" name="niveau" value="{{ p.vers }}"><p>« {{ p.etape|replace("-", " ")|capitalize }} » peut passer du niveau {{ p.de }} au niveau {{ p.vers }} : {{ p.motif }}.</p>{% if not connecte %}<label>Votre nom<input name="auteur" required value="{{ auteur }}"></label>{% endif %}<button>Donner plus d'autonomie</button></form>{% endfor %}
 </section>
 {% else %}<p>Aucune SOP en service.</p>{% endfor %}
 <h2>Qui valide</h2><ul>{% for r, n in charge %}<li>{{ r|role(roles) }} : {{ n|entier }} en attente</li>{% else %}<li>Aucune demande en attente.</li>{% endfor %}</ul>
-<h2>Arrêt d'urgence</h2>
-<form class="ligne" method="post" action="{{ base }}/agents/pause"><label>Motif<input name="motif"></label><label>Votre nom<input name="auteur" required value="{{ auteur }}"></label>{% if none in pauses %}<button name="action" value="reprendre">Relancer les agents</button>{% else %}<button name="action" value="arreter">Arrêter tous les agents</button>{% endif %}</form>
+{% if peut("suspendre") %}<h2>Arrêt d'urgence</h2>
+<form class="ligne" method="post" action="{{ base }}/agents/pause"><label>Motif<input name="motif"></label>{% if not connecte %}<label>Votre nom<input name="auteur" required value="{{ auteur }}"></label>{% endif %}{% if none in pauses %}<button name="action" value="reprendre">Relancer les agents</button>{% else %}<button name="action" value="arreter">Arrêter tous les agents</button>{% endif %}</form>
+{% endif %}
 {% endblock %}

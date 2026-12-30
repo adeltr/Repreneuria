@@ -36,10 +36,25 @@ def _positif(*colonnes: str) -> list[CheckConstraint]:
     return [CheckConstraint(f"{c} >= 0", name=f"{c}_positif") for c in colonnes]
 
 
+class Organisation(Base):
+    """Un repreneur ou un fonds : le client de l'outil."""
+
+    __tablename__ = "organisation"
+
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    nom: Mapped[str] = mapped_column(unique=True)
+    # Vide : pas de limite. Contrôlées avant chaque exécution d'agent.
+    executions_mois_max: Mapped[int | None]
+    budget_modeles_mois_eur: Mapped[float | None]
+
+
 class Entreprise(Base):
+    """Une cible ou une société rachetée. Sans organisation : visible en ligne de commande seule."""
+
     __tablename__ = "entreprise"
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    organisation_id: Mapped[UUID | None] = mapped_column(ForeignKey("organisation.id"), index=True)
     nom: Mapped[str]
     siren: Mapped[str | None]
     code_naf: Mapped[str | None]

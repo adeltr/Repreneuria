@@ -1,7 +1,10 @@
-"""Pages web de la revue humaine. Mono-utilisateur, sans authentification (E9) : local."""
+"""Pages web de la revue humaine d'une entreprise.
+
+Seules (`ontologie revoir`), elles sont mono-utilisateur et locales. `echelle` les sert derrière
+une connexion, et pose alors l'identité de la personne (`identite.py`)."""
 
 from collections import defaultdict
-from collections.abc import Awaitable, Callable, Iterator, Mapping
+from collections.abc import Awaitable, Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -18,6 +21,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from repreneuria.apres_rachat.revue import service as sv
+from repreneuria.apres_rachat.revue.identite import identite
 from repreneuria.apres_rachat.tables import Contradiction, Observation, Passage
 from repreneuria.avant_rachat.format import k_euros
 from repreneuria.coeur import bdd
@@ -130,9 +134,9 @@ class Pages:
     formulaire: Callable[[Request], Awaitable[dict[str, str]]]
 
 
-def creer_app(moteur: Engine, entreprise_id: UUID) -> FastAPI:
+def creer_app(moteur: Engine, entreprise_id: UUID, hotes: Sequence[str] = tuple(HOTES)) -> FastAPI:
     app = FastAPI(title="Revue", docs_url=None, redoc_url=None, openapi_url=None)
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=HOTES)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(hotes))
     gabarits = _gabarits()
 
     @contextmanager
@@ -145,7 +149,10 @@ def creer_app(moteur: Engine, entreprise_id: UUID) -> FastAPI:
     def page(
         requete: Request, revue: sv.Revue, nom: str, statut: int = 200, **valeurs: Any
     ) -> HTMLResponse:
+        connecte = identite(requete.scope)
         communs = {
+            "connecte": connecte,
+            "peut": lambda droit: connecte is None or droit in connecte.droits,
             "entreprise": revue.depot.entreprise(),
             "base": "",
             "message": requete.query_params.get("message", ""),
@@ -161,7 +168,22 @@ def creer_app(moteur: Engine, entreprise_id: UUID) -> FastAPI:
         return reponse
 
     async def formulaire(requete: Request) -> dict[str, str]:
-        return dict(parse_qsl((await requete.body()).decode(), keep_blank_values=True))
+        donnees = dict(parse_qsl((await requete.body()).decode(), keep_blank_values=True))
+        if connecte := identite(requete.scope):
+            # Le nom vient de la connexion : celui d'un formulaire peut être inventé.
+            donnees["auteur"] = connecte.nom
+        return donnees
+
+    def dans_son_unite(requete: Request, revue: sv.Revue, fait: Fait) -> None:
+        connecte = identite(requete.scope)
+        if connecte is None or connecte.unite_id is None:
+            return
+        if fait.id not in {e.fait.id for e in revue.file(None, connecte.unite_id)}:
+            raise LookupError("Ce fait n'est pas à revoir dans votre unité")
+
+    def unite_imposee(requete: Request, demandee: str) -> str:
+        connecte = identite(requete.scope)
+        return str(connecte.unite_id) if connecte and connecte.unite_id else demandee
 
     @app.middleware("http")
     async def meme_origine(requete: Request, suivant: Any) -> Response:
@@ -218,7 +240,7 @@ def creer_app(moteur: Engine, entreprise_id: UUID) -> FastAPI:
     @app.get("/")
     def file(requete: Request, type: str = "", unite: str = "") -> HTMLResponse:
         with ouvrir() as revue:
-            return _file(requete, revue, type, unite)
+            return _file(requete, revue, type, unite_imposee(requete, unite))
 
     @app.post("/lot")
     async def lot(requete: Request) -> Response:
@@ -228,7 +250,8 @@ def creer_app(moteur: Engine, entreprise_id: UUID) -> FastAPI:
             with ouvrir() as revue:
                 confiance = _nombre(donnees["confiance"], "Confiance")
                 impact = _nombre(donnees["impact"], "Impact")
-                type_fait, unite = donnees.get("type", ""), donnees.get("unite", "")
+                type_fait = donnees.get("type", "")
+                unite = unite_imposee(requete, donnees.get("unite", ""))
                 elements = revue.lot(
                     confiance / 100, impact, type_fait or None, UUID(unite) if unite else None
                 )
@@ -300,7 +323,9 @@ def creer_app(moteur: Engine, entreprise_id: UUID) -> FastAPI:
     @app.get("/fait/{type_fait}/{identifiant}")
     def voir(requete: Request, type_fait: str, identifiant: UUID) -> HTMLResponse:
         with ouvrir() as revue:
-            return _page_fait(requete, revue, type_fait, revue.obtenir(type_fait, identifiant))
+            fait = revue.obtenir(type_fait, identifiant)
+            dans_son_unite(requete, revue, fait)
+            return _page_fait(requete, revue, type_fait, fait)
 
     @app.post("/fait/{type_fait}/{identifiant}")
     async def decider(requete: Request, type_fait: str, identifiant: UUID) -> Response:
@@ -309,6 +334,7 @@ def creer_app(moteur: Engine, entreprise_id: UUID) -> FastAPI:
         def traiter() -> Response:
             with ouvrir() as revue:
                 fait, auteur = revue.obtenir(type_fait, identifiant), donnees.get("auteur", "")
+                dans_son_unite(requete, revue, fait)
                 nom = sv.titre(fait)
                 action = donnees.get("action")
                 temps = revue.temps(fait) if isinstance(fait, Tache) else []

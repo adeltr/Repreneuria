@@ -9,6 +9,7 @@ from fastapi.responses import HTMLResponse, Response
 from starlette.concurrency import run_in_threadpool
 
 from repreneuria.apres_rachat.revue.app import Pages
+from repreneuria.apres_rachat.revue.identite import identite
 from repreneuria.coeur.organisation.tables import Role
 from repreneuria.coeur.valeur.parametres import parametres_de_depart
 from repreneuria.execution.mesure import service as mesure
@@ -50,15 +51,32 @@ def brancher(app: FastAPI, atelier: Atelier, simule: bool = False) -> None:
     def roles(revue: Any) -> dict[str, str]:
         return {slug(r.intitule): r.intitule for r in revue.depot.lister(Role)}
 
+    def role_impose(requete: Request) -> str | None:
+        connecte = identite(requete.scope)
+        return connecte.role_metier if connecte else None
+
+    def demande_visible(requete: Request, revue: Any, identifiant: UUID) -> DemandeValidation:
+        """Un valideur n'atteint que les demandes adressées à son rôle, ou à ceux qu'il supplée."""
+        d: DemandeValidation = revue.depot.obtenir(DemandeValidation, identifiant)
+        impose = role_impose(requete)
+        if impose and d.role not in service.roles_couverts(
+            revue.session, atelier.entreprise_id, impose
+        ):
+            raise LookupError("Demande introuvable")
+        return d
+
     @app.get("/validations")
     def validations(requete: Request, role: str = "") -> HTMLResponse:
+        impose = role_impose(requete)
+        role = impose or role
         with outils.ouvrir() as revue:
+            charge = service.charge_par_role(revue.session, atelier.entreprise_id)
             return outils.page(
                 requete,
                 revue,
                 "validations.html",
                 demandes=service.ouvertes(revue.session, atelier.entreprise_id, role or None),
-                charge=service.charge_par_role(revue.session, atelier.entreprise_id),
+                charge=[x for x in charge if impose is None or x[0] == impose],
                 role=role,
                 roles=roles(revue),
             )
@@ -66,7 +84,7 @@ def brancher(app: FastAPI, atelier: Atelier, simule: bool = False) -> None:
     @app.get("/validations/{identifiant}")
     def validation(requete: Request, identifiant: UUID) -> HTMLResponse:
         with outils.ouvrir() as revue:
-            d = revue.depot.obtenir(DemandeValidation, identifiant)
+            d = demande_visible(requete, revue, identifiant)
             execution = revue.depot.obtenir(Execution, d.execution_id)
             return outils.page(
                 requete,
@@ -89,7 +107,7 @@ def brancher(app: FastAPI, atelier: Atelier, simule: bool = False) -> None:
                 action = donnees.get("action", "")
                 if action not in ("accepter", "corriger", "refuser"):
                     raise ValueError("Action inconnue")
-                d = revue.depot.obtenir(DemandeValidation, identifiant)
+                d = demande_visible(requete, revue, identifiant)
                 saisies = {
                     k.removeprefix("champ."): v.replace("\r\n", "\n")
                     for k, v in donnees.items()

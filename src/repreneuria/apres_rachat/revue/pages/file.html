@@ -11,7 +11,7 @@
 <input type="hidden" name="type" value="{{ type or '' }}"><input type="hidden" name="unite" value="{{ unite or '' }}">
 <label>Confiance d'au moins (%)<input name="confiance" type="number" min="0" max="100" value="{{ confiance }}"></label>
 <label>Impact d'au plus (€ par an)<input name="impact" type="number" min="0" value="{{ impact }}"></label>
-<label>Votre nom<input name="auteur" required value="{{ auteur }}"></label>
+{% if not connecte %}<label>Votre nom<input name="auteur" required value="{{ auteur }}"></label>{% endif %}
 {% if apercu is none %}<button name="etape" value="apercu">Voir le lot</button>
 {% else %}<button class="principal" name="etape" value="valider">Valider ces {{ apercu|length }} faits</button><a href="{{ base }}/">Annuler</a>{% endif %}
 </form>
@@ -22,5 +22,5 @@
 <tr><td><a href="{{ base }}/fait/{{ e.type }}/{{ e.fait.id }}">{{ e.titre }}</a>{% if e.fait.id in contredits %} <span class="alerte">contredit</span>{% endif %}</td><td>{{ noms[e.type] }}</td><td class="n">{{ e.impact|euros }}</td><td class="n">{{ (e.fait.confiance * 100)|round|int }} %</td><td>{{ e.fait.source|nature }}</td></tr>
 {% else %}<tr><td colspan="5">Rien à revoir ici.</td></tr>{% endfor %}
 </tbody></table></div>
-<p>Ajouter à la main : {% for cle, nom in noms.items() %}<a href="{{ base }}/ajouter/{{ cle }}">{{ nom }}</a>{{ ", " if not loop.last }}{% endfor %}</p>
+{% if peut("ajouter") %}<p>Ajouter à la main : {% for cle, nom in noms.items() %}<a href="{{ base }}/ajouter/{{ cle }}">{{ nom }}</a>{{ ", " if not loop.last }}{% endfor %}</p>{% endif %}
 {% endblock %}

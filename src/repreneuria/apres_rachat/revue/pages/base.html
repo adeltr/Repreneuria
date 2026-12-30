@@ -33,14 +33,16 @@ ul.arbre, ul.arbre ul { list-style:none; padding-left:1.25rem; } ul.arbre { padd
 <body>
 <header>
 <strong>{{ entreprise.nom }}</strong>
-<a href="{{ base }}/">À revoir</a>
-<a href="{{ base }}/contradictions">Contradictions</a>
-<a href="{{ base }}/organisation">Organisation</a>
-<a href="{{ base }}/sops">SOPs</a>
-{% if execution %}<a href="{{ base }}/validations">Validations</a>
-<a href="{{ base }}/agents">Agents</a>{% endif %}
-<a href="{{ base }}/controle">Contrôle</a>
-<a href="{{ base }}/journal">Journal</a>
+{% if peut("revoir") %}<a href="{{ base }}/">À revoir</a>{% endif %}
+{% if peut("ajouter") %}<a href="{{ base }}/contradictions">Contradictions</a>{% endif %}
+{% if peut("consulter") %}<a href="{{ base }}/organisation">Organisation</a>
+<a href="{{ base }}/sops">SOPs</a>{% endif %}
+{% if execution and peut("decider") %}<a href="{{ base }}/validations">Validations</a>{% endif %}
+{% if execution and peut("consulter") %}<a href="{{ base }}/agents">Agents</a>{% endif %}
+{% if peut("consulter") %}<a href="{{ base }}/controle">Contrôle</a>{% endif %}
+{% if peut("ajouter") %}<a href="{{ base }}/journal">Journal</a>{% endif %}
+{% if connecte and peut("consulter") %}<a href="/rapports">Rapports</a>{% endif %}
+{% if connecte %}<a href="/entreprises">{{ connecte.nom }}</a>{% endif %}
 </header>
 <main>
 {% if message %}<p role="status"><strong>{{ message }}</strong></p>{% endif %}

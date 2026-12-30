@@ -9,7 +9,7 @@
 <h2>{{ "À décider" if d.genre == "humain" else "Proposition de l'agent" }}</h2>
 {% if d.statut == "ouverte" %}<form method="post"><input type="hidden" name="ouvert" value="{{ ouvert }}">
 <div class="champs">{% for nom, declare in d.champs.items() %}{% if nom == "message" %}<label>Message<textarea name="champ.message" rows="8">{{ valeurs[nom] or "" }}</textarea></label>{% else %}{{ champ("champ." ~ nom, noms.get(nom, nom|replace("_", " ")|capitalize), "choix:" ~ declare|replace(" | ", ",") if "|" in declare else "oui_non" if declare == "bool" else "texte", valeurs[nom], {}, false) }}{% endif %}{% endfor %}
-<label>Motif, en cas de refus<input name="motif"></label><label>Votre nom<input name="auteur" required value="{{ auteur }}"></label></div>
+<label>Motif, en cas de refus<input name="motif"></label>{% if not connecte %}<label>Votre nom<input name="auteur" required value="{{ auteur }}"></label>{% endif %}</div>
 <div class="actions"><button class="principal" name="action" value="accepter">Accepter tel quel</button><button name="action" value="corriger">Enregistrer mes corrections</button><button name="action" value="refuser">Refuser</button></div></form>
 {% else %}<p>{{ d.statut|capitalize }} par {{ d.auteur }}. {{ d.motif_decision or "" }}</p>{% endif %}
 {% endblock %}

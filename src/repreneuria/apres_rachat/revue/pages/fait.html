@@ -8,7 +8,7 @@
 <div class="champs">
 {% for nom, libelle, nature in champs %}{{ champ(nom, libelle, nature, fait[nom] if fait else none, choix, nom in obligatoires) }}{% endfor %}
 {% if est_tache %}<label>Part du temps du rôle (%)<input name="part_temps" inputmode="decimal" value="{{ part|saisie }}"></label>{% endif %}
-<label>Votre nom<input name="auteur" required value="{{ auteur }}"></label>
+{% if not connecte %}<label>Votre nom<input name="auteur" required value="{{ auteur }}"></label>{% endif %}
 </div>
 <div class="actions">
 {% if fait %}<button class="principal" name="action" value="valider">Valider tel quel</button><button name="action" value="corriger">Enregistrer mes corrections</button><button name="action" value="rejeter">Rejeter</button>

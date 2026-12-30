@@ -165,6 +165,16 @@ def _memoriser(
 # --- file
 
 
+def roles_couverts(session: Session, entreprise_id: UUID, role: str) -> list[str]:
+    """Le rôle, et ceux qu'il supplée."""
+    supplees = session.scalars(
+        select(Suppleance.role).where(
+            Suppleance.entreprise_id == entreprise_id, Suppleance.suppleant == role
+        )
+    )
+    return [role, *supplees]
+
+
 def ouvertes(
     session: Session, entreprise_id: UUID, role: str | None = None
 ) -> list[DemandeValidation]:
@@ -173,12 +183,9 @@ def ouvertes(
         DemandeValidation.entreprise_id == entreprise_id, DemandeValidation.statut == "ouverte"
     )
     if role:
-        supplees = session.scalars(
-            select(Suppleance.role).where(
-                Suppleance.entreprise_id == entreprise_id, Suppleance.suppleant == role
-            )
+        requete = requete.where(
+            DemandeValidation.role.in_(roles_couverts(session, entreprise_id, role))
         )
-        requete = requete.where(DemandeValidation.role.in_([role, *supplees]))
     # Un échantillon ne bloque personne : il passe après.
     return sorted(
         session.scalars(requete), key=lambda d: (d.genre == "echantillon", d.echeance, d.cree_le)

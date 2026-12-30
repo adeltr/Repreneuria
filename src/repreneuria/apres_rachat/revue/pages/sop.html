@@ -20,7 +20,7 @@
 <h2>Modifier ou valider</h2>
 <form method="post">
 <label>Texte de la SOP<textarea name="contenu" rows="24" spellcheck="false" {{ "readonly" if not derniere }}>{{ contenu }}</textarea></label>
-<p><label>Votre nom<input name="auteur" required value="{{ auteur }}"></label></p>
+<p>{% if not connecte %}<label>Votre nom<input name="auteur" required value="{{ auteur }}"></label>{% endif %}</p>
 {% if derniere %}<div class="actions">{% if version.statut == "brouillon" and not problemes %}<button class="principal" name="action" value="valider">Valider cette version</button>{% endif %}<button name="action" value="enregistrer">Enregistrer une nouvelle version</button></div>{% endif %}
 </form>
 {% endblock %}
