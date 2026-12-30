@@ -12,7 +12,15 @@ import yaml
 from cryptography.fernet import Fernet
 from sqlalchemy import select
 
-from repreneuria import __version__, cli_design, cli_echelle, cli_execution, cli_ontologie, cli_sop
+from repreneuria import (
+    __version__,
+    cli_design,
+    cli_echelle,
+    cli_execution,
+    cli_ontologie,
+    cli_sop,
+    cli_sources,
+)
 from repreneuria.apres_rachat.ingestion.lecture import QUESTIONNAIRE, ingerer
 from repreneuria.apres_rachat.remplissage import ranger_questionnaire
 from repreneuria.avant_rachat import screening as module_screening
@@ -75,6 +83,8 @@ app_externe = typer.Typer(no_args_is_help=True, help="Sources externes.")
 app.add_typer(app_externe, name="externe")
 app_donnees = typer.Typer(no_args_is_help=True, help="Données publiques.")
 app.add_typer(app_donnees, name="donnees")
+app_donnees.registered_commands += cli_sources.france.registered_commands
+app.add_typer(cli_sources.canada, name="canada")
 
 CACHE = Path("cache/externe")
 DONNEES_TEST = Path("donnees_test")

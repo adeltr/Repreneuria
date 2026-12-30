@@ -1,14 +1,15 @@
 """Intelligence externe : des faits datés et sourcés, jamais de conclusion sans donnée."""
 
 import statistics
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from datetime import date
 
-from repreneuria.avant_rachat.constats import Constat
+from repreneuria.avant_rachat.constats import Constat, Unite
 from repreneuria.avant_rachat.finance import AnalyseFinanciere
 from repreneuria.coeur.domaine.modeles import Modele
 from repreneuria.donnees.externe.client import ClientExterne, ErreurSource
-from repreneuria.donnees.reel import cessions, entreprises, ratios
+from repreneuria.donnees.reel import cessions, entreprises, marches_publics, ratios
+from repreneuria.donnees.reel import conjoncture as sectorielle
 from repreneuria.donnees.reel.entreprises import Fiche
 from repreneuria.donnees.reel.ratios import Distribution, Ratios
 
@@ -185,6 +186,76 @@ def marche_local(
     ]
 
 
+def marches_gagnes(client: ClientExterne, siren: str, lu_le: date) -> list[Constat]:
+    m = marches_publics.lire_marches(client, siren, date(lu_le.year - 3, lu_le.month, 1))
+    lignes: list[tuple[str, float | str, Unite]] = [
+        (
+            "Marchés publics gagnés en 3 ans" + ("" if m.complet else " (au moins)"),
+            m.nombre,
+            "nombre",
+        )
+    ]
+    if m.nombre and m.montant_median is not None and m.part_premier_acheteur is not None:
+        lignes += [
+            ("Montant médian publié, souvent un plafond", m.montant_median, "euros"),
+            ("Acheteurs publics différents", m.acheteurs, "nombre"),
+            ("Part des marchés venant du premier acheteur", m.part_premier_acheteur, "taux"),
+        ]
+    return [
+        Constat(
+            libelle=libelle,
+            valeur=valeur,
+            unite=unite,
+            etat="calcule",
+            source=marches_publics.SOURCE,
+            jour=lu_le,
+        )
+        for libelle, valeur, unite in lignes
+    ]
+
+
+def conjoncture_du_secteur(client: ClientExterne, code_naf: str, lu_le: date) -> list[Constat]:
+    """Évolution sur un an. Le secteur couvert est parfois plus large que l'activité."""
+    constats = []
+    for serie in (sectorielle.activite(client, code_naf), sectorielle.prix(client, code_naf)):
+        if serie is None or (evolution := serie.evolution_annuelle) is None:
+            continue
+        constats.append(
+            (f"{serie.libelle} sur un an (code {serie.code}, {serie.dernier_mois})", evolution)
+        )
+    if faillites := sectorielle.defaillances(client, code_naf):
+        constats.append(
+            (f"Défaillances du secteur sur un an (section {faillites[0]})", faillites[1])
+        )
+    return [
+        Constat(
+            libelle=libelle,
+            valeur=valeur,
+            unite="taux",
+            etat="calcule",
+            source=sectorielle.SOURCE,
+            jour=lu_le,
+        )
+        for libelle, valeur in constats
+    ]
+
+
+def _ou_a_confirmer(quoi: str, lire: Callable[[], list[Constat]]) -> list[Constat]:
+    """Une source en panne n'empêche pas le rapport : elle y est dite."""
+    try:
+        return lire()
+    except ErreurSource as erreur:
+        return [
+            Constat(
+                libelle=quoi,
+                valeur=None,
+                unite="texte",
+                etat="a_confirmer",
+                source=f"non lu : {erreur}",
+            )
+        ]
+
+
 def signaux_non_couverts() -> list[Constat]:
     """Dit ce qui n'a pas été regardé : une absence de source n'est pas une absence de signal."""
     return [
@@ -196,8 +267,7 @@ def signaux_non_couverts() -> list[Constat]:
             source=source,
         )
         for libelle, source in (
-            ("Offres d'emploi", "non regardé : source pas encore admise (France Travail)"),
-            ("Marchés publics gagnés", "non regardé : source pas encore admise (BOAMP)"),
+            ("Offres d'emploi", "non regardé : un compte France Travail est nécessaire"),
             ("Actualité", "non regardé : aucune source retenue"),
         )
     ]
@@ -239,10 +309,15 @@ def etudier(
     local = (
         marche_local(client, fiche.code_naf, fiche.departement, lu_le) if fiche.departement else []
     )
+    naf, siren = fiche.code_naf, fiche.siren
+    signaux = _ou_a_confirmer("Marchés publics", lambda: marches_gagnes(client, siren, lu_le))
+    secteur = _ou_a_confirmer(
+        "Conjoncture du secteur", lambda: conjoncture_du_secteur(client, naf, lu_le)
+    )
     return Intelligence(
         situation=tuple(situation_legale(client, fiche, lu_le)),
         marche_local=tuple(local),
-        signaux=tuple(signaux_non_couverts()),
-        conjoncture=tuple(conjoncture(finance, pairs, lu_le)),
+        signaux=(*signaux, *signaux_non_couverts()),
+        conjoncture=(*conjoncture(finance, pairs, lu_le), *secteur),
         pairs=pairs,
     )

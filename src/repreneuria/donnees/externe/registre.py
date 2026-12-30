@@ -37,7 +37,8 @@ class Source(Modele):
     donnees_personnelles: bool
     essai_reussi: bool
     verifiee_le: date | None
-    statut: Literal["candidate", "admise", "refusee"]
+    # `academique` : admise, mais sa licence interdit un usage commercial
+    statut: Literal["candidate", "admise", "academique", "refusee"]
     motif: str | None = None
     repli: TexteNonVide
 
@@ -45,7 +46,12 @@ class Source(Modele):
     def _admission(self) -> Self:
         if self.statut == "refusee" and not self.motif:
             raise ValueError(f"{self.id} : un refus se motive")
-        if self.statut == "admise" and (manques := self.points_manquants()):
+        manques = self.points_manquants()
+        if self.statut == "academique":
+            if self.conditions.usage_commercial != "non":
+                raise ValueError(f"{self.id} : « academique » sans usage commercial interdit")
+            manques.remove("usage commercial")
+        if self.statut in ("admise", "academique") and manques:
             raise ValueError(f"{self.id} ne peut pas être admise : {', '.join(manques)}")
         return self
 

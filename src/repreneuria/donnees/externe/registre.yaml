@@ -69,7 +69,7 @@
 
 - id: base-adresse-nationale
   nom: Base adresse nationale
-  editeur: État français
+  editeur: État français (IGN)
   officielle: true
   hotes:
   - data.geopf.fr
@@ -78,14 +78,14 @@
   - geocodage
   authentification: aucune
   conditions:
-    usage_commercial: a_verifier
-    licence: a_verifier
-    appels_par_seconde: null
-  donnees_envoyees: adresse postale
+    usage_commercial: 'oui'
+    licence: Licence Ouverte 2.0
+    appels_par_seconde: 10 # limite publiée : 50 par seconde
+  donnees_envoyees: adresse d'un site d'entreprise
   donnees_personnelles: false
-  essai_reussi: false
-  verifiee_le: null
-  statut: candidate
+  essai_reussi: true
+  verifiee_le: 2026-12-30
+  statut: admise
   repli: aucun
 
 - id: api-geo
@@ -101,7 +101,7 @@
   conditions:
     usage_commercial: a_verifier
     licence: a_verifier
-    appels_par_seconde: null
+    appels_par_seconde: 10 # limite publiée : 50 par seconde
   donnees_envoyees: commune
   donnees_personnelles: false
   essai_reussi: false
@@ -135,21 +135,21 @@
   editeur: France Travail
   officielle: true
   hotes:
-  - www.data.gouv.fr
-  url_documentation: https://www.data.gouv.fr/
+  - api.francetravail.fr
+  url_documentation: https://www.data.gouv.fr/datasets/58da857388ee384902e505f5/
   usage:
   - metiers
   authentification: aucune
   conditions:
-    usage_commercial: a_verifier
-    licence: a_verifier
-    appels_par_seconde: null
+    usage_commercial: 'oui'
+    licence: Licence Ouverte (engagements de service)
+    appels_par_seconde: 1 # fichier entier, mis à jour chaque trimestre
   donnees_envoyees: 'rien : jeu téléchargé en entier'
   donnees_personnelles: false
-  essai_reussi: false
-  verifiee_le: null
-  statut: candidate
-  repli: aucun
+  essai_reussi: true
+  verifiee_le: 2026-12-30
+  statut: admise
+  repli: onet
 
 - id: onet
   nom: O*NET
@@ -192,27 +192,6 @@
   verifiee_le: null
   statut: candidate
   repli: processus types de l'extension de secteur
-
-- id: boamp
-  nom: Annonces de marchés publics
-  editeur: DILA
-  officielle: true
-  hotes:
-  - boamp-datadila.opendatasoft.com
-  url_documentation: https://boamp-datadila.opendatasoft.com/
-  usage:
-  - marches_publics
-  authentification: aucune
-  conditions:
-    usage_commercial: a_verifier
-    licence: a_verifier
-    appels_par_seconde: null
-  donnees_envoyees: SIREN ou nom
-  donnees_personnelles: false
-  essai_reussi: false
-  verifiee_le: null
-  statut: candidate
-  repli: aucun
 
 - id: france-travail
   nom: Offres d'emploi
@@ -340,3 +319,179 @@
   verifiee_le: 2026-12-29
   statut: admise
   repli: signaux-faibles
+
+- id: marches-publics
+  nom: Données essentielles de la commande publique
+  editeur: Ministères économiques et financiers
+  officielle: true
+  hotes:
+  - data.economie.gouv.fr
+  url_documentation: https://data.economie.gouv.fr/explore/dataset/decp-2022-marches-valides/
+  usage:
+  - marches_publics
+  authentification: aucune
+  conditions:
+    usage_commercial: 'oui'
+    licence: Licence Ouverte 2.0
+    appels_par_seconde: 5 # limite publiée : 50 000 par jour
+  donnees_envoyees: SIREN
+  donnees_personnelles: false
+  essai_reussi: true
+  verifiee_le: 2026-12-30
+  statut: admise
+  repli: aucun
+
+- id: eurostat
+  nom: Statistiques conjoncturelles
+  editeur: Eurostat
+  officielle: true
+  hotes:
+  - ec.europa.eu
+  url_documentation: https://ec.europa.eu/eurostat/help/copyright-notice
+  usage:
+  - conjoncture
+  authentification: aucune
+  conditions:
+    usage_commercial: 'oui'
+    licence: réutilisation autorisée, source à citer (données des pays de l'UE)
+    appels_par_seconde: 2 # aucune limite publiée
+  donnees_envoyees: code d'activité
+  donnees_personnelles: false
+  essai_reussi: true
+  verifiee_le: 2026-12-30
+  statut: admise
+  repli: aucun
+
+- id: corporations-canada
+  nom: Sociétés de régime fédéral
+  editeur: Corporations Canada
+  officielle: true
+  hotes:
+  - ised-isde.canada.ca
+  url_documentation: https://ised-isde.canada.ca/site/corporations-canada/en/accessing-federal-corporation-json-datasets
+  usage:
+  - tiers
+  - canada
+  authentification: aucune
+  conditions:
+    usage_commercial: 'oui'
+    licence: Licence du gouvernement ouvert – Canada
+    appels_par_seconde: 1 # aucune limite publiée
+  donnees_envoyees: numéro de société
+  donnees_personnelles: false
+  essai_reussi: true
+  verifiee_le: 2026-12-30
+  statut: admise
+  repli: aucun
+
+- id: contrats-canada
+  nom: Contrats fédéraux de plus de 10 000 $
+  editeur: Gouvernement du Canada
+  officielle: true
+  hotes:
+  - open.canada.ca
+  url_documentation: https://open.canada.ca/data/en/dataset/d8f85d91-7dec-4fd1-8055-483b77225d8b
+  usage:
+  - marches_publics
+  - canada
+  authentification: aucune
+  conditions:
+    usage_commercial: 'oui'
+    licence: Licence du gouvernement ouvert – Canada
+    appels_par_seconde: 1 # aucune limite publiée
+  donnees_envoyees: nom d'entreprise
+  donnees_personnelles: false
+  essai_reussi: true
+  verifiee_le: 2026-12-30
+  statut: admise
+  repli: aucun
+
+- id: guichet-emplois
+  nom: Offres du Guichet-Emplois
+  editeur: Emploi et Développement social Canada
+  officielle: true
+  hotes:
+  - open.canada.ca
+  - opencanada.blob.core.windows.net
+  url_documentation: https://open.canada.ca/data/en/dataset/ea639e28-c0fc-48bf-b5dd-b8899bd43072
+  usage:
+  - offres_emploi
+  - canada
+  authentification: aucune
+  conditions:
+    usage_commercial: 'oui'
+    licence: Licence du gouvernement ouvert – Canada
+    appels_par_seconde: 1 # fichier mensuel
+  donnees_envoyees: 'rien : jeu téléchargé en entier'
+  donnees_personnelles: false
+  essai_reussi: true
+  verifiee_le: 2026-12-30
+  statut: admise
+  repli: aucun
+
+- id: statistique-canada
+  nom: PIB mensuel par industrie
+  editeur: Statistique Canada
+  officielle: true
+  hotes:
+  - www150.statcan.gc.ca
+  url_documentation: https://www.statcan.gc.ca/en/terms-conditions/open-licence
+  usage:
+  - conjoncture
+  - canada
+  authentification: aucune
+  conditions:
+    usage_commercial: 'oui'
+    licence: Licence ouverte de Statistique Canada
+    appels_par_seconde: 5 # limite publiée : 25 par seconde
+  donnees_envoyees: 'rien : jeu téléchargé en entier'
+  donnees_personnelles: false
+  essai_reussi: true
+  verifiee_le: 2026-12-30
+  statut: admise
+  repli: aucun
+
+- id: banque-du-canada
+  nom: Taux directeur
+  editeur: Banque du Canada
+  officielle: true
+  hotes:
+  - www.bankofcanada.ca
+  url_documentation: https://www.bankofcanada.ca/valet/docs
+  usage:
+  - conjoncture
+  - canada
+  authentification: aucune
+  conditions:
+    usage_commercial: 'oui'
+    licence: réutilisation libre, source à citer
+    appels_par_seconde: 1 # aucune limite publiée
+  donnees_envoyees: rien
+  donnees_personnelles: false
+  essai_reussi: true
+  verifiee_le: 2026-12-30
+  statut: admise
+  repli: aucun
+
+- id: registre-quebec
+  nom: Registre des entreprises du Québec
+  editeur: Registraire des entreprises du Québec
+  officielle: true
+  hotes:
+  - www.registreentreprises.gouv.qc.ca
+  url_documentation: https://www.donneesquebec.ca/recherche/dataset/registre-des-entreprises
+  usage:
+  - tiers
+  - pairs
+  - canada
+  authentification: aucune
+  conditions:
+    usage_commercial: 'non'
+    licence: CC BY-NC-SA 4.0
+    appels_par_seconde: 1 # fichier entier, mis à jour deux fois par mois
+  donnees_envoyees: 'rien : jeu téléchargé en entier'
+  donnees_personnelles: false
+  essai_reussi: true
+  verifiee_le: 2026-12-30
+  statut: academique
+  repli: aucun

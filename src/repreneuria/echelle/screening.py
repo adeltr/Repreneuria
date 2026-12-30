@@ -24,7 +24,7 @@ Evaluer = Callable[[Engine, UUID, str, str | None], UUID]
 def evaluer_cible(cache: Path) -> Evaluer:
     def evaluer(moteur: Engine, organisation_id: UUID, siren: str, valide_par: str | None) -> UUID:
         """`valide_par` vide : lève `LeviersNonValides`, avec ce qu'il faut relire."""
-        client = ClientExterne(lire_registre(), cache)
+        client = ClientExterne(lire_registre(), cache, academique=False)
         fiche = lire_fiche(client, siren)
         exercices = lire_comptes(client, fiche.siren)
         resultat = screening.evaluer(

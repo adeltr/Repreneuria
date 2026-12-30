@@ -234,6 +234,10 @@ def test_screening_avec_sources_externes(tmp_path: Path) -> None:
 
     def repondre(requete: httpx.Request) -> httpx.Response:
         p = requete.url.params
+        if "decp" in requete.url.path:
+            return httpx.Response(200, json={"results": [], "total_count": 0})
+        if requete.url.host == "ec.europa.eu":
+            return httpx.Response(500)  # une source en panne n'empêche pas le rapport
         if "recherche" in requete.url.host:
             if "q" in p:
                 resultats = [brute("000000001")]
@@ -292,6 +296,7 @@ def test_screening_avec_sources_externes(tmp_path: Path) -> None:
     assert s.moic.hypotheses.croissance["central"] == pytest.approx(0.02)
     rapport = rendre(s)
     assert "20 recensées, 20 aux chiffres publics" in rapport
+    assert "| Marchés publics gagnés en 3 ans | 0 |" in rapport
     assert "Procédures collectives : sa mandataire 000000099" in rapport
     assert "| Cessées depuis 5 ans | 1 | calculé | recherche-entreprises | 2025-06-01 |" in rapport
     assert any("groupe (catégorie ETI)" in r for r in s.risques)

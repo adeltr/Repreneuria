@@ -3,6 +3,7 @@
 import hashlib
 import io
 import json
+import os
 import re
 import time
 from collections.abc import Callable, Mapping
@@ -15,7 +16,15 @@ import httpx
 from repreneuria.donnees.externe.registre import Registre, Source, SourceRefusee
 
 ESSAIS = 4
+VARIABLE_ACADEMIQUE = "PROJET_ACADEMIQUE"
+TAILLE_MAXIMALE = 1_000_000_000  # octets d'un fichier téléchargé
 _PERSONNEL = re.compile(r"\bP-\d+\b|[^\s@]+@[^\s@]+\.[^\s@]+")
+
+
+def _a_jour(fichier: Path, age_max_jours: int | None) -> bool:
+    if not fichier.exists():
+        return False
+    return age_max_jours is None or time.time() - fichier.stat().st_mtime < age_max_jours * 86400
 
 
 class ErreurSource(RuntimeError):
@@ -27,6 +36,9 @@ class ClientExterne:
 
     `confidentiel` vaut pour une cible en négociation : interroger une source révèle notre
     intérêt, donc seules les sources officielles sont admises.
+
+    `academique` ouvre les sources dont la licence interdit un usage commercial. Sans valeur, il
+    suit `PROJET_ACADEMIQUE=oui`. À retirer le jour où l'outil est vendu.
     """
 
     def __init__(
@@ -35,6 +47,7 @@ class ClientExterne:
         cache: Path,
         *,
         confidentiel: bool = False,
+        academique: bool | None = None,
         client: httpx.Client | None = None,
         attendre: Callable[[float], None] = time.sleep,
         horloge: Callable[[], float] = time.monotonic,
@@ -42,6 +55,11 @@ class ClientExterne:
         self._registre = registre
         self._cache = cache
         self._confidentiel = confidentiel
+        self._academique = (
+            os.environ.get(VARIABLE_ACADEMIQUE, "").strip().lower() == "oui"
+            if academique is None
+            else academique
+        )
         self._client = client or httpx.Client(timeout=30)
         self._attendre = attendre
         self._horloge = horloge
@@ -55,9 +73,57 @@ class ClientExterne:
         *,
         objet: str,
         entetes: Mapping[str, str] | None = None,
+        age_max_jours: int | None = None,
     ) -> Any:
-        """`objet` dit pourquoi on appelle. `entetes` n'entre ni au cache ni au journal."""
-        return self._lire(source_id, url, parametres, objet, entetes, "json", json.loads)
+        """`objet` dit pourquoi on appelle. `entetes` n'entre ni au cache ni au journal.
+
+        `age_max_jours` : au-delà, le cache est relu à la source. Sans valeur, il ne périme pas.
+        """
+        return self._lire(
+            source_id, url, parametres, objet, entetes, "json", json.loads, age_max_jours
+        )
+
+    def telecharger(
+        self, source_id: str, url: str, *, objet: str, age_max_jours: int | None = None
+    ) -> Path:
+        """Garde un gros fichier en cache et rend son chemin. Écrit au fil de l'eau."""
+        adresse = httpx.URL(url)
+        source = self._controler(source_id, adresse)
+        fichier = self._cache / source.id / hashlib.sha256(url.encode()).hexdigest()
+        if _a_jour(fichier, age_max_jours):
+            self._journaliser(source, objet, "cache")
+            return fichier
+        fichier.parent.mkdir(parents=True, exist_ok=True)
+        provisoire = fichier.with_suffix(".partiel")
+        self._respecter_le_debit(source)
+        try:
+            with self._client.stream("GET", adresse, follow_redirects=False) as reponse:
+                # Une redirection reste possible vers un autre hôte inscrit pour cette source.
+                suivante = reponse.next_request
+                if suivante is not None:
+                    self._controler(source_id, suivante.url)
+                    with self._client.stream("GET", suivante.url) as finale:
+                        self._ecrire(source, finale, provisoire)
+                else:
+                    self._ecrire(source, reponse, provisoire)
+        except httpx.HTTPError as erreur:
+            self._journaliser(source, objet, type(erreur).__name__)
+            raise ErreurSource(f"{source.id} injoignable") from erreur
+        self._journaliser(source, objet, "200")
+        provisoire.replace(fichier)
+        return fichier
+
+    @staticmethod
+    def _ecrire(source: Source, reponse: httpx.Response, fichier: Path) -> None:
+        if reponse.status_code != 200:
+            raise ErreurSource(f"{source.id} a répondu {reponse.status_code}")
+        taille = 0
+        with fichier.open("wb") as sortie:
+            for morceau in reponse.iter_bytes():
+                taille += len(morceau)
+                if taille > TAILLE_MAXIMALE:
+                    raise ErreurSource(f"{source.id} : fichier trop gros")
+                sortie.write(morceau)
 
     def lire_texte(self, source_id: str, url: str, *, objet: str) -> str:
         """Pour un référentiel téléchargé en entier."""
@@ -100,6 +166,7 @@ class ClientExterne:
         entetes: Mapping[str, str] | None,
         extension: str,
         decoder: Callable[[str], T],
+        age_max_jours: int | None = None,
     ) -> T:
         requete = httpx.URL(url)
         if parametres:
@@ -107,7 +174,7 @@ class ClientExterne:
         source = self._controler(source_id, requete)
         empreinte = hashlib.sha256(str(requete).encode()).hexdigest()
         fichier = self._cache / source.id / f"{empreinte}.{extension}"
-        if fichier.exists():
+        if _a_jour(fichier, age_max_jours):
             self._journaliser(source, objet, "cache")
             return decoder(fichier.read_text("utf-8"))
         reponse = self._appeler(source, requete, dict(entetes or {}), objet)
@@ -123,7 +190,12 @@ class ClientExterne:
         source = self._registre.get(source_id)
         if source is None:
             raise SourceRefusee(f"Source absente du registre : {source_id}")
-        if source.statut != "admise":
+        if source.statut == "academique" and not self._academique:
+            raise SourceRefusee(
+                f"{source_id} : sa licence interdit un usage commercial. "
+                f"Réservée à un projet académique ({VARIABLE_ACADEMIQUE}=oui)"
+            )
+        if source.statut not in ("admise", "academique"):
             raise SourceRefusee(f"Source non admise : {source_id} ({source.statut})")
         if url.scheme != "https" or url.host not in source.hotes or url.userinfo:
             raise SourceRefusee(f"Adresse hors du registre pour {source_id} : {url.host}")
