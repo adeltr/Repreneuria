@@ -6,6 +6,7 @@
 
 ## Contexte à lire
 
+- `docs/references/guide-pme.md` (règles de métier reprises, facture électronique)
 - `CLAUDE.md`, règle d'architecture 6
 - `docs/references/design-organisationnel.md`, section 6 (règles propres aux agents)
 - Le livrable `scoring.md` de E5 : liste des SOPs candidates

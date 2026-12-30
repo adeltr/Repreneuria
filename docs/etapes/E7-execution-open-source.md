@@ -12,6 +12,7 @@ Faire tourner les SOPs avec des agents, sous contrôle humain, et mesurer ce que
 - `docs/references/modele-de-valeur.md`, sections 8 et 9 (recalibrage, leviers autres que le temps)
 - `docs/references/intelligence-externe.md`, sections 4 et 7 (registre, usage par les agents)
 - `docs/references/reprise-valuecreation.md`, section 5 (leviers)
+- `docs/references/guide-pme.md` (relances, trésorerie, déploiement chez un pilote)
 
 ## Prérequis
 

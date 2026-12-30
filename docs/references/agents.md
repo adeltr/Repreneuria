@@ -35,7 +35,7 @@ Un type se définit par la nature du travail, pas par le métier. Un même type 
 | Rédacteur | Engagement non voulu, ton inadapté, fait inventé | Tout chiffre du texte vient des données d'entrée ; validation humaine vers l'extérieur |
 | Analyste | Chiffre faux présenté avec assurance | Les calculs sont faits par du code ; le LLM ne fait que commenter |
 | Veilleur | Fausse alerte, source non fiable | Chaque alerte cite sa source et sa date ; sources inscrites au registre |
-| Coordinateur | Relances excessives | Plafond de relances par dossier et par semaine |
+| Coordinateur | Relances excessives | Calendrier et plafond de relances par dossier, appliqués par le code ; un litige ou un avoir attendu les arrête (`guide-pme.md`) |
 | Vérificateur | Complaisance envers l'agent contrôlé | Modèle ou consigne différents de ceux de l'agent contrôlé |
 
 ## 2. Les schémas d'assemblage
