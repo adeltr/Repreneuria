@@ -11,7 +11,7 @@ ne_peut_pas:
 - corriger un écart
 - choisir la source qui a raison
 - enregistrer deux fois la même commande
-- accepter un prix hors tarif
+- 'accepter un prix hors tarif : écrire « à chiffrer »'
 escalade:
 - écart sur un prix ou une quantité
 - pièce introuvable dans la seconde source

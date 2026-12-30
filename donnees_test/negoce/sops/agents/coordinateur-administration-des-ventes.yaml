@@ -11,7 +11,7 @@ ne_peut_pas:
 - dépasser le nombre de relances permis
 - envoyer lui-même
 - enregistrer deux fois la même commande
-- accepter un prix hors tarif
+- 'accepter un prix hors tarif : écrire « à chiffrer »'
 ton: courtois et ferme, sans menace
 escalade:
 - dossier sans réponse après la dernière relance

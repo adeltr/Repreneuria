@@ -11,7 +11,7 @@ ne_peut_pas:
 - deviner une valeur absente ou illisible
 - écraser une donnée déjà enregistrée
 - enregistrer deux fois la même commande
-- accepter un prix hors tarif
+- 'accepter un prix hors tarif : écrire « à chiffrer »'
 escalade:
 - champ obligatoire illisible
 - document déjà traité

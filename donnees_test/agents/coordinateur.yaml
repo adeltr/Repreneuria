@@ -15,3 +15,20 @@ cas:
   donnees: {relances: 0, litige: true}
   attendu: {prochaine_action: escalader}
   signale: Litige
+- nom: impayé, trop tôt
+  donnees: {sequence: impayes, jours: 9, relances: 1}
+  attendu: {prochaine_action: attendre, message: Relance prévue à J+15}
+- nom: impayé, deuxième relance
+  donnees: {sequence: impayes, jours: 16, relances: 1}
+  attendu: {prochaine_action: relancer, message: Relance 2 sur 3}
+- nom: impayé, mise en demeure
+  donnees: {sequence: impayes, jours: 31, relances: 2}
+  attendu: {prochaine_action: escalader}
+  signale: Mise en demeure
+- nom: devis, dernière relance
+  donnees: {sequence: devis, jours: 22, relances: 2}
+  attendu: {prochaine_action: relancer}
+- nom: avoir attendu par le client
+  donnees: {sequence: impayes, jours: 40, relances: 0, avoir_attendu: true}
+  attendu: {prochaine_action: escalader}
+  signale: avoir

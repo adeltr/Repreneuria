@@ -17,6 +17,8 @@ from repreneuria.execution.agents.base import (
     nombres_connus,
 )
 from repreneuria.execution.agents.previsions import MOIS_MINIMUM, prevoir
+from repreneuria.execution.agents.relances import decider
+from repreneuria.execution.agents.tresorerie import Flux, projeter
 from repreneuria.sops.schema import slug
 from repreneuria.sops.validation import choix_de
 
@@ -230,10 +232,35 @@ class Analyste(Agent):
             if c.endswith("_mensuel") and len(serie) >= MOIS_MINIMUM and min(serie) > 0:
                 total = sum(prevoir(serie))
                 resultats[f"prévision de {c}, douze mois à venir"] = round(total, 2)
+        alertes: list[str] = []
+        if "solde_bancaire" in travail.donnees and "flux" in travail.donnees:
+            tresorerie, alertes = self._tresorerie(travail)
+            resultats |= tresorerie
         sortie = self._demander(travail, _dossier(resultats) or _dossier(travail.donnees))
         texte = " ".join(str(v) for v in sortie.values() if isinstance(v, str))
-        inconnus = nombres(texte) - nombres_connus({**travail.donnees, **resultats})
-        return Resultat(sortie, [f"Chiffre non calculé : {n}" for n in sorted(inconnus)])
+        connus = nombres_connus({**travail.donnees, **resultats, "libelles": " ".join(resultats)})
+        inconnus = [f"Chiffre non calculé : {n}" for n in sorted(nombres(texte) - connus)]
+        return Resultat(sortie, alertes + inconnus)
+
+    @staticmethod
+    def _tresorerie(travail: Travail) -> tuple[dict[str, float], list[str]]:
+        projection = projeter(
+            float(travail.donnees["solde_bancaire"]),
+            [Flux.model_validate(f) for f in travail.donnees["flux"]],
+            travail.aujourd_hui,
+            float(travail.donnees.get("seuil", 0) or 0),
+        )
+        resultats = {
+            f"solde en fin de semaine du {s.lundi:%d/%m/%Y}": s.solde for s in projection.semaines
+        }
+        resultats["encaissements en retard, non comptés"] = projection.en_retard
+        # L'alerte vient du code : un commentaire rassurant du modèle ne la cache pas.
+        alertes = [
+            f"Semaine du {s.lundi:%d/%m/%Y} sous le seuil : {s.solde:.2f} €"
+            for s in projection.semaines
+            if s.sous_le_seuil
+        ]
+        return resultats, alertes
 
 
 class Coordinateur(Redacteur):
@@ -245,6 +272,11 @@ class Coordinateur(Redacteur):
         if "prochaine_action" not in travail.etape.sortie:
             return super().executer(travail)
         relances = int(travail.donnees.get("relances", 0) or 0)
+        if sequence := travail.donnees.get("sequence"):
+            jours = int(travail.donnees.get("jours", 0) or 0)
+            action, motif = decider(str(sequence), jours, relances, travail.donnees)
+            signalements = [motif] if action == "escalader" else []
+            return Resultat({"prochaine_action": action, "message": motif}, signalements)
         if travail.donnees.get("litige") or relances >= RELANCES_PAR_DOSSIER:
             motif = "Litige déclaré" if travail.donnees.get("litige") else "Plafond de relances"
             return Resultat({"prochaine_action": "escalader", "message": motif}, [motif])

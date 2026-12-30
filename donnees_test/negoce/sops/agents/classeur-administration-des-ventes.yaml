@@ -11,7 +11,7 @@ ne_peut_pas:
 - créer une catégorie
 - traiter la demande lui-même
 - enregistrer deux fois la même commande
-- accepter un prix hors tarif
+- 'accepter un prix hors tarif : écrire « à chiffrer »'
 escalade:
 - demande incertaine
 - demande qui mélange plusieurs sujets

@@ -57,7 +57,7 @@ types:
 services:
   administration-des-ventes:
     source: specialized/sales-data-extraction-agent.md
-    ne_peut_pas: [enregistrer deux fois la même commande, accepter un prix hors tarif]
+    ne_peut_pas: [enregistrer deux fois la même commande, "accepter un prix hors tarif : écrire « à chiffrer »"]
     escalade: [client inconnu]
   comptabilite-fournisseurs:
     source: specialized/accounts-payable-agent.md
@@ -65,8 +65,8 @@ services:
     escalade: [changement de coordonnées bancaires, facture sans commande ou sans réception]
   recouvrement:
     source: finance/finance-bookkeeper-controller.md
-    ne_peut_pas: [menacer d'une action en justice, relancer une facture en litige]
-    escalade: [litige déclaré par le client]
+    ne_peut_pas: [menacer d'une action en justice, écrire une mise en demeure, relancer une facture en litige]
+    escalade: [litige déclaré par le client, avoir attendu par le client, procédure collective ouverte, facture que le client dit ne pas avoir reçue]
   service-client:
     source: specialized/customer-service.md
     ne_peut_pas: [reconnaître une faute au nom de l'entreprise, accorder un avoir]

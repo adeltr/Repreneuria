@@ -10,7 +10,7 @@ ne_peut_pas:
 - réécrire le texte
 - laisser passer un doute
 - enregistrer deux fois la même commande
-- accepter un prix hors tarif
+- 'accepter un prix hors tarif : écrire « à chiffrer »'
 escalade:
 - second refus sur le même dossier
 - client inconnu
