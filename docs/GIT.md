@@ -132,4 +132,4 @@ git push origin e<n>-termine
 | E7 | Terminée sur `negoce`, dossiers et valideur simulés ; reste à appliquer à un pilote |
 | E8 | Terminée : GLiNER2 intégré en option pour masquer les noms, les autres écartés |
 | E9 | Terminée, essayée en local ; restent un audit externe et l'avis d'un juriste avant un premier client |
-| E10 | À faire |
+| E10 | En cours : étude de faisabilité faite sur documentation ; décision et environnement Microsoft attendus |

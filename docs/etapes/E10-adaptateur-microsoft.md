@@ -28,10 +28,10 @@ Les produits Microsoft évoluent vite et je n'ai pas pu vérifier leurs interfac
 |---|---|---|
 | PostgreSQL, ontologie | Fabric : Lakehouse sur OneLake, modèle sémantique | Héberger les données et l'ontologie exportée |
 | Graphe LangGraph | Flux Power Automate | Enchaîner les étapes d'une SOP |
-| Agent PydanticAI | Agent Copilot Studio | Exécuter une étape d'agent |
+| Classe d'agent | Agent Copilot Studio | Exécuter une étape d'agent |
 | File de validation | Approbations dans Teams | Valider, corriger, refuser |
 | Couche modèles | Azure AI Foundry | Servir les modèles |
-| LangWatch | Historique d'exécution des flux, évaluations Foundry | Tracer et mesurer |
+| Tables de traces | Historique d'exécution des flux, évaluations Foundry | Tracer et mesurer |
 
 ## Sous-étapes
 
@@ -88,8 +88,10 @@ Dans `adaptateurs/microsoft/mesure.py`.
 - [ ] Une SOP de `negoce` s'exécute dans Power Automate, avec un agent Copilot Studio et une approbation Teams.
 - [ ] Le tableau de bord affiche cette exécution à côté de celles de la stack open source.
 - [ ] Le test de parité est documenté.
-- [ ] Aucun identifiant Microsoft dans le dépôt.
-- [ ] Aucun import d'un SDK Microsoft hors de `adaptateurs/microsoft/`.
+- [x] Aucun identifiant Microsoft dans le dépôt.
+- [x] Aucun import d'un SDK Microsoft hors de `adaptateurs/microsoft/`.
+
+État au 30 décembre 2026 : E10.1 faite sur documentation, sans essai réel, faute d'environnement Microsoft. Arrêt obligatoire : la recommandation (adaptateur partiel) attend la décision du porteur du projet.
 
 ## Hors périmètre
 
