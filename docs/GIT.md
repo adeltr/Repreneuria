@@ -116,7 +116,7 @@ git push origin e<n>-termine
 | E7 | `etape/e7-execution` | E7 — Exécution open source | `e7-termine` |
 | E8 | `etape/e8-outils` | E8 — Outils complémentaires | `e8-termine` |
 | E9 | `etape/e9-echelle` | E9 — Passage à l'échelle | `e9-termine` |
-| E10 | En pause, décision du 30 décembre 2026 : étude de faisabilité faite sur documentation, aucun essai Microsoft pour l'instant |
+| E10 | `etape/e10-microsoft` | E10 — Adaptateur Microsoft | `e10-termine` |
 
 ## Avancement
 
