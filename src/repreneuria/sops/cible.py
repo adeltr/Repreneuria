@@ -100,6 +100,15 @@ def champs_de_la_piece(processus: str) -> dict[str, str]:
     return next((dict(c) for motif, c in _PIECES if re.search(motif, propre)), dict(_DEMANDE))
 
 
+def _avec_accord(condition: str | None) -> str:
+    """L'accord d'une étape ne vaut pas pour l'envoi d'une autre : la condition du texte est
+    reprise. Le mini-langage n'a pas de parenthèses, l'accord se répète donc de part et d'autre
+    de chaque « ou »."""
+    if condition is None:
+        return "validation.acceptee"
+    return " ou ".join(f"validation.acceptee et {x}" for x in condition.split(" ou "))
+
+
 def _objet(tache: str) -> str:
     """« Instruire les réclamations » → « reclamations »."""
     mots = [m for m in slug(tache).split("-") if len(m) > 2 or m.isdigit()]
@@ -332,8 +341,7 @@ def ecrire_sop(
                     action="envoyer",
                     interface="api" if vue.outils.get("Messagerie") else "fichier",
                     exterieur=True,
-                    # Un texte refusé, ou jamais écrit, n'a pas de validation acceptée.
-                    condition="validation.acceptee",
+                    condition=_avec_accord(condition),
                 )
             )
     enregistrer_si_utile()

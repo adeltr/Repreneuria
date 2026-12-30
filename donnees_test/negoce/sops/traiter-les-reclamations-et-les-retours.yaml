@@ -65,7 +65,7 @@ etapes:
   outil: messagerie
   action: envoyer
   interface: api
-  condition: validation.acceptee
+  condition: validation.acceptee et categorie == 'demandes-suivi'
 - id: instruire-les-reclamations
   type: agent
   tache: Instruire les réclamations
@@ -103,7 +103,7 @@ etapes:
   outil: messagerie
   action: envoyer
   interface: api
-  condition: validation.acceptee
+  condition: validation.acceptee et categorie == 'reclamations'
 - id: organiser-les-retours
   type: agent
   tache: Organiser les retours

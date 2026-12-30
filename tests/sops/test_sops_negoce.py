@@ -1,6 +1,5 @@
 """E6 de bout en bout sur `negoce` : écriture, revue dans la page web, versions."""
 
-import json
 import re
 from collections.abc import Iterator
 from pathlib import Path
@@ -11,22 +10,14 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
-from repreneuria.apres_rachat.ingestion.masque import AnnuaireEphemere
-from repreneuria.apres_rachat.remplissage import remplir
 from repreneuria.apres_rachat.revue.app import creer_app
-from repreneuria.apres_rachat.revue.essai import relire
-from repreneuria.coeur.modeles.client import ClientModele, TransportFactice
 from repreneuria.coeur.organisation.depot import Depot
-from repreneuria.design_orga import essai
-from repreneuria.design_orga.dossier import Atelier
-from repreneuria.donnees.synthetique.generation import charger_entreprise_de_test
-from repreneuria.sops.production import produire
 from repreneuria.sops.registre import RegistreSops, references
 from repreneuria.sops.schema import lire_fiche, lire_sop
 from repreneuria.sops.validation import controler
+from tests.sops.outils import NEGOCE, preparer_negoce
 
 RACINE = Path(__file__).parents[2]
-NEGOCE = RACINE / "donnees_test/negoce"
 ORIGINE = {"origin": "http://testserver"}
 NOMS = {
     "traiter-les-commandes",
@@ -35,29 +26,10 @@ NOMS = {
 }
 
 
-def client(fichier: str) -> ClientModele:
-    reponses = json.loads((NEGOCE / fichier).read_text("utf-8"))
-    return ClientModele(TransportFactice(reponses), "factice", lambda _: None)
-
-
 @pytest.fixture(scope="module")
 def ecrites(moteur: Engine, tmp_path_factory: pytest.TempPathFactory) -> tuple[UUID, Path]:
     sortie = tmp_path_factory.mktemp("sops")
-    verite = json.loads((NEGOCE / "verite.json").read_text("utf-8"))
-    with Session(moteur) as session:
-        identifiant, _, _ = charger_entreprise_de_test(session, NEGOCE)
-        depot = Depot(session, identifiant)
-        remplir(session, depot, client("reponses_modele.json"), AnnuaireEphemere())
-        relire(session, depot, verite)
-        essai.poser_moats(depot, NEGOCE / "moats.yaml")
-        atelier, modele = Atelier(session, depot, sortie / "design"), client("reponses_design.json")
-        atelier.capacites(modele)
-        essai.relire_capacites(depot, verite)
-        atelier.taches(modele)
-        essai.relire_notations(depot, verite)
-        produire(atelier, None, sortie / "sops")
-        session.commit()
-    return identifiant, sortie / "sops"
+    return preparer_negoce(moteur, sortie), sortie / "sops"
 
 
 def test_fichiers_du_depot_a_jour(ecrites: tuple[UUID, Path]) -> None:

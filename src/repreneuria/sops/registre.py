@@ -115,7 +115,7 @@ class RegistreSops:
         if problemes := self.problemes(lire_strict(version.contenu)):
             raise SopInvalide(problemes)
         for autre in self.depot.lister(SopVersion):
-            if autre.nom == version.nom and autre.statut == "validee":
+            if autre.nom == version.nom and autre.statut in ("validee", "en_service"):
                 autre.statut = "retiree"
         version.statut = "validee"
         self._journaliser(version, "valider", auteur)

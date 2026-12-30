@@ -127,7 +127,8 @@ etapes:
   outil: messagerie
   action: envoyer
   interface: api
-  condition: validation.acceptee
+  condition: >-
+    validation.acceptee et statut == 'conforme' ou validation.acceptee et decision == 'poursuivre'
 escalades:
 - si: categorie == 'incertain'
   vers: role:administration-des-ventes

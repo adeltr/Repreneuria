@@ -93,7 +93,10 @@ def test_enchainement_cible() -> None:
     # Un écart revient à un humain, qui décide si le dossier continue.
     assert etapes["debloquer-les-litiges"].condition == "statut == 'ecart'"
     assert etapes["enregistrer"].condition == ("statut == 'conforme' ou decision == 'poursuivre'")
-    assert etapes["envoyer-confirmer-les-delais-aux-clients"].condition == "validation.acceptee"
+    assert etapes["envoyer-confirmer-les-delais-aux-clients"].condition == (
+        "validation.acceptee et statut == 'conforme' ou "
+        "validation.acceptee et decision == 'poursuivre'"
+    )
     assert sop.assemblage == "chaine-de-traitement"
     assert sop.valeur_prevue.taches == ("tache:saisir-les-commandes",)
     assert sop.valeur_prevue.gain_net_an_eur == {"bas": 1, "central": 2, "haut": 3}

@@ -58,6 +58,7 @@ def sans(i: int, champ: str) -> Callable[[dict[str, Any]], None]:
         (sans(1, "validation"), "demande ensuite un vérificateur"),
         (sans(1, "validation"), "touche l'extérieur"),
         (sans(2, "condition"), "touche l'extérieur"),
+        (etape(2, condition="validation.acceptee"), "l'accord donné à une autre étape"),
         (etape(2, action="payer", condition="montant > 10"), "« payer » touche l'extérieur"),
         (sans(2, "action"), "préciser `outil` et `action`"),
         (etape(1, condition="couleur == 'rouge'"), "« couleur » n'est produit par aucune"),

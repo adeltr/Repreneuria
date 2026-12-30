@@ -35,7 +35,7 @@ etapes:
     type: outil
     outil: messagerie
     action: envoyer
-    condition: validation.acceptee
+    condition: validation.acceptee et categorie != 'litige'
 escalades:
   - {si: categorie == 'litige', vers: role:dirigeant, motif: Litige client}
   - {si: montant > 5000, vers: role:comptable, motif: Montant élevé}

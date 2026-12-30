@@ -52,6 +52,7 @@ etapes:
     type_agent: redacteur
     consigne: >
       Rédige le message de relance adapté à la catégorie.
+    condition: "categorie != 'litige'"
     sortie: {facture: str, message: str}
     autonomie: 1
     validation:
@@ -61,7 +62,7 @@ etapes:
     type: outil
     outil: messagerie
     action: envoyer
-    condition: "validation.acceptee"
+    condition: "validation.acceptee et categorie != 'litige'"   # reprend celle du texte
 escalades:
   - si: "categorie == 'litige'"
     vers: role:dirigeant

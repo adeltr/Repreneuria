@@ -66,6 +66,7 @@ def controler(
             dire(f"Champ « {champ} » : type « {declare} » inconnu ({', '.join(TYPES_SIMPLES)})")
 
     valide_avant = False
+    validee: Etape | None = None  # dernière étape à porter un accord humain
     for rang, etape in enumerate(sop.etapes):
         if etape.condition:
             problemes += _condition(etape.condition, connus, f"Étape « {etape.id} »")
@@ -87,7 +88,17 @@ def controler(
                 "précédente doit porter une `validation`, et celle-ci la condition "
                 "`validation.acceptee`"
             )
+        if etape.agit_dehors and validee is not None and etape.condition:
+            oublies = _champs(validee.condition) - _champs(etape.condition)
+            if oublies:
+                dire(
+                    f"Étape « {etape.id} » : reprendre la condition de « {validee.id} » "
+                    f"({', '.join(sorted(oublies))}), sinon l'accord donné à une autre étape "
+                    "suffirait à la déclencher"
+                )
         valide_avant = valide_avant or etape.validation is not None or etape.type == "humain"
+        if etape.validation is not None or etape.type == "humain":
+            validee = etape
         connus |= etape.sortie
 
     for x in sop.escalades:
@@ -96,6 +107,15 @@ def controler(
     if fiches is not None:
         problemes += _fiches(sop, fiches)
     return problemes
+
+
+def _champs(condition: str | None) -> frozenset[str]:
+    if condition is None:
+        return frozenset()
+    try:
+        return lire(condition).champs
+    except ConditionInvalide:
+        return frozenset()
 
 
 def _etape(etape: Etape, sop: Sop, connus: Collection[str]) -> list[str]:
