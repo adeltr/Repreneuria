@@ -194,6 +194,13 @@ class Atelier:
             "synthese.md", rendre_synthese(entreprise, diagnostic, capacites, structure, scoring)
         )
 
+    def lignes_de_taches(self) -> tuple[Vue, list[sco.LigneTache]]:
+        """Pour la suite (E6) : l'organisation et ses tâches notées."""
+        self._exiger_ontologie()
+        self._exiger_notations()
+        vue = lire_vue(self.depot)
+        return vue, self._valoriser(vue)[1]
+
     # --- commun
 
     def _dependance(self, vue: Vue) -> MesuresDependance:

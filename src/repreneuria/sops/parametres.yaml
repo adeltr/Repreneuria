@@ -1,0 +1,10 @@
+# Paramètres d'écriture des SOPs. Valeurs de départ, à recalibrer par la mesure (E7.4).
+# Une tâche faite moins souvent que cette part du flux est une exception, puis un autre rythme.
+part_exception: 0.20
+part_autre_rythme: 0.02
+minutes_par_validation: 1.0
+echantillon_niveau_2: 0.20     # part des exécutions relues après coup
+delai_validation: 24h
+multiple_montant_eleve: 5      # escalade au-delà de ce multiple du montant moyen
+taux_acceptation_cible: 0.95   # celui qui permet de proposer plus d'autonomie (E7.4)
+priorites: 3

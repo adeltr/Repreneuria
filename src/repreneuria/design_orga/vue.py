@@ -6,7 +6,8 @@ from uuid import UUID
 
 from pydantic import Field
 
-from repreneuria.apres_rachat.tables import Contradiction, Passage
+from repreneuria.apres_rachat.ingestion.lecture import ENTRETIENS
+from repreneuria.apres_rachat.tables import Contradiction, Observation, Passage
 from repreneuria.coeur.domaine.modeles import Modele
 from repreneuria.coeur.organisation.depot import Depot
 from repreneuria.coeur.organisation.tables import (
@@ -57,6 +58,7 @@ class TacheVue(Modele):
     outils: tuple[str, ...] = ()
     origine: str = "saisie"
     confiance: float = 1
+    racontee: bool = False  # quelqu'un en a parlé en entretien
 
 
 class ProcessusVu(Modele):
@@ -147,6 +149,9 @@ def lire_vue(depot: Depot) -> Vue:
             parts[a.tache_id] += a.part_temps
             origines[a.tache_id] = (a.source.split(":")[0], a.confiance)
     lire(NotationTache)  # une notation non relue fait aussi du dossier un brouillon
+    racontees = {
+        o.fait_id for o in depot.lister(Observation) if o.contenu.get("document") == ENTRETIENS
+    }
     documents = {d.id: d for d in depot.lister(Document)}
     phrases = [
         Phrase(texte=morceau.strip(), source=documents[p.document_id].nom)
@@ -181,6 +186,7 @@ def lire_vue(depot: Depot) -> Vue:
                 outils=tuple(sorted(set(liens[t.id]))),
                 origine=origines.get(t.id, ("aucune", 0))[0],
                 confiance=origines.get(t.id, ("aucune", 0))[1],
+                racontee=t.id in racontees,
             )
             for t in lire(Tache)
         ),
