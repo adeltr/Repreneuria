@@ -24,7 +24,7 @@ button { cursor:pointer; } button.principal { background:var(--accent); color:va
 :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 .champs { display:grid; grid-template-columns:repeat(auto-fit,minmax(15rem,1fr)); gap:.75rem; margin-bottom:1rem; }
 .champs label { min-width:0; } .champs input, .champs select { width:100%; min-width:0; }
-.actions { display:flex; gap:.6rem; flex-wrap:wrap; } .doux { color:var(--doux); } .alerte { color:var(--alerte); }
+.actions { display:flex; gap:.6rem; flex-wrap:wrap; } textarea { width:100%; font:14px/1.5 ui-monospace, monospace; } .doux { color:var(--doux); } .alerte { color:var(--alerte); }
 blockquote { margin:.35rem 0; padding-left:.75rem; border-left:3px solid var(--trait); }
 pre { white-space:pre-wrap; font:inherit; background:var(--bande); padding:1rem; border-radius:6px; } mark { background:#ffe08a; color:#1d2433; }
 ul.arbre, ul.arbre ul { list-style:none; padding-left:1.25rem; } ul.arbre { padding-left:0; }
@@ -36,6 +36,7 @@ ul.arbre, ul.arbre ul { list-style:none; padding-left:1.25rem; } ul.arbre { padd
 <a href="{{ base }}/">À revoir</a>
 <a href="{{ base }}/contradictions">Contradictions</a>
 <a href="{{ base }}/organisation">Organisation</a>
+<a href="{{ base }}/sops">SOPs</a>
 <a href="{{ base }}/controle">Contrôle</a>
 <a href="{{ base }}/journal">Journal</a>
 </header>

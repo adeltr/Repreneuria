@@ -160,6 +160,20 @@ Une fois l'ontologie validée. Chaque étape refuse de partir sur des faits non 
 
 Le dossier d'un pilote va dans `dossiers/`, ignoré par git. Celui de `negoce` est dans `donnees_test/negoce/rapports/design/`.
 
+## Écrire les SOPs
+
+Une fois le design validé :
+
+```bash
+uv run repreneuria sop ecrire <cible>
+```
+
+La commande écrit en brouillon les trois procédures les mieux classées, leurs fiches d'agent et la description du processus actuel. Elles se relisent, se modifient et se valident dans `ontologie revoir <cible>`, page SOPs. Pour contrôler un fichier :
+
+```bash
+uv run repreneuria sop valider <fichier.yaml> --entreprise <cible>
+```
+
 ## Lancer une étape
 
 Dans une session Claude Code ouverte sur ce dépôt :

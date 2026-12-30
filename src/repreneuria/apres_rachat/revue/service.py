@@ -171,7 +171,7 @@ class Element:
 
 class Revue:
     def __init__(self, session: Session, depot: Depot) -> None:
-        self._session = session
+        self.session = session
         self.depot = depot
 
     # --- lecture
@@ -357,7 +357,7 @@ class Revue:
             raise RegleOntologie("Une décision porte un texte et le nom de son auteur")
         contradiction.statut = "tranchee"
         contradiction.decision, contradiction.auteur = decision.strip(), auteur.strip()
-        self._session.add(
+        self.session.add(
             JournalValidation(
                 entreprise_id=self.depot.entreprise_id,
                 entite="Contradiction",
@@ -367,7 +367,7 @@ class Revue:
                 detail=decision.strip(),
             )
         )
-        self._session.flush()
+        self.session.flush()
 
     # --- contrôle
 

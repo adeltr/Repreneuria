@@ -30,6 +30,8 @@ from repreneuria.coeur.organisation.tables import (
     Unite,
 )
 from repreneuria.donnees.systemes.tables import Document
+from repreneuria.sops.registre import RegistreSops, SopInvalide, lire_strict
+from repreneuria.sops.schema import slug
 
 HOTES = ["localhost", "127.0.0.1", "testserver"]
 JOURNAL_MAX = 500
@@ -64,13 +66,18 @@ def _est_une_regle_violee(erreur: DBAPIError) -> bool:
     return isinstance(details, dict) and str(details.get("C", "")).startswith("23")
 
 
+def _role(reference: str, intitules: Mapping[str, str]) -> str:
+    cle = reference.removeprefix("role:")
+    return intitules.get(cle, cle.replace("-", " ").capitalize())
+
+
 def _gabarits() -> Environment:
     env = Environment(
         loader=FileSystemLoader(Path(__file__).parent / "pages"),
         autoescape=True,
         undefined=StrictUndefined,
     )
-    env.filters.update(euros=k_euros, nature=_nature, saisie=_saisie, entier=_entier)
+    env.filters.update(euros=k_euros, nature=_nature, saisie=_saisie, entier=_entier, role=_role)
     return env
 
 
@@ -441,6 +448,76 @@ def creer_app(moteur: Engine, entreprise_id: UUID) -> FastAPI:
             ]
             total = sum(float(str(t["part"])) for t in taches)
             return page(requete, revue, "role.html", role=r, taches=taches, total=total)
+
+    @app.get("/sops")
+    def sops(requete: Request) -> HTMLResponse:
+        with ouvrir() as revue:
+            liste = RegistreSops(revue.session, revue.depot).dernieres()
+            return page(requete, revue, "sops.html", sops=liste)
+
+    def _page_sop(
+        requete: Request,
+        revue: sv.Revue,
+        identifiant: UUID,
+        saisi: str | None = None,
+        erreurs: tuple[str, ...] = (),
+    ) -> HTMLResponse:
+        registre = RegistreSops(revue.session, revue.depot)
+        version = registre.obtenir(identifiant)
+        contenu = saisi if saisi is not None else version.contenu
+        sop, problemes = None, list(erreurs)
+        try:
+            sop = lire_strict(contenu)
+            problemes = problemes or registre.problemes(sop)
+        except SopInvalide as erreur:
+            problemes = list(erreur.problemes)
+        return page(
+            requete,
+            revue,
+            "sop.html",
+            400 if saisi is not None else 200,
+            version=version,
+            contenu=contenu,
+            sop=sop,
+            problemes=problemes,
+            derniere=version in registre.dernieres(),
+            roles={slug(r.intitule): r.intitule for r in revue.depot.lister(Role)},
+        )
+
+    @app.get("/sops/{identifiant}")
+    def sop(requete: Request, identifiant: UUID) -> HTMLResponse:
+        with ouvrir() as revue:
+            return _page_sop(requete, revue, identifiant)
+
+    @app.post("/sops/{identifiant}")
+    async def decider_sop(requete: Request, identifiant: UUID) -> Response:
+        donnees = await formulaire(requete)
+
+        def traiter() -> Response:
+            with ouvrir() as revue:
+                registre = RegistreSops(revue.session, revue.depot)
+                version, auteur = registre.obtenir(identifiant), donnees.get("auteur", "")
+                if donnees.get("action") == "valider":
+                    # Ce qui se valide est la version enregistrée, pas un texte modifié à l'écran.
+                    if donnees.get("contenu", "").split() != version.contenu.split():
+                        raise ValueError("Texte modifié : enregistrer d'abord une nouvelle version")
+                    registre.valider(version, auteur)
+                    return suite("/sops", f"« {version.nom} » : validée", auteur)
+                if donnees.get("action") != "enregistrer":
+                    raise ValueError("Action inconnue")
+                try:
+                    nouvelle = lire_strict(donnees.get("contenu", ""))
+                    if nouvelle.sop != version.nom:
+                        raise SopInvalide(["Le nom d'une SOP ne change pas entre deux versions"])
+                except SopInvalide as erreur:
+                    # La saisie n'est pas perdue : elle revient avec ce qu'il faut corriger.
+                    return _page_sop(
+                        requete, revue, identifiant, donnees.get("contenu", ""), erreur.problemes
+                    )
+                creee = registre.deposer(nouvelle, auteur)
+                return suite(f"/sops/{creee.id}", f"Version {creee.version} enregistrée", auteur)
+
+        return await run_in_threadpool(traiter)
 
     @app.get("/controle")
     def controle(requete: Request) -> HTMLResponse:

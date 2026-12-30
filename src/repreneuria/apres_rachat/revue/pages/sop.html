@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titre %}{{ version.nom }}{% endblock %}
+{% block corps %}
+<h1>{{ sop.processus if sop else version.nom }}</h1>
+<p class="doux">Version {{ version.version }}, {{ version.statut|replace("_", " ") }}{{ "" if derniere else ", remplacée par une version plus récente" }}. Écrite par {{ version.auteur }}.</p>
+{% if problemes %}<h2>À corriger avant de valider</h2><ul>{% for p in problemes %}<li class="alerte">{{ p }}</li>{% endfor %}</ul>{% endif %}
+{% if sop %}
+<p>Responsable : {{ sop.responsable|role(roles) if sop.responsable else "à désigner" }}. {% if sop.volumes %}{{ sop.volumes.executions_an|entier }} dossiers par an ; {{ sop.volumes.temps_libere_an_h|entier }} heures libérées, {{ sop.volumes.validation_an_h|entier }} heures de validation au départ.{% endif %} Valeur prévue : {{ sop.valeur_prevue.gain_net_an_eur["central"]|euros }} par an.</p>
+<h2>Étapes</h2>
+<div class="large"><table><thead><tr><th class="n">N°</th><th>Étape</th><th>Qui</th><th>Seulement si</th><th>Rend</th><th>Contrôle humain</th></tr></thead><tbody>
+{% for e in sop.etapes %}<tr><td class="n">{{ loop.index }}</td>
+<td>{{ e.tache or ("Contrôler le texte" if e.type_agent == "verificateur" else "Envoyer" if e.action == "envoyer" else e.id|replace("-", " ")|capitalize) }}{% if e.consigne %}<br><span class="doux">{{ e.consigne }}</span>{% endif %}</td>
+<td>{% if e.type == "agent" %}Agent {{ e.type_agent }}{% elif e.type == "humain" %}{{ e.role|role(roles) }}{% elif e.type == "outil" %}{{ e.outil }} : {{ e.action }}{% else %}Règle{% endif %}</td>
+<td>{{ e.condition or "—" }}</td><td>{{ e.sortie|join(", ") or "—" }}</td>
+<td>{% if e.validation %}{{ e.validation.par|role(roles) }}, sous {{ e.validation.delai_max }}{% elif e.type == "agent" %}{{ "relecture d'un échantillon" if e.autonomie == 2 else "à l'étape suivante" if e.autonomie == 1 else "après coup" }}{% else %}—{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+<h2>Quand prévenir quelqu'un</h2><ul>{% for x in sop.escalades %}<li>{{ x.motif }} (<code>{{ x.si }}</code>) : {{ x.vers|role(roles) }}</li>{% endfor %}</ul>
+{% endif %}
+{% if version.actuel %}<details><summary>Comment cela se fait aujourd'hui</summary><pre>{{ version.actuel }}</pre></details>{% endif %}
+<h2>Modifier ou valider</h2>
+<form method="post">
+<label>Texte de la SOP<textarea name="contenu" rows="24" spellcheck="false" {{ "readonly" if not derniere }}>{{ contenu }}</textarea></label>
+<p><label>Votre nom<input name="auteur" required value="{{ auteur }}"></label></p>
+{% if derniere %}<div class="actions">{% if version.statut == "brouillon" and not problemes %}<button class="principal" name="action" value="valider">Valider cette version</button>{% endif %}<button name="action" value="enregistrer">Enregistrer une nouvelle version</button></div>{% endif %}
+</form>
+{% endblock %}

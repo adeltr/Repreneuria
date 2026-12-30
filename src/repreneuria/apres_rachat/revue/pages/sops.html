@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titre %}SOPs{% endblock %}
+{% block corps %}
+<h1>SOPs</h1>
+<div class="large"><table><thead><tr><th>Procédure</th><th class="n">Version</th><th>Statut</th><th>Auteur</th></tr></thead><tbody>
+{% for s in sops %}<tr><td><a href="{{ base }}/sops/{{ s.id }}">{{ s.nom|replace("-", " ")|capitalize }}</a></td><td class="n">{{ s.version }}</td><td>{{ s.statut|replace("_", " ") }}</td><td>{{ s.auteur }}</td></tr>
+{% else %}<tr><td colspan="4">Aucune SOP : lancer « repreneuria sop ecrire ».</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

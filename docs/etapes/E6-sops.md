@@ -142,14 +142,23 @@ Dans `sops/cible.py`.
 
 ## Critères d'acceptation
 
-- [ ] `repreneuria sop valider` accepte l'exemple de cette fiche une fois complété et rejette, avec un message clair, une SOP sans responsable, sans escalade ou avec un outil non autorisé.
-- [ ] Chaque contrôle du schéma a un test qui le fait échouer.
-- [ ] Les 3 SOPs prioritaires de `negoce` existent en YAML dans `donnees_test/negoce/sops/`, avec leur processus actuel et leurs fiches d'agent.
-- [ ] Chaque SOP a une valeur prévue non nulle, calculée par le modèle de valeur.
-- [ ] Aucune étape tournée vers l'extérieur n'est au-dessus du niveau 1.
-- [ ] Chaque étape `agent` déclare son type ; chaque SOP déclare son schéma d'assemblage et ses leviers de valeur.
-- [ ] Chaque fiche d'agent est en français, au format de la référence, et cite sa fiche source ou « aucune ».
-- [ ] Aucun fichier sous `sops/` n'importe LangGraph ou un SDK Microsoft.
+- [x] `repreneuria sop valider` accepte l'exemple de cette fiche une fois complété et rejette, avec un message clair, une SOP sans responsable, sans escalade ou avec un outil non autorisé.
+- [x] Chaque contrôle du schéma a un test qui le fait échouer.
+- [x] Les 3 SOPs prioritaires de `negoce` existent en YAML dans `donnees_test/negoce/sops/`, avec leur processus actuel et leurs fiches d'agent.
+- [x] Chaque SOP a une valeur prévue non nulle, calculée par le modèle de valeur.
+- [x] Aucune étape tournée vers l'extérieur n'est au-dessus du niveau 1.
+- [x] Chaque étape `agent` déclare son type ; chaque SOP déclare son schéma d'assemblage et ses leviers de valeur.
+- [x] Chaque fiche d'agent est en français, au format de la référence, et cite sa fiche source ou « aucune ».
+- [x] Aucun fichier sous `sops/` n'importe LangGraph ou un SDK Microsoft.
+
+Écarts assumés avec la fiche :
+
+- **La structure d'une SOP vient de règles**, pas d'un modèle : modes de E5, type d'agent, fréquence de chaque tâche. Une tâche rare devient une exception ; une tâche d'un autre rythme reste hors de la SOP.
+- **Les consignes viennent de la bibliothèque** (`sops/bibliotheque.yaml`). Un modèle peut y ajouter une précision (`--avec-modele`), jamais les remplacer. Essai du 30 décembre 2026 avec Qwen3-4B : ses consignes citaient des noms de champs et oubliaient les règles de prudence.
+- **Un écart entre deux sources revient toujours à un humain**, même quand E5 classe la tâche « assistée ».
+- **La voix n'est pas prise en charge** : une tâche au téléphone reste humaine.
+
+**Essai Agency Agents** (commit `fd23acf`, licence MIT) : cinq fiches lues. Repris et réécrits : contrôle des doublons, écart signalé sans être corrigé, aucune promesse, ne jamais écraser une donnée. Écartés : l'agent « Accounts Payable », qui paie seul, y compris en cryptomonnaies ; les personnages ; les repères comptables américains. Conclusion : utile comme liste de contrôle, pas comme fiche à traduire.
 
 ## Hors périmètre
 
