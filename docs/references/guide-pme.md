@@ -1,6 +1,6 @@
 # Ce que nous reprenons du guide « Intégrer Claude dans sa PME »
 
-Source : Grégory Hissiger, Balt, novembre 2026, 43 pages, fourni par le porteur du projet. Le guide apprend à une équipe de 5 à 50 personnes à se servir de Claude à la main, et présente un produit payant, Balt. Notre cible est plus grande et notre système exécute des procédures. **Nous en reprenons des règles de métier, reformulées ; ni ses prompts, ni ses modèles, qui appartiennent à leur auteur.**
+Source : Grégory Hissiger, Balt, novembre 2026, 43 pages, fourni par le porteur du projet. Le guide apprend à une équipe de 5 à 50 personnes à se servir de Claude à la main, et présente un produit payant, Balt. Notre cible est plus grande et notre système exécute des procédures. **Nous en reprenons des règles de métier et une partie des prompts, réécrits.** L'auteur offre ses prompts à la copie, mais le guide ne donne pas de licence de republication : ce dépôt étant public, les textes d'origine n'y sont pas recopiés.
 
 ## Repris
 
@@ -11,6 +11,7 @@ Source : Grégory Hissiger, Balt, novembre 2026, 43 pages, fourni par le porteur
 | Avant une relance ferme : facture reçue, aucun avoir attendu ; passer la main en cas de contestation ou de procédure collective | Chacun de ces cas arrête les relances | idem, et règles de `sops/bibliotheque.yaml` |
 | Trésorerie sur 8 semaines, avec un seuil d'alerte | Additions faites par le code ; l'alerte ne dépend pas du modèle. Un encaissement en retard n'est pas compté | `execution/agents/tresorerie.py` |
 | Un prix absent de la grille s'écrit « à chiffrer » | Interdit ajouté à l'administration des ventes | `sops/bibliotheque.yaml`, E6 |
+| Prompts prêts à l'emploi | 14 textes, adaptés aux tâches sans SOP | `docs/modeles/prompts-pme.md` |
 | Charte d'une page pour l'équipe | Modèle réécrit pour des agents | `docs/modeles/charte-agents.md` |
 | Commencer par deux ou trois volontaires, sur une tâche à eux, 30 minutes à deux | Mode de déploiement conseillé chez un pilote | ci-dessous |
 
